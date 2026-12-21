@@ -55,7 +55,7 @@ export function ScorecardTab() {
                 {card.batting.map((b) => (
                   <tr key={b.name} className="border-t border-line/60 align-top">
                     <td className="py-2 pr-2">
-                      <div className={cn('truncate font-medium', !b.out && 'text-lime')}>{b.name}{!b.out && '*'}</div>
+                      <div className={cn('truncate font-medium', !b.out && 'text-brand')}>{b.name}{!b.out && '*'}</div>
                       <div className="truncate text-[11px] text-muted">{b.out ? b.howOut : 'not out'}</div>
                     </td>
                     <td className="num py-2 text-right font-bold">{b.runs}</td>

@@ -53,3 +53,9 @@ No real teams/photos; no win-probability (use grounded "Need X from Y balls · R
 - Celebrations: one at a time, max 2 queued, skipped when Lite / prefers-reduced-motion / tab hidden. Vibration follows the Settings toggle.
 - Until block 6 sends commentary, the UI shows a deterministic data-only line (`describeBall`). The EN/हिं/Hinglish toggle only appears once any ball has hi/hinglish text.
 - Debug aid: `window.__krik.outage(ms)` drops the socket for `ms` to demo reconnect + recap.
+- Predictions: the `balls` table is the authority on "locked" (any ball in the over = 423), the engine's in-memory phase only decides which over is "open". Scoring runs after every ball (`scoreFinished`): an over is finished at 6 legal balls or when its innings completes; rows are locked and only `points IS NULL` rows change, so it is idempotent and safe across processes. Overs that never get balls (voided phase) stay `points = NULL` and are never scored.
+- Crowd split is hidden for the open over (head-count only, so nobody herds) and public once the over locks.
+- Leaderboard = per match across cycles: points desc, exact hits desc, name. Competition ranking (ties share a rank). `accuracy` = share of scored predictions that earned any points. WS `leaderboard` pushes only the top 20; a fan outside the top refetches their own row. Rank arrows are computed client-side from the previous snapshot.
+- WS `hello` now carries `serverTime`; the client keeps `skew = serverTime - Date.now()` so the countdown matches `closesAt` even if the phone's clock is wrong.
+- UI: light theme (lavender bg, white cards, purple `brand`, charcoal `night` hero cards, red LIVE pills). Splash/onboarding/auth use the purple gradient via the `.on-brand` class, which flips the CSS variables locally (brand becomes lime there).
+- `scripts/predict-bots.mjs <baseUrl> [bots] [seconds]` makes bot fans predict every open over (demo + load).

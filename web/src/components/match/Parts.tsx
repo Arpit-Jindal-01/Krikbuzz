@@ -6,11 +6,11 @@ import type { BallMsg } from '../../lib/realtime';
 import { BallChip } from '../ui/Cricket';
 import { Card } from '../ui/Surface';
 
-export function Stat({ label, value, tone }: { label: string; value: ReactNode; tone?: 'lime' | 'gold' }) {
+export function Stat({ label, value, tone, dark }: { label: string; value: ReactNode; tone?: 'brand' | 'gold'; dark?: boolean }) {
   return (
-    <div className="flex-1 rounded-xl border border-line bg-elevated px-3 py-2 text-center">
-      <div className="text-[10px] font-semibold uppercase tracking-[0.12em] text-muted">{label}</div>
-      <div className={cn('num mt-0.5 text-base font-bold', tone === 'lime' && 'text-lime', tone === 'gold' && 'text-gold')}>{value}</div>
+    <div className={cn('flex-1 rounded-xl border px-3 py-2 text-center', dark ? 'border-white/10 bg-white/10' : 'border-line bg-elevated')}>
+      <div className={cn('text-[10px] font-semibold uppercase tracking-[0.12em]', dark ? 'text-white/60' : 'text-muted')}>{label}</div>
+      <div className={cn('num mt-0.5 text-base font-bold', tone === 'brand' && 'text-brand', tone === 'gold' && (dark ? 'text-[#ffd479]' : 'text-gold'))}>{value}</div>
     </div>
   );
 }
@@ -51,7 +51,7 @@ export function BattersCard({ batters }: { batters: LiveView['batters'] }) {
             <tr key={b.name} className="border-t border-line/60">
               <td className="truncate py-2 pr-2 font-medium">
                 {b.name}
-                {b.onStrike && <span aria-label="on strike" className="ml-1 text-lime">●</span>}
+                {b.onStrike && <span aria-label="on strike" className="ml-1 text-brand">●</span>}
               </td>
               <td className="num py-2 text-right font-bold">{b.runs}</td>
               <td className="num py-2 text-right text-muted">{b.balls}</td>
@@ -95,15 +95,15 @@ export function BowlerCard({ bowler }: { bowler: LiveView['bowler'] }) {
 /** Every number here is computed from ball data; the sentence is the latest commentary line. */
 export function InsightCard({ line, source, facts }: { line: string | null; source: 'ai' | 'template' | null; facts: string[] }) {
   return (
-    <Card tone="lime" className="p-4">
-      <div className="mb-2 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-lime">
+    <Card tone="brand" className="p-4">
+      <div className="mb-2 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-brand">
         <Sparkles size={13} /> {source === 'ai' ? 'AI insight' : 'Match insight'}
       </div>
       <p className="text-[15px] leading-snug">{line ?? 'Waiting for the next ball…'}</p>
       {facts.length > 0 && (
         <ul className="mt-3 flex flex-wrap gap-2">
           {facts.map((f) => (
-            <li key={f} className="rounded-full border border-lime/30 bg-bg/40 px-2.5 py-1 text-[12px] text-muted">{f}</li>
+            <li key={f} className="rounded-full border border-brand/30 bg-bg/40 px-2.5 py-1 text-[12px] text-muted">{f}</li>
           ))}
         </ul>
       )}
@@ -117,10 +117,10 @@ export function RecapCard({ recap, onClose }: { recap: Recap; onClose: () => voi
     `${recap.runs} run${recap.runs === 1 ? '' : 's'}`,
   ];
   return (
-    <div role="status" className="mx-4 mb-3 animate-fade-up rounded-2xl border border-lime/40 bg-lime/10 p-3.5">
+    <div role="status" className="mx-4 mb-3 animate-fade-up rounded-2xl border border-brand/40 bg-brand/10 p-3.5">
       <div className="flex items-start gap-2">
         <div className="min-w-0 flex-1">
-          <div className="text-[11px] font-semibold uppercase tracking-[0.12em] text-lime">While you were away</div>
+          <div className="text-[11px] font-semibold uppercase tracking-[0.12em] text-brand">While you were away</div>
           <p className="mt-1 text-[15px] font-medium">
             You missed {recap.balls} ball{recap.balls === 1 ? '' : 's'}: {parts.join(', ')}
           </p>

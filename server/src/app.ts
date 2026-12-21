@@ -8,6 +8,7 @@ import type { Db } from './db/index.js';
 import { HttpError } from './errors.js';
 import { authRoutes } from './routes/auth.js';
 import { matchRoutes } from './routes/matches.js';
+import { predictionRoutes } from './routes/predictions.js';
 import { simulateRoutes } from './routes/simulate.js';
 import type { MatchEngine } from './sim/engine.js';
 
@@ -43,6 +44,7 @@ export async function buildApp(opts: AppOptions = {}): Promise<FastifyInstance> 
     registerGuards(app);
     await app.register(authRoutes);
     await app.register(matchRoutes);
+    await app.register(predictionRoutes);
     await app.register(simulateRoutes);
   } else {
     // No database configured: keep the process (and /api/health) up, fail API calls clearly.

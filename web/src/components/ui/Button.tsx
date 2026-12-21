@@ -21,10 +21,10 @@ interface Props extends ButtonHTMLAttributes<HTMLButtonElement> {
 }
 
 const styles: Record<Variant, string> = {
-  primary: 'bg-lime text-bg shadow-[0_8px_24px_-8px_rgb(199_243_107/0.55)] hover:brightness-105',
-  secondary: 'bg-elevated text-ink border border-line hover:bg-[#223146]',
+  primary: 'bg-brand text-bg shadow-[0_10px_22px_-10px_rgb(108_63_245/0.7)] hover:brightness-110',
+  secondary: 'bg-surface text-ink border border-line shadow-sm hover:bg-surface2',
   ghost: 'bg-transparent text-muted hover:text-ink',
-  danger: 'bg-wicket/15 text-wicket border border-wicket/30 hover:bg-wicket/25',
+  danger: 'bg-wicket/10 text-wicket border border-wicket/30 hover:bg-wicket/20',
 };
 
 export function Button({ variant = 'primary', loading, block, size = 'md', icon, className, children, disabled, ...rest }: Props) {

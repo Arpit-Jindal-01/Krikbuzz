@@ -119,6 +119,11 @@ export class MatchEngine {
     });
   }
 
+  /** The over currently accepting predictions (null while none is open). */
+  openOver(): OverKey | null {
+    return this.open ? { ...this.open } : null;
+  }
+
   forceWicket(): void {
     if (this.sim) this.sim.forceWicketNext = true;
   }

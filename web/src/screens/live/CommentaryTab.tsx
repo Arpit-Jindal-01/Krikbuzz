@@ -54,7 +54,7 @@ export function CommentaryTab() {
         {hasI18n && (
           <div className="ml-auto flex shrink-0 rounded-full border border-line bg-surface p-0.5" role="group" aria-label="Commentary language">
             {LANGS.map(([id, label]) => (
-              <button key={id} onClick={() => setSettings({ lang: id })} aria-pressed={lang === id} className={cn('rounded-full px-2.5 py-1 text-xs font-medium', lang === id ? 'bg-lime text-bg' : 'text-muted')}>{label}</button>
+              <button key={id} onClick={() => setSettings({ lang: id })} aria-pressed={lang === id} className={cn('rounded-full px-2.5 py-1 text-xs font-medium', lang === id ? 'bg-brand text-bg' : 'text-muted')}>{label}</button>
             ))}
           </div>
         )}
@@ -84,7 +84,7 @@ export function CommentaryTab() {
                     </div>
                     <div className="min-w-0 flex-1">
                       {tag && (
-                        <span className={cn('mb-1 inline-block rounded px-1.5 py-0.5 text-[10px] font-bold tracking-wider', b.wicket ? 'bg-wicket/20 text-wicket' : 'bg-lime/20 text-lime')}>{tag}</span>
+                        <span className={cn('mb-1 inline-block rounded px-1.5 py-0.5 text-[10px] font-bold tracking-wider', b.wicket ? 'bg-wicket/20 text-wicket' : 'bg-brand/20 text-brand')}>{tag}</span>
                       )}
                       <p className="text-[14px] leading-snug">{textFor(b, commentary[b.seq], lang)}</p>
                     </div>
@@ -99,7 +99,7 @@ export function CommentaryTab() {
       {away && (
         <button
           onClick={() => scroller.current?.scrollTo({ top: 0, behavior: 'smooth' })}
-          className="absolute bottom-4 left-1/2 z-20 flex -translate-x-1/2 animate-fade-up items-center gap-1.5 rounded-full bg-lime px-4 py-2 text-sm font-semibold text-bg shadow-lg active:scale-95"
+          className="absolute bottom-4 left-1/2 z-20 flex -translate-x-1/2 animate-fade-up items-center gap-1.5 rounded-full bg-brand px-4 py-2 text-sm font-semibold text-bg shadow-lg active:scale-95"
         >
           <ArrowUp size={15} /> Jump to latest
         </button>

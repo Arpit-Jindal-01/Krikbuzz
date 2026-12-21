@@ -1,4 +1,4 @@
-import { Bell, MessageCircle, Sparkles, Target, Users } from 'lucide-react';
+import { Bell, MessageCircle, Sparkles, Users } from 'lucide-react';
 import { Avatar } from '../components/ui/Cricket';
 import { EmptyState, Skeleton } from '../components/ui/Feedback';
 import { TopBar } from '../components/ui/Nav';
@@ -13,7 +13,7 @@ export function HomeStub() {
         subtitle="Welcome to Krikbuzz Live"
         right={
           <div className="flex items-center gap-2">
-            <button aria-label="Notifications" className="grid size-10 place-items-center rounded-full text-ink hover:bg-elevated"><Bell size={20} /></button>
+            <button aria-label="Notifications" className="grid size-10 place-items-center rounded-full text-white hover:bg-white/15"><Bell size={20} /></button>
             <Avatar name={user?.name ?? '?'} size={36} />
           </div>
         }
@@ -30,12 +30,6 @@ export function HomeStub() {
   );
 }
 
-export const PredictStub = () => (
-  <>
-    <TopBar title="Prediction Arena" />
-    <EmptyState icon={<Target size={26} />} title="Call the over" body="Prediction cards and the leaderboard arrive in block 5." />
-  </>
-);
 export const FansStub = () => (
   <>
     <TopBar title="Fan Zone" />

@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { BallRow, BattersCard, BowlerCard, InsightCard, Stat } from '../../components/match/Parts';
 import { RollingNumber, TeamCrest } from '../../components/ui/Cricket';
-import { EmptyState, LiveDot, Skeleton } from '../../components/ui/Feedback';
+import { EmptyState, Skeleton } from '../../components/ui/Feedback';
 import { Card } from '../../components/ui/Surface';
 import { battingTeamOf, currentInnings, describeBall, inningsBalls, liveView, resultOf } from '../../lib/derive';
 import { useMatch } from '../../store/match';
@@ -51,43 +51,43 @@ export function LiveTab() {
 
   return (
     <div className="space-y-3 px-4 pb-6">
-      <Card className="p-5">
+      <Card tone="dark" className="p-5">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2.5">
             <TeamCrest short={team.short} color={team.color} size={34} />
             <div>
               <div className="font-heading text-[15px] font-semibold leading-tight">{team.name}</div>
-              <div className="text-[11px] text-muted">{innings === 1 ? '1st innings' : '2nd innings'}</div>
+              <div className="text-[11px] text-white/60">{innings === 1 ? '1st innings' : '2nd innings'}</div>
             </div>
           </div>
           {!s.complete && (
-            <span className="flex items-center gap-1.5 text-[11px] font-semibold text-lime"><LiveDot /> LIVE</span>
+            <span className="flex items-center gap-1.5 rounded-full bg-[#e5384b] px-2.5 py-1 text-[11px] font-bold tracking-wider text-white"><span className="size-1.5 animate-pulse-live rounded-full bg-white" /> LIVE</span>
           )}
         </div>
         <div className="mt-4 flex items-end justify-between">
           <div className="flex items-baseline text-[58px] font-bold leading-none">
             <RollingNumber value={s.runs} />
-            <span className="mx-1 text-muted">/</span>
+            <span className="mx-1 text-white/35">/</span>
             <RollingNumber value={s.wkts} />
           </div>
           <div className="pb-1 text-right">
             <div className="num text-xl font-bold">{s.overs}</div>
-            <div className="text-[11px] text-muted">of {meta.config.maxOvers} overs</div>
+            <div className="text-[11px] text-white/60">of {meta.config.maxOvers} overs</div>
           </div>
         </div>
         <div className="mt-4 flex gap-2">
-          <Stat label="CRR" value={s.rr.toFixed(2)} />
+          <Stat dark label="CRR" value={s.rr.toFixed(2)} />
           {chase ? (
             <>
-              <Stat label="Target" value={s.target} />
-              <Stat label="RRR" value={s.rrr != null ? s.rrr.toFixed(2) : '–'} tone="gold" />
+              <Stat dark label="Target" value={s.target} />
+              <Stat dark label="RRR" value={s.rrr != null ? s.rrr.toFixed(2) : '–'} tone="gold" />
             </>
           ) : (
-            <Stat label="Balls left" value={Math.max(0, maxBalls - s.legalBalls)} />
+            <Stat dark label="Balls left" value={Math.max(0, maxBalls - s.legalBalls)} />
           )}
         </div>
         {status && (
-          <p className="mt-3 text-[13px] font-medium text-gold" aria-live="polite">{status}</p>
+          <p className="mt-3 text-[13px] font-medium text-[#ffd479]" aria-live="polite">{status}</p>
         )}
       </Card>
 

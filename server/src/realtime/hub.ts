@@ -146,7 +146,7 @@ export class Hub {
 
     const { rows } = await this.db.query<{ last_seq: number }>('SELECT last_seq FROM matches WHERE id=$1', [matchId]);
     const lastSeq = rows[0]?.last_seq ?? 0;
-    ws.send(JSON.stringify({ type: 'hello', matchId, lastSeq, viewers: room.clients.size }));
+    ws.send(JSON.stringify({ type: 'hello', matchId, lastSeq, viewers: room.clients.size, serverTime: Date.now() }));
     if (room.lastPhase) ws.send(room.lastPhase);
 
     if (since != null) {

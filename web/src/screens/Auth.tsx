@@ -56,7 +56,7 @@ export function Auth({ initial = 'signin' }: { initial?: 'signin' | 'signup' }) 
   };
 
   return (
-    <div className="relative flex flex-1 flex-col overflow-hidden">
+    <div className="on-brand relative flex flex-1 flex-col overflow-hidden">
       <Stadium specks={false} rigs={false} />
       <form key={mode} onSubmit={submit} noValidate className="scroll-y relative flex flex-1 flex-col px-6 animate-fade-up" style={{ paddingTop: 'calc(var(--safe-top) + 36px)' }}>
         <Logo size="md" className="mb-7" />
@@ -81,7 +81,7 @@ export function Auth({ initial = 'signin' }: { initial?: 'signin' | 'signup' }) 
           />
           {signupMode && (
             <Checkbox checked={terms} onChange={setTerms} error={errors.terms}>
-              I agree to the <span className="text-lime">Terms</span> &amp; <span className="text-lime">Privacy Policy</span>
+              I agree to the <span className="text-brand">Terms</span> &amp; <span className="text-brand">Privacy Policy</span>
             </Checkbox>
           )}
         </div>
@@ -98,7 +98,7 @@ export function Auth({ initial = 'signin' }: { initial?: 'signin' | 'signup' }) 
 
         <p className="mt-auto pb-[calc(var(--safe-bottom)+22px)] pt-7 text-center text-sm text-muted">
           {signupMode ? 'Already have an account? ' : "Don't have an account? "}
-          <button type="button" onClick={() => switchMode(signupMode ? 'signin' : 'signup')} className="font-semibold text-lime">
+          <button type="button" onClick={() => switchMode(signupMode ? 'signin' : 'signup')} className="font-semibold text-brand">
             {signupMode ? 'Log In' : 'Sign Up'}
           </button>
         </p>

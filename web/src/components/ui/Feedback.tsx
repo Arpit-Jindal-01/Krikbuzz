@@ -11,13 +11,13 @@ export function Skeleton({ className }: { className?: string }) {
 }
 
 export function LiveDot({ className }: { className?: string }) {
-  return <span aria-hidden="true" className={cn('inline-block size-2 animate-pulse-live rounded-full bg-lime', className)} />;
+  return <span aria-hidden="true" className={cn('inline-block size-2 animate-pulse-live rounded-full bg-wicket', className)} />;
 }
 
 export function EmptyState({ icon, title, body, action }: { icon: ReactNode; title: string; body: string; action?: ReactNode }) {
   return (
     <div className="grid place-items-center px-8 py-14 text-center animate-fade-up">
-      <div className="mb-4 grid size-14 place-items-center rounded-2xl border border-line bg-elevated text-lime">{icon}</div>
+      <div className="mb-4 grid size-14 place-items-center rounded-2xl border border-line bg-elevated text-brand">{icon}</div>
       <h3 className="font-heading text-lg font-semibold">{title}</h3>
       <p className="mt-1.5 max-w-[26ch] text-sm text-muted">{body}</p>
       {action && <div className="mt-5">{action}</div>}
@@ -62,13 +62,13 @@ export function ToastHost() {
             key={t.id}
             role={t.kind === 'error' ? 'alert' : 'status'}
             className={cn(
-              'pointer-events-auto flex w-full max-w-sm animate-toast items-center gap-2.5 rounded-2xl border px-3.5 py-3 text-sm shadow-xl backdrop-blur',
-              t.kind === 'error' && 'border-wicket/40 bg-[#2a1519]/95 text-ink',
-              t.kind === 'success' && 'border-success/40 bg-[#0f2a22]/95 text-ink',
-              t.kind === 'info' && 'border-line bg-elevated/95 text-ink',
+              'pointer-events-auto flex w-full max-w-sm animate-toast items-center gap-2.5 rounded-2xl border px-3.5 py-3 text-sm shadow-[0_12px_30px_-10px_rgb(40_20_120/0.35)]',
+              t.kind === 'error' && 'border-wicket/40 bg-white text-ink',
+              t.kind === 'success' && 'border-success/40 bg-white text-ink',
+              t.kind === 'info' && 'border-line bg-white text-ink',
             )}
           >
-            {t.kind === 'error' ? <CircleAlert size={18} className="shrink-0 text-wicket" /> : t.kind === 'success' ? <CircleCheck size={18} className="shrink-0 text-success" /> : <Info size={18} className="shrink-0 text-lime" />}
+            {t.kind === 'error' ? <CircleAlert size={18} className="shrink-0 text-wicket" /> : t.kind === 'success' ? <CircleCheck size={18} className="shrink-0 text-success" /> : <Info size={18} className="shrink-0 text-brand" />}
             <span className="flex-1">{t.text}</span>
             <button onClick={() => dismiss(t.id)} aria-label="Dismiss" className="text-muted hover:text-ink">
               <X size={16} />
@@ -96,7 +96,7 @@ export function Sheet({ open, onClose, title, children }: { open: boolean; onClo
   if (!open) return null;
   return (
     <Overlay>
-      <div className="pointer-events-auto absolute inset-0 z-40 flex items-end animate-fade-in bg-black/60" onClick={onClose}>
+      <div className="pointer-events-auto absolute inset-0 z-40 flex items-end animate-fade-in bg-[#17132b]/50" onClick={onClose}>
         <div
           ref={ref}
           role="dialog"
@@ -107,7 +107,7 @@ export function Sheet({ open, onClose, title, children }: { open: boolean; onClo
           className="max-h-[85%] w-full animate-sheet overflow-y-auto rounded-t-[28px] border border-line bg-surface p-5 outline-none"
           style={{ paddingBottom: 'calc(var(--safe-bottom) + 20px)' }}
         >
-          <div className="mx-auto mb-4 h-1 w-10 rounded-full bg-[#2B3A4D]" />
+          <div className="mx-auto mb-4 h-1 w-10 rounded-full bg-[#cdc8e4]" />
           <h2 className="mb-3 font-heading text-lg font-semibold">{title}</h2>
           {children}
         </div>

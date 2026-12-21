@@ -20,7 +20,7 @@ export function Input({ label, error, hint, trailing, className, id, ...rest }: 
       </label>
       <div
         className={cn(
-          'flex items-center rounded-xl border bg-elevated transition-colors focus-within:border-lime focus-within:ring-2 focus-within:ring-lime/20',
+          'flex items-center rounded-xl border bg-elevated transition-colors focus-within:border-brand focus-within:ring-2 focus-within:ring-brand/20',
           error ? 'border-wicket/70' : 'border-line',
         )}
       >
@@ -75,12 +75,12 @@ export function Toggle({ checked, onChange, label }: { checked: boolean; onChang
       aria-checked={checked}
       aria-label={label}
       onClick={() => onChange(!checked)}
-      className={cn('relative h-7 w-12 shrink-0 rounded-full transition-colors duration-200', checked ? 'bg-lime' : 'bg-[#2B3A4D]')}
+      className={cn('relative h-7 w-12 shrink-0 rounded-full transition-colors duration-200', checked ? 'bg-brand' : 'bg-[#cdc8e4]')}
     >
       <span
         className={cn(
           'absolute left-0.5 top-0.5 size-6 rounded-full shadow transition-transform duration-200',
-          checked ? 'translate-x-5 bg-bg' : 'translate-x-0 bg-ink',
+          checked ? 'translate-x-5 bg-white' : 'translate-x-0 bg-white',
         )}
       />
     </button>
@@ -96,8 +96,8 @@ export function Checkbox({ checked, onChange, children, error }: { checked: bool
         <span
           aria-hidden="true"
           className={cn(
-            'mt-0.5 grid size-5 shrink-0 place-items-center rounded-md border transition peer-focus-visible:outline-2 peer-focus-visible:outline-lime',
-            checked ? 'border-lime bg-lime text-bg' : error ? 'border-wicket' : 'border-[#3A4B60] bg-elevated',
+            'mt-0.5 grid size-5 shrink-0 place-items-center rounded-md border transition peer-focus-visible:outline-2 peer-focus-visible:outline-brand',
+            checked ? 'border-brand bg-brand text-bg' : error ? 'border-wicket' : 'border-[#b6b0d3] bg-surface',
           )}
         >
           {checked && (

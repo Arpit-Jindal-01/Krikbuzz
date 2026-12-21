@@ -23,7 +23,7 @@ function ScoreArt() {
         ))}
       </div>
       <p className="mt-3 rounded-lg bg-elevated px-3 py-2 text-[12px] text-muted">
-        <span className="text-lime">AI</span> · Tucked away through mid-wicket for two.
+        <span className="text-brand">AI</span> · Tucked away through mid-wicket for two.
       </p>
     </div>
   );
@@ -42,11 +42,11 @@ function PredictArt() {
           key={a}
           className={cn(
             'flex items-center justify-between rounded-xl border px-4 py-3',
-            i === 1 ? 'scale-[1.03] border-lime bg-lime/10 shadow-[0_0_24px_-6px_rgb(199_243_107/0.5)]' : 'border-line bg-surface/90',
+            i === 1 ? 'scale-[1.03] border-brand bg-brand/10 shadow-[0_0_24px_-6px_rgb(201_242_107/0.6)]' : 'border-line bg-surface/90',
           )}
         >
           <span className="num text-xl font-bold">{a} <span className="font-sans text-xs font-normal text-muted">{b}</span></span>
-          {i === 1 && <span className="grid size-6 place-items-center rounded-full bg-lime text-bg"><Check size={14} strokeWidth={3} /></span>}
+          {i === 1 && <span className="grid size-6 place-items-center rounded-full bg-brand text-bg"><Check size={14} strokeWidth={3} /></span>}
         </div>
       ))}
     </div>
@@ -64,14 +64,14 @@ function FansArt() {
       {msgs.map(([n, t, me], i) => (
         <div key={i} className={cn('flex items-end gap-2', me && 'flex-row-reverse')}>
           <Avatar name={n} size={28} />
-          <div className={cn('max-w-[75%] rounded-2xl px-3 py-2 text-[13px]', me ? 'rounded-br-md bg-lime text-bg' : 'rounded-bl-md border border-line bg-surface/90')}>
-            {!me && <div className="mb-0.5 text-[11px] font-semibold text-lime">{n}</div>}
+          <div className={cn('max-w-[75%] rounded-2xl px-3 py-2 text-[13px]', me ? 'rounded-br-md bg-brand text-bg' : 'rounded-bl-md border border-line bg-surface/90')}>
+            {!me && <div className="mb-0.5 text-[11px] font-semibold text-brand">{n}</div>}
             {t}
           </div>
         </div>
       ))}
       <div className="flex items-center gap-2 self-center rounded-full border border-line bg-surface/90 px-3 py-1.5 text-[12px] text-muted">
-        <MessageCircle size={14} className="text-lime" /> Join the live chat
+        <MessageCircle size={14} className="text-brand" /> Join the live chat
       </div>
     </div>
   );
@@ -96,7 +96,7 @@ export function Onboarding({ onDone }: { onDone: () => void }) {
   };
 
   return (
-    <div className="relative flex flex-1 flex-col overflow-hidden">
+    <div className="on-brand relative flex flex-1 flex-col overflow-hidden">
       <Stadium className="opacity-80" />
       <div className="relative flex justify-end px-5" style={{ paddingTop: 'calc(var(--safe-top) + 14px)' }}>
         <button onClick={onDone} className="rounded-full px-3 py-1.5 text-sm text-muted hover:text-ink">
@@ -123,7 +123,7 @@ export function Onboarding({ onDone }: { onDone: () => void }) {
       <div className="relative px-6 pb-[calc(var(--safe-bottom)+24px)] pt-2">
         <div className="mb-5 flex justify-center gap-2" role="tablist" aria-label="Progress">
           {SLIDES.map((_, d) => (
-            <span key={d} role="tab" aria-selected={d === i} aria-label={`Slide ${d + 1}`} className={cn('h-1.5 rounded-full transition-all duration-300', d === i ? 'w-6 bg-lime' : 'w-1.5 bg-[#2B3A4D]')} />
+            <span key={d} role="tab" aria-selected={d === i} aria-label={`Slide ${d + 1}`} className={cn('h-1.5 rounded-full transition-all duration-300', d === i ? 'w-6 bg-brand' : 'w-1.5 bg-white/30')} />
           ))}
         </div>
         <Button block onClick={next}>{last ? 'Get Started' : 'Continue'}</Button>

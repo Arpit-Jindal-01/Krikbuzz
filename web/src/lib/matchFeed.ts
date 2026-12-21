@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { useFx, vibrateFor } from '../store/fx';
 import { useLive } from '../store/live';
+import { usePredict } from '../store/predict';
 import { useMatch } from '../store/match';
 import { celebrationOf } from './derive';
 import { LiveClient } from './realtime';
@@ -13,6 +14,7 @@ export function useMatchFeed(matchId: string, attempt = 0) {
   useEffect(() => {
     const m = useMatch.getState();
     m.open(matchId);
+    usePredict.getState().reset(matchId);
     let client: LiveClient | null = null;
     let off: (() => void) | null = null;
     let cancelled = false;
@@ -20,6 +22,7 @@ export function useMatchFeed(matchId: string, attempt = 0) {
     (async () => {
       const lastSeq = await useMatch.getState().hydrate();
       if (cancelled || lastSeq == null) return;
+      void usePredict.getState().loadAll();
       client = new LiveClient({ matchId, initialSeq: lastSeq });
       const live = useLive.getState();
       off = client.on((e) => {
@@ -38,8 +41,10 @@ export function useMatchFeed(matchId: string, attempt = 0) {
           }
         } else if (e.type === 'synced') {
           if (e.resumed && e.missed.length) match.setRecap(e.missed);
+          if (e.resumed) void usePredict.getState().loadAll(); // scoring may have happened while away
         } else if (e.type === 'message') {
           const msg = e.msg;
+          if (msg.type === 'hello' && typeof msg.serverTime === 'number') usePredict.getState().setSkew(msg.serverTime);
           if ((msg.type === 'hello' || msg.type === 'presence') && typeof (msg.viewers ?? msg.count) === 'number') {
             live.setViewers((msg.viewers ?? msg.count) as number);
           } else if (msg.type === 'commentary' && typeof msg.seq === 'number') {
@@ -51,6 +56,11 @@ export function useMatchFeed(matchId: string, attempt = 0) {
             });
           } else if (msg.type === 'phase') {
             match.setPhase(msg as never);
+            usePredict.getState().onPhase(msg as never);
+          } else if (msg.type === 'prediction_scored') {
+            usePredict.getState().onScored(msg as never);
+          } else if (msg.type === 'leaderboard' && Array.isArray(msg.top)) {
+            usePredict.getState().onBoard(msg.top as never);
           }
         }
       });

@@ -1,6 +1,6 @@
 import { cn } from '../../lib/cn';
 
-/** Cricket ball in motion: lime ball, seam stitches, speed streaks. */
+/** Cricket ball in motion: brand ball, seam stitches, speed streaks. */
 export function BallMark({ size = 56, className }: { size?: number; className?: string }) {
   return (
     <svg width={size} height={size} viewBox="0 0 64 64" fill="none" aria-hidden="true" className={className}>
@@ -24,7 +24,7 @@ export function LivePill({ className }: { className?: string }) {
   return (
     <span
       className={cn(
-        'inline-flex items-center rounded-md bg-lime px-2 py-[2px] font-heading text-[10px] font-bold tracking-[0.14em] text-bg',
+        'inline-flex items-center rounded-md bg-[#e5384b] px-2 py-[2px] font-heading text-[10px] font-bold tracking-[0.14em] text-white',
         className,
       )}
     >

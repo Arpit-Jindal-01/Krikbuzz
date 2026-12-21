@@ -5,6 +5,7 @@ import { Hub } from './realtime/hub.js';
 import { MemoryBus } from './realtime/bus.js';
 import { seedCompleted } from './seed/completed.js';
 import { seedAdmin, seedStatic } from './seed/index.js';
+import { scoreFinished } from './services/predictions.js';
 import { MatchEngine } from './sim/engine.js';
 import { attachWs } from './ws.js';
 
@@ -31,7 +32,10 @@ if (config.databaseUrl) {
   await hub.watchAll();
   hub.start();
 
-  const demo = new MatchEngine({ db, bus, matchId: 'demo', ballMs: Number(process.env.SIM_BALL_MS ?? 2500) });
+  const demo = new MatchEngine({ db, bus, matchId: 'demo',
+    ballMs: Number(process.env.SIM_BALL_MS ?? 2500),
+    onBall: (b) => scoreFinished(db!, bus, 'demo', b.cycle).then(() => undefined),
+  });
   engines.set('demo', demo);
   await demo.start();
   console.log('[sim] demo match is live');

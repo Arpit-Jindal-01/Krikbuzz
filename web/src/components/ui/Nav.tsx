@@ -18,7 +18,7 @@ export function TabBar() {
   return (
     <nav
       aria-label="Main"
-      className="relative z-20 shrink-0 border-t border-line bg-surface/95 backdrop-blur"
+      className="relative z-20 shrink-0 border-t border-line bg-surface shadow-[0_-8px_24px_-16px_rgb(40_20_120/0.25)]"
       style={{ paddingBottom: 'var(--safe-bottom)' }}
     >
       <span
@@ -26,7 +26,7 @@ export function TabBar() {
         className="absolute top-0 h-[3px] w-1/5 transition-transform duration-200 ease-out"
         style={{ transform: `translateX(${idx * 100}%)` }}
       >
-        <span className="mx-auto block h-full w-8 rounded-b-full bg-lime shadow-[0_0_12px_rgb(199_243_107/0.7)]" />
+        <span className="mx-auto block h-full w-8 rounded-b-full bg-brand shadow-[0_2px_10px_rgb(108_63_245/0.5)]" />
       </span>
       <ul className="grid grid-cols-5">
         {TABS.map(({ id, label, Icon }) => {
@@ -38,7 +38,7 @@ export function TabBar() {
                 aria-current={active ? 'page' : undefined}
                 className={cn(
                   'flex h-[58px] w-full flex-col items-center justify-center gap-1 text-[11px] font-medium transition-colors active:scale-95',
-                  active ? 'text-lime' : 'text-muted hover:text-ink',
+                  active ? 'text-brand' : 'text-muted hover:text-ink',
                 )}
               >
                 <Icon size={21} strokeWidth={active ? 2.3 : 1.8} />
@@ -54,15 +54,18 @@ export function TabBar() {
 
 export function TopBar({ title, subtitle, onBack, right, className }: { title: ReactNode; subtitle?: ReactNode; onBack?: () => void; right?: ReactNode; className?: string }) {
   return (
-    <header className={cn('flex shrink-0 items-center gap-2 px-4 pb-3 pt-3', className)} style={{ paddingTop: 'calc(var(--safe-top) + 12px)' }}>
+    <header
+      className={cn('flex shrink-0 items-center gap-2 rounded-b-[28px] bg-gradient-to-b from-brand to-brand-deep px-4 pb-5 text-white shadow-[0_12px_28px_-16px_rgb(74_33_214/0.8)]', className)}
+      style={{ paddingTop: 'calc(var(--safe-top) + 14px)' }}
+    >
       {onBack && (
-        <button onClick={onBack} aria-label="Back" className="-ml-2 grid size-10 place-items-center rounded-full text-ink hover:bg-elevated active:scale-95">
+        <button onClick={onBack} aria-label="Back" className="-ml-2 grid size-10 place-items-center rounded-full text-white hover:bg-white/15 active:scale-95">
           <ChevronLeft size={22} />
         </button>
       )}
       <div className="min-w-0 flex-1">
-        <h1 className="truncate font-heading text-[17px] font-semibold">{title}</h1>
-        {subtitle && <p className="truncate text-xs text-muted">{subtitle}</p>}
+        <h1 className="truncate font-heading text-[19px] font-semibold">{title}</h1>
+        {subtitle && <p className="truncate text-xs text-white/70">{subtitle}</p>}
       </div>
       {right}
     </header>

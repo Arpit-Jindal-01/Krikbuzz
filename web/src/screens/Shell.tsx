@@ -7,12 +7,13 @@ import { useMatch } from '../store/match';
 import { LiveScreen } from './live/LiveScreen';
 import { useLive } from '../store/live';
 import { useNav, type Tab } from '../store/ui';
-import { AskStub, FansStub, HomeStub, PredictStub } from './Stubs';
+import { AskStub, FansStub, HomeStub } from './Stubs';
+import { PredictScreen } from './predict/PredictScreen';
 
 const ROOTS: Record<Tab, () => ReactNode> = {
   home: HomeStub,
   live: LiveScreen,
-  predict: PredictStub,
+  predict: PredictScreen,
   fans: FansStub,
   ask: AskStub,
 };

@@ -9,9 +9,9 @@ export function BallChip({ value, size = 'md', highlight, className }: { value: 
     v === 'W'
       ? 'bg-wicket text-white border-wicket'
       : v === 6
-        ? 'bg-lime text-bg border-lime'
+        ? 'bg-brand text-bg border-brand'
         : v === 4
-          ? 'bg-lime/20 text-lime border-lime/60'
+          ? 'bg-brand/20 text-brand border-brand/60'
           : typeof v === 'string'
             ? 'bg-gold/10 text-gold border-gold/40'
             : 'bg-elevated text-ink border-line';
@@ -21,7 +21,7 @@ export function BallChip({ value, size = 'md', highlight, className }: { value: 
         'num inline-grid shrink-0 place-items-center rounded-lg border font-bold',
         size === 'md' ? 'size-8 text-[13px]' : 'size-6 text-[11px]',
         tone,
-        highlight && 'ring-2 ring-lime/60 ring-offset-2 ring-offset-bg',
+        highlight && 'ring-2 ring-brand/60 ring-offset-2 ring-offset-bg',
         className,
       )}
       aria-label={v === 'W' ? 'wicket' : typeof v === 'number' ? (v === 1 ? '1 run' : `${v} runs`) : String(v)}
@@ -32,7 +32,7 @@ export function BallChip({ value, size = 'md', highlight, className }: { value: 
 }
 
 const AVATAR_COLORS: [string, string][] = [
-  ['#C7F36B', '#35C982'], ['#8B5CF6', '#2F7BFF'], ['#F5A623', '#F05B66'],
+  ['#6C3FF5', '#B48CFF'], ['#8B5CF6', '#2F7BFF'], ['#F5A623', '#F05B66'],
   ['#E8478B', '#8B5CF6'], ['#2F7BFF', '#35C982'], ['#F3C969', '#F5A623'],
 ];
 
@@ -52,6 +52,12 @@ export function Avatar({ name, size = 36, className }: { name: string; size?: nu
   );
 }
 
+function inkOn(hex: string): string {
+  const n = parseInt(hex.replace('#', ''), 16);
+  const lum = (0.299 * ((n >> 16) & 255) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255;
+  return lum > 0.62 ? '#17132B' : '#FFFFFF';
+}
+
 export function TeamCrest({ short, color, size = 40, className }: { short: string; color: string; size?: number; className?: string }) {
   const id = `tc-${short}`;
   return (
@@ -64,7 +70,7 @@ export function TeamCrest({ short, color, size = 40, className }: { short: strin
       </defs>
       <path d="M24 2 43 8v14c0 12-8 20-19 24C13 42 5 34 5 22V8L24 2Z" fill={`url(#${id})`} />
       <path d="M24 2 43 8v14c0 12-8 20-19 24C13 42 5 34 5 22V8L24 2Z" fill="none" stroke="#fff" strokeOpacity=".28" strokeWidth="1.5" />
-      <text x="24" y="29" textAnchor="middle" fontFamily="Space Grotesk Variable, sans-serif" fontWeight="700" fontSize="14" fill="#0B1420">
+      <text x="24" y="29" textAnchor="middle" fontFamily="Space Grotesk Variable, sans-serif" fontWeight="700" fontSize="14" fill={inkOn(color)}>
         {short}
       </text>
     </svg>
@@ -82,7 +88,7 @@ export function CountdownRing({ remainingMs, totalMs, size = 64, children }: { r
         <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="var(--color-elevated)" strokeWidth="4" />
         <circle
           cx={size / 2} cy={size / 2} r={r} fill="none" strokeWidth="4" strokeLinecap="round"
-          stroke={low ? 'var(--color-wicket)' : 'var(--color-lime)'}
+          stroke={low ? 'var(--color-wicket)' : 'var(--color-brand)'}
           strokeDasharray={c} strokeDashoffset={c * (1 - frac)}
           style={{ transition: 'stroke-dashoffset 1s linear, stroke 300ms' }}
         />
@@ -105,7 +111,7 @@ export function RollingNumber({ value, className }: { value: string | number; cl
     return () => clearTimeout(t);
   }, [str]);
   return (
-    <span className={cn('num inline-flex leading-none transition-colors duration-500', flash ? 'text-lime' : '', className)}>
+    <span className={cn('num inline-flex leading-none transition-colors duration-500', flash ? 'text-brand' : '', className)}>
       <span className="sr-only">{str}</span>
       <span aria-hidden="true" className="inline-flex">
         {[...str].map((ch, i) =>
