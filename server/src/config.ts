@@ -34,7 +34,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     adminPassword: env.ADMIN_PASSWORD || undefined,
     aiProvider: ai === 'groq' || ai === 'gemini' ? ai : 'none',
     groqApiKey: env.GROQ_API_KEY?.trim() || undefined,
-    groqModel: env.GROQ_MODEL?.trim() || 'llama-3.1-8b-instant',
+    groqModel: env.GROQ_MODEL?.trim() || 'openai/gpt-oss-20b',
     geminiApiKey: env.GEMINI_API_KEY?.trim() || undefined,
     geminiModel: env.GEMINI_MODEL?.trim() || 'gemini-2.0-flash',
     redisUrl: env.REDIS_URL?.trim() || undefined,

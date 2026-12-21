@@ -58,6 +58,8 @@ export class AiClient {
     private readonly capacityHint = 30,
   ) {}
 
+  private lastWarn = new Map<string, number>();
+
   get enabled(): boolean {
     return this.slots.length > 0;
   }
@@ -81,8 +83,14 @@ export class AiClient {
         const out = await provider.complete(req, ac.signal);
         this.stats.ok++;
         return out;
-      } catch {
+      } catch (e) {
         this.stats.failed++;
+        // Visible in the deploy log (at most once a minute per provider): a silent fallback hides a dead key or a retired model.
+        const t = Date.now();
+        if (t - (this.lastWarn.get(provider.name) ?? 0) > 60_000) {
+          this.lastWarn.set(provider.name, t);
+          console.warn(`[ai] ${provider.name} request failed: ${(e as Error).message}`);
+        }
       } finally {
         clearTimeout(timer);
       }

@@ -45,7 +45,7 @@ Without `DATABASE_URL` only `/api/health` works (the process stays up and says s
 | `ADMIN_EMAIL`, `ADMIN_PASSWORD` | Seeds the one admin account. Signup can never create an admin |
 | `AI_PROVIDER` | `groq`, `gemini` or `none` (default). The app is fully functional with `none` |
 | `GROQ_API_KEY`, `GEMINI_API_KEY` | Free-tier keys. If both are set, the non-primary one is the fallback |
-| `GROQ_MODEL`, `GEMINI_MODEL` | Optional model overrides |
+| `GROQ_MODEL`, `GEMINI_MODEL` | Optional model overrides. Groq default is `openai/gpt-oss-20b` (`llama-3.1-8b-instant` was retired on 2026-08-16) |
 | `REDIS_URL` | Optional. Enables multi-instance mode: Redis pub/sub bus and a leader lock for the simulator |
 | `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` | Optional. Enables wicket push notifications. Generate with `npx web-push generate-vapid-keys` |
 | `SIM_BALL_MS` | Demo ball interval, default 2500 |

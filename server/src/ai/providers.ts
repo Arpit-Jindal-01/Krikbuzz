@@ -4,6 +4,7 @@ import { AiClient, TokenBucket, type LlmProvider, type LlmRequest, type Slot } f
 type Fetch = typeof fetch;
 
 export function groqProvider(apiKey: string, model: string, f: Fetch = fetch): LlmProvider {
+  const reasoning = /gpt-oss|qwen3|deepseek-r1/.test(model);
   return {
     name: 'groq',
     async complete(req: LlmRequest, signal: AbortSignal) {
@@ -14,7 +15,10 @@ export function groqProvider(apiKey: string, model: string, f: Fetch = fetch): L
         body: JSON.stringify({
           model,
           temperature: req.temperature ?? 0.4,
-          max_tokens: req.maxTokens ?? 300,
+          // gpt-oss models "think" first and those tokens count against the limit: keep thinking short and leave room for the answer.
+          ...(reasoning
+            ? { max_completion_tokens: (req.maxTokens ?? 300) + 400, reasoning_effort: 'low' }
+            : { max_tokens: req.maxTokens ?? 300 }),
           ...(req.json ? { response_format: { type: 'json_object' } } : {}),
           messages: [
             { role: 'system', content: req.system },
@@ -22,7 +26,7 @@ export function groqProvider(apiKey: string, model: string, f: Fetch = fetch): L
           ],
         }),
       });
-      if (!res.ok) throw new Error(`groq ${res.status}`);
+      if (!res.ok) throw new Error(`groq ${res.status} ${(await res.text().catch(() => '')).slice(0, 160)}`);
       const data = (await res.json()) as { choices?: { message?: { content?: string } }[] };
       const out = data.choices?.[0]?.message?.content;
       if (!out) throw new Error('groq empty');
@@ -49,7 +53,7 @@ export function geminiProvider(apiKey: string, model: string, f: Fetch = fetch):
           },
         }),
       });
-      if (!res.ok) throw new Error(`gemini ${res.status}`);
+      if (!res.ok) throw new Error(`gemini ${res.status} ${(await res.text().catch(() => '')).slice(0, 160)}`);
       const data = (await res.json()) as { candidates?: { content?: { parts?: { text?: string }[] } }[] };
       const out = data.candidates?.[0]?.content?.parts?.map((p) => p.text ?? '').join('');
       if (!out) throw new Error('gemini empty');
