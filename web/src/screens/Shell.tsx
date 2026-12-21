@@ -1,0 +1,53 @@
+import { useEffect, type ReactNode } from 'react';
+import { ConnectionBanner, ToastHost } from '../components/ui/Feedback';
+import { TabBar } from '../components/ui/Nav';
+import { useLiveFeed } from '../lib/useLiveFeed';
+import { useLive } from '../store/live';
+import { useNav, type Tab } from '../store/ui';
+import { AskStub, FansStub, HomeStub, LiveStub, PredictStub } from './Stubs';
+
+const ROOTS: Record<Tab, () => ReactNode> = {
+  home: HomeStub,
+  live: LiveStub,
+  predict: PredictStub,
+  fans: FansStub,
+  ask: AskStub,
+};
+
+export function Shell() {
+  useLiveFeed('demo');
+  const { tab, visited, stacks, pop } = useNav();
+  const status = useLive((s) => s.status);
+  const recovered = useLive((s) => s.justRecovered);
+  const bannerOn = status === 'reconnecting' || status === 'offline' || recovered;
+
+  // Browser/Android back button pops sub-screens instead of leaving the app.
+  const depth = stacks[tab].length;
+  useEffect(() => {
+    if (depth === 0) return;
+    history.pushState({ sub: depth }, '');
+    const onPop = () => pop();
+    window.addEventListener('popstate', onPop);
+    return () => window.removeEventListener('popstate', onPop);
+  }, [depth, pop]);
+
+  return (
+    <>
+      <div className="flex min-h-0 flex-1 flex-col" style={bannerOn ? ({ '--safe-top': '0px' } as React.CSSProperties) : undefined}>
+        <div style={{ paddingTop: bannerOn ? 'var(--frame-safe-top, env(safe-area-inset-top, 0px))' : 0 }}>
+          <ConnectionBanner />
+        </div>
+        {visited.map((id) => {
+          const Root = ROOTS[id];
+          return (
+            <section key={id} hidden={id !== tab} aria-label={id} className="flex min-h-0 flex-1 animate-fade-in flex-col">
+              <Root />
+            </section>
+          );
+        })}
+      </div>
+      <TabBar />
+      <ToastHost />
+    </>
+  );
+}
