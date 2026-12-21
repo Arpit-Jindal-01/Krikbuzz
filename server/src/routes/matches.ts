@@ -2,7 +2,8 @@ import type { FastifyInstance } from 'fastify';
 import { scoreboard, type Scoreboard, type ScoreConfig } from '@krik/shared';
 import type { Db } from '../db/index.js';
 import { rowToBall, type BallRow } from '../db/mappers.js';
-import { notFound } from '../errors.js';
+import { badRequest, notFound } from '../errors.js';
+import { ballsSince, matchExists } from '../services/balls.js';
 
 interface TeamRow { id: string; name: string; short: string; color: string; city: string }
 interface MatchRow {
@@ -93,4 +94,24 @@ export async function matchRoutes(app: FastifyInstance) {
     );
     return { match: view, squads: { [view.teams.a.id]: players.filter((p) => p.teamId === view.teams.a.id), [view.teams.b.id]: players.filter((p) => p.teamId === view.teams.b.id) } };
   });
+
+  app.get<{ Params: { id: string }; Querystring: { since?: string } }>(
+    '/api/matches/:id/balls',
+    async (req) => {
+      const raw = req.query.since ?? '0';
+      const since = Number(raw);
+      if (!Number.isInteger(since) || since < 0) throw badRequest('since must be a non-negative integer', 'invalid_since');
+      if (!(await matchExists(app.db, req.params.id))) throw notFound('Match not found', 'match_not_found');
+      // Page through so a client far behind still gets every ball, in order.
+      const out = [];
+      let cursor = since;
+      for (;;) {
+        const page = await ballsSince(app.db, req.params.id, cursor, 2000);
+        out.push(...page);
+        if (page.length < 2000) break;
+        cursor = page[page.length - 1].seq;
+      }
+      return { balls: out };
+    },
+  );
 }

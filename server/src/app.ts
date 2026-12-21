@@ -8,10 +8,13 @@ import type { Db } from './db/index.js';
 import { HttpError } from './errors.js';
 import { authRoutes } from './routes/auth.js';
 import { matchRoutes } from './routes/matches.js';
+import { simulateRoutes } from './routes/simulate.js';
+import type { MatchEngine } from './sim/engine.js';
 
 export interface AppOptions {
   db?: Db;
   config?: Config;
+  engines?: Map<string, MatchEngine>;
   webDist?: string;
   logger?: boolean;
 }
@@ -36,9 +39,11 @@ export async function buildApp(opts: AppOptions = {}): Promise<FastifyInstance> 
 
   if (opts.db) {
     app.decorate('db', opts.db);
+    app.decorate('engines', opts.engines ?? new Map());
     registerGuards(app);
     await app.register(authRoutes);
     await app.register(matchRoutes);
+    await app.register(simulateRoutes);
   } else {
     // No database configured: keep the process (and /api/health) up, fail API calls clearly.
     app.addHook('onRequest', async (req) => {

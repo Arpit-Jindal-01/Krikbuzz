@@ -102,4 +102,8 @@ CREATE TABLE summaries (
 );
 `,
   },
+  {
+    id: '002_ball_score',
+    sql: `ALTER TABLE balls ADD COLUMN score jsonb;`,
+  },
 ];
