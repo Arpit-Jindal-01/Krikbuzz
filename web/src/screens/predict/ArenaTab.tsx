@@ -82,7 +82,7 @@ export function ArenaTab() {
       </Card>
 
       {result && (
-        <Card tone="brand" className="animate-pop p-4">
+        <Card tone={result.points > 0 ? 'surface' : 'brand'} className={cn('animate-pop p-4', result.points > 0 && 'gold-card')}>
           <div className="flex items-start justify-between">
             <div>
               <div className="text-[11px] font-semibold uppercase tracking-[0.12em] text-brand">Over {result.over + 1} result</div>

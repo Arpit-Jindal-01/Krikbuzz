@@ -27,7 +27,7 @@
   --radius-card: 16px;
   --radius-card-lg: 18px;
 
-  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-out-expo: cubic-bezier(0.15, 1, 0.3, 1);
 
   --animate-fade-up: fade-up 300ms var(--ease-out-expo) both;
   --animate-fade-in: fade-in 200ms ease-out both;
@@ -173,17 +173,52 @@
 }
 
 
-/* Celebration effects: opacity/transform only. */
-@keyframes fx-flash { 0% { opacity: 0 } 15% { opacity: .55 } 100% { opacity: 0 } }
-@keyframes fx-ring { 0% { opacity: .9; transform: scale(.2) } 100% { opacity: 0; transform: scale(2.6) } }
-@keyframes fx-text { 0% { opacity: 0; transform: scale(.4) rotate(-6deg) } 18% { opacity: 1; transform: scale(1.12) rotate(-3deg) } 30% { transform: scale(1) rotate(-3deg) } 80% { opacity: 1 } 100% { opacity: 0; transform: scale(1.06) rotate(-3deg) } }
-@keyframes fx-sweep { 0% { transform: translateX(-120%) skewX(-18deg); opacity: 0 } 15% { opacity: 1 } 100% { transform: translateX(260%) skewX(-18deg); opacity: 0 } }
+/*
+ * Motion & colour system. Each live event has its own colour signature so it is recognised before it is read:
+ *   SIX    lime #C7F36B -> white -> cyan #00E5FF   radial burst + bounce + bloom
+ *   FOUR   emerald #35C982 -> lime                 light streak left-to-right
+ *   WICKET coral #F05B66 -> crimson #8E1B2B        red pulse + shake + dim
+ *   REWARD gold #F3C969 -> amber #FF9F1C           diagonal metallic shimmer
+ *   AI     violet -> cyan -> lime                  slow breathing mesh
+ * Gradients pass through white/bright stops (never straight across a muddy mid-tone).
+ * Colour hits are 150-250ms, movement 300-450ms. Only opacity/transform/background-position animate.
+ */
+@keyframes fx-scrim { 0% { opacity: 0 } 12% { opacity: 1 } 80% { opacity: 1 } 100% { opacity: 0 } }
+@keyframes fx-burst { 0% { opacity: .95; transform: scale(.15) } 100% { opacity: 0; transform: scale(2.4) } }
+@keyframes fx-pop { 0% { opacity: 0; transform: scale(.4) } 22% { opacity: 1; transform: scale(1.14) } 36% { transform: scale(1) } 82% { opacity: 1 } 100% { opacity: 0; transform: scale(1.05) } }
+@keyframes fx-streak { 0% { transform: translateX(-130%) skewX(-18deg); opacity: 0 } 12% { opacity: 1 } 100% { transform: translateX(330%) skewX(-18deg); opacity: 0 } }
+@keyframes fx-pulse { 0% { opacity: 0 } 8% { opacity: .75 } 22% { opacity: .2 } 34% { opacity: .55 } 100% { opacity: 0 } }
 @keyframes fx-shake { 0%, 100% { transform: translateX(0) } 15% { transform: translateX(-7px) } 30% { transform: translateX(6px) } 45% { transform: translateX(-4px) } 60% { transform: translateX(3px) } }
-.fx-flash { animation: fx-flash 900ms ease-out both; }
-.fx-ring { animation: fx-ring 1000ms var(--ease-out-expo) both; }
-.fx-text { animation: fx-text 1300ms var(--ease-out-expo) both; }
-.fx-sweep { animation: fx-sweep 900ms ease-out both; }
-.fx-shake { animation: fx-shake 500ms ease-out both; }
+@keyframes fx-particle { 0% { opacity: 1; transform: translate(0,0) scale(1) } 100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(.3) } }
+@keyframes bloom-six { 0%,100% { box-shadow: 0 14px 30px -14px rgb(23 19 43 / .7) } 25% { box-shadow: 0 0 0 1px #C7F36B, 0 0 36px 6px rgb(199 243 107 / .55), 0 0 70px 14px rgb(0 229 255 / .35) } }
+@keyframes bloom-four { 0%,100% { box-shadow: 0 14px 30px -14px rgb(23 19 43 / .7) } 25% { box-shadow: 0 0 0 1px #35C982, 0 0 30px 4px rgb(53 201 130 / .5) } }
+@keyframes bloom-wicket { 0%,100% { box-shadow: 0 14px 30px -14px rgb(23 19 43 / .7) } 18% { box-shadow: 0 0 0 1px #F05B66, 0 0 34px 6px rgb(240 91 102 / .55), 0 0 60px 10px rgb(142 27 43 / .5) } }
+@keyframes digit-flash { 0% { color: #C7F36B; transform: scale(1.12) } 100% { color: inherit; transform: scale(1) } }
+@keyframes gold-sweep { 0% { transform: translateX(-120%) skewX(-20deg); opacity: 0 } 15% { opacity: 1 } 100% { transform: translateX(260%) skewX(-20deg); opacity: 0 } }
+@keyframes mesh { 0% { background-position: 0% 50% } 50% { background-position: 100% 50% } 100% { background-position: 0% 50% } }
+@keyframes breathe { 0%,100% { transform: scale(1); opacity: .55 } 50% { transform: scale(1.18); opacity: 1 } }
+
+.fx-scrim { animation: fx-scrim var(--fx-ms, 1200ms) ease-out both; }
+.fx-burst { animation: fx-burst 600ms var(--ease-out-expo) both; }
+.fx-pop { animation: fx-pop var(--fx-ms, 1200ms) var(--ease-out-expo) both; }
+.fx-streak { animation: fx-streak 450ms var(--ease-out-expo) both; }
+.fx-pulse { animation: fx-pulse 700ms ease-out both; }
+.fx-shake { animation: fx-shake 420ms ease-out both; }
+.fx-particle { animation: fx-particle 650ms var(--ease-out-expo) both; }
+.bloom-six { animation: bloom-six 600ms ease-out both; }
+.bloom-four { animation: bloom-four 500ms ease-out both; }
+.bloom-wicket { animation: bloom-wicket 700ms ease-out both; }
+.digit-flash { display: inline-block; animation: digit-flash 600ms ease-out both; }
+
+/* Reward shimmer: soft warm shadow on light cards, diagonal metallic sweep once. */
+.gold-card { background-image: linear-gradient(135deg, rgb(243 201 105 / .28), rgb(255 159 28 / .14)); border-color: rgb(243 201 105 / .7); box-shadow: 0 10px 24px -14px rgb(255 159 28 / .5); position: relative; overflow: hidden; }
+.gold-card::after { content: ''; position: absolute; inset: 0; width: 45%; background: linear-gradient(100deg, transparent, rgb(255 255 255 / .75) 45%, rgb(243 201 105 / .6) 55%, transparent); animation: gold-sweep 900ms var(--ease-out-expo) 150ms both; pointer-events: none; }
+
+/* AI: violet -> cyan -> lime mesh, slow and fluid. */
+.ai-mesh { background: linear-gradient(110deg, #6C3CE9, #00E5FF, #C7F36B, #00E5FF, #6C3CE9); background-size: 300% 100%; animation: mesh 6s ease-in-out infinite; }
+.ai-halo { position: relative; }
+.ai-halo::before { content: ''; position: absolute; inset: -6px; border-radius: 9999px; background: radial-gradient(closest-side, rgb(0 229 255 / .55), rgb(108 60 233 / .25) 60%, transparent); animation: breathe 3.2s ease-in-out infinite; z-index: 0; }
+.ai-halo > * { position: relative; z-index: 1; }
 
 /* Reduced motion and Lite mode: keep state changes, drop movement. */
 @media (prefers-reduced-motion: reduce) {

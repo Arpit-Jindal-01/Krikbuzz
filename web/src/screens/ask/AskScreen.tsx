@@ -19,7 +19,7 @@ function Thinking() {
   return (
     <div className="flex items-center gap-1.5 px-1 py-1" role="status" aria-label="Thinking">
       {[0, 1, 2].map((i) => (
-        <span key={i} className="size-2 animate-pulse rounded-full bg-brand" style={{ animationDelay: `${i * 160}ms` }} />
+        <span key={i} className="ai-mesh size-2 animate-pulse rounded-full" style={{ animationDelay: `${i * 160}ms` }} />
       ))}
     </div>
   );
@@ -27,8 +27,8 @@ function Thinking() {
 
 function AiBadge() {
   return (
-    <span className="mb-1.5 inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider text-brand">
-      <Sparkles size={12} /> Krikbuzz AI
+    <span className="mb-1.5 inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-brand">
+      <span className="ai-halo grid size-4 place-items-center"><Sparkles size={12} /></span> Krikbuzz AI
     </span>
   );
 }
@@ -44,7 +44,7 @@ function Card({ it, onReceipts, onRetry }: { it: AskItem; onReceipts: (seqs: num
         )}
       >
         {it.status === 'thinking' ? (
-          <Thinking />
+          <div className="ai-mesh -m-[13px] rounded-[18px] p-[1.5px]"><div className="rounded-2xl bg-surface px-4 py-3"><Thinking /></div></div>
         ) : it.status === 'error' ? (
           <>
             <p className="text-[14px] text-wicket">{it.error}</p>

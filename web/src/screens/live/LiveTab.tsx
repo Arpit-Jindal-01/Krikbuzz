@@ -4,11 +4,14 @@ import { RollingNumber, TeamCrest } from '../../components/ui/Cricket';
 import { EmptyState, Skeleton } from '../../components/ui/Feedback';
 import { Card } from '../../components/ui/Surface';
 import { battingTeamOf, currentInnings, describeBall, inningsBalls, liveView, resultOf } from '../../lib/derive';
+import { useFx } from '../../store/fx';
 import { useMatch } from '../../store/match';
+import { cn } from '../../lib/cn';
 import { Clock } from 'lucide-react';
 
 export function LiveTab() {
   const { meta, balls, commentary, lastLiveSeq } = useMatch();
+  const fxKind = useFx((f) => f.current?.kind);
   const innings = currentInnings(balls);
   const inn = useMemo(() => inningsBalls(balls, innings), [balls, innings]);
   const last = balls[balls.length - 1];
@@ -51,7 +54,7 @@ export function LiveTab() {
 
   return (
     <div className="space-y-3 px-4 pb-6">
-      <Card tone="dark" className="p-5">
+      <Card tone="dark" className={cn('p-5', fxKind && `bloom-${fxKind}`)}>
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2.5">
             <TeamCrest short={team.short} color={team.color} size={34} />

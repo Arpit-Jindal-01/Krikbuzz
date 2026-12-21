@@ -98,20 +98,24 @@ export function CountdownRing({ remainingMs, totalMs, size = 64, children }: { r
   );
 }
 
-/** Digits roll vertically when the value changes; the true value is always in the DOM for screen readers. */
+/** Digits roll vertically when the value changes; only the digits that changed flash lime. The true value is always in the DOM for screen readers. */
 export function RollingNumber({ value, className }: { value: string | number; className?: string }) {
   const str = String(value);
   const prev = useRef(str);
-  const [flash, setFlash] = useState(false);
+  const [changed, setChanged] = useState<Set<number>>(new Set());
   useEffect(() => {
     if (prev.current === str) return;
+    const old = prev.current;
     prev.current = str;
-    setFlash(true);
-    const t = setTimeout(() => setFlash(false), 700);
+    // Compare from the right so 9 -> 10 flashes both digits, 41 -> 47 only the last.
+    const idx = new Set<number>();
+    for (let i = 1; i <= str.length; i++) if (str[str.length - i] !== old[old.length - i]) idx.add(str.length - i);
+    setChanged(idx);
+    const t = setTimeout(() => setChanged(new Set()), 650);
     return () => clearTimeout(t);
   }, [str]);
   return (
-    <span className={cn('num inline-flex leading-none transition-colors duration-500', flash ? 'text-brand' : '', className)}>
+    <span className={cn('num inline-flex leading-none', className)}>
       <span className="sr-only">{str}</span>
       <span aria-hidden="true" className="inline-flex">
         {[...str].map((ch, i) =>
@@ -122,7 +126,7 @@ export function RollingNumber({ value, className }: { value: string | number; cl
                 style={{ transform: `translateY(-${Number(ch)}em)` }}
               >
                 {[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((d) => (
-                  <span key={d} className="block h-[1em] leading-[1em]">{d}</span>
+                  <span key={d} className={cn('block h-[1em] leading-[1em]', changed.has(i) && 'digit-flash')}>{d}</span>
                 ))}
               </span>
             </span>

@@ -94,7 +94,7 @@ export function useMatchFeed(matchId: string, attempt = 0) {
         }
       });
       client.start();
-      (window as unknown as { __krik?: unknown }).__krik = { outage: (ms = 8000) => client?.simulateOutage(ms) };
+      (window as unknown as { __krik?: unknown }).__krik = { outage: (ms = 8000) => client?.simulateOutage(ms), fx: (k: 'six' | 'four' | 'wicket') => useFx.getState().enqueue(k) };
     })();
 
     return () => {

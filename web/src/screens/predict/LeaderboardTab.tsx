@@ -44,7 +44,7 @@ function Podium({ rows, meId }: { rows: LeaderRow[]; meId?: string }) {
 function Row({ r, meId, prev, setRef }: { r: LeaderRow; meId?: string; prev: Record<string, number>; setRef?: (el: HTMLDivElement | null) => void }) {
   const me = r.userId === meId;
   return (
-    <div ref={setRef} className={cn('flex items-center gap-3 rounded-2xl border px-3.5 py-3', me ? 'border-brand/50 bg-brand/10' : 'border-line bg-surface')}>
+    <div ref={setRef} className={cn('flex items-center gap-3 rounded-2xl border px-3.5 py-3', me ? 'border-brand/50 bg-brand/10' : 'border-line bg-surface', me && prev[r.userId] != null && prev[r.userId] > r.rank && 'gold-card')}>
       <span className="num w-6 text-center text-sm font-bold text-muted">{r.rank}</span>
       <Avatar name={r.name} size={38} />
       <div className="min-w-0 flex-1">
