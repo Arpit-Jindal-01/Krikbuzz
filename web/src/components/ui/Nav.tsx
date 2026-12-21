@@ -23,10 +23,10 @@ export function TabBar() {
     >
       <span
         aria-hidden="true"
-        className="absolute top-0 h-[3px] w-1/5 transition-transform duration-200 ease-out"
+        className="absolute inset-y-0 left-0 w-1/5 p-1 transition-transform duration-200 ease-out"
         style={{ transform: `translateX(${idx * 100}%)` }}
       >
-        <span className="mx-auto block h-full w-8 rounded-b-full bg-brand shadow-[0_2px_10px_rgb(108_63_245/0.5)]" />
+        <span className="block h-full rounded-xl bg-gradient-to-b from-lime to-lime-deep shadow-[0_6px_14px_-6px_rgb(150_220_69/0.9)]" />
       </span>
       <ul className="grid grid-cols-5">
         {TABS.map(({ id, label, Icon }) => {
@@ -37,8 +37,8 @@ export function TabBar() {
                 onClick={() => go(id)}
                 aria-current={active ? 'page' : undefined}
                 className={cn(
-                  'flex h-[58px] w-full flex-col items-center justify-center gap-1 text-[11px] font-medium transition-colors active:scale-95',
-                  active ? 'text-brand' : 'text-muted hover:text-ink',
+                  'relative z-10 flex h-[58px] w-full flex-col items-center justify-center gap-1 text-[11px] font-medium transition-colors active:scale-95',
+                  active ? 'text-[#1a1033]' : 'text-muted hover:text-ink',
                 )}
               >
                 <Icon size={21} strokeWidth={active ? 2.3 : 1.8} />

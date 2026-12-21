@@ -21,7 +21,7 @@ interface Props extends ButtonHTMLAttributes<HTMLButtonElement> {
 }
 
 const styles: Record<Variant, string> = {
-  primary: 'bg-brand text-bg shadow-[0_10px_22px_-10px_rgb(108_63_245/0.7)] hover:brightness-110',
+  primary: 'bg-gradient-to-r from-lime to-lime-deep text-[#1a1033] shadow-[0_10px_22px_-10px_rgb(150_220_69/0.9)] hover:brightness-105',
   secondary: 'bg-surface text-ink border border-line shadow-sm hover:bg-surface2',
   ghost: 'bg-transparent text-muted hover:text-ink',
   danger: 'bg-wicket/10 text-wicket border border-wicket/30 hover:bg-wicket/20',

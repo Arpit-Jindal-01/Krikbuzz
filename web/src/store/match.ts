@@ -68,7 +68,7 @@ export const useMatch = create<MatchState>((set, get) => ({
       if (get().matchId !== id) return null;
       const mine = balls.filter((b) => b.cycle === match.cycle);
       const commentary: Record<number, CommentaryI18n> = {};
-      for (const b of mine) if (b.commentary) commentary[b.seq] = { en: b.commentary.en, source: b.commentary.source };
+      for (const b of mine) if (b.commentary) commentary[b.seq] = { en: b.commentary.en, hi: b.commentary.hi, hinglish: b.commentary.hinglish, source: b.commentary.source };
       set({ meta: match, squads, balls: mine, cycle: match.cycle, commentary, loading: false });
       return mine.length ? mine[mine.length - 1].seq : balls.length ? balls[balls.length - 1].seq : match.lastSeq;
     } catch (e) {
@@ -84,14 +84,14 @@ export const useMatch = create<MatchState>((set, get) => ({
     if (s.cycle != null && b.cycle < s.cycle) return false;
     if (s.cycle != null && b.cycle > s.cycle) {
       // The demo match started a new loop: seq continues, the scoreboard restarts.
-      set({ balls: [b], cycle: b.cycle, commentary: b.commentary ? { [b.seq]: { en: b.commentary.en, source: b.commentary.source } } : {} });
+      set({ balls: [b], cycle: b.cycle, commentary: b.commentary ? { [b.seq]: { en: b.commentary.en, hi: b.commentary.hi, hinglish: b.commentary.hinglish, source: b.commentary.source } } : {} });
       void get().refreshMeta();
       return true;
     }
     const last = s.balls[s.balls.length - 1];
     if (last && b.seq <= last.seq) return false;
     const next: Partial<MatchState> = { balls: [...s.balls, b], cycle: b.cycle };
-    if (b.commentary) next.commentary = { ...s.commentary, [b.seq]: { ...s.commentary[b.seq], en: b.commentary.en, source: b.commentary.source } };
+    if (b.commentary) next.commentary = { ...s.commentary, [b.seq]: { ...s.commentary[b.seq], en: b.commentary.en, hi: b.commentary.hi, hinglish: b.commentary.hinglish, source: b.commentary.source } };
     set(next);
     return true;
   },

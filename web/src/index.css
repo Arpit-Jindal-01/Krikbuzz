@@ -8,8 +8,10 @@
   --color-surface: #ffffff;
   --color-elevated: #efecfa;
   --color-surface2: #e7e3f6;
-  --color-brand: #6c3ff5;
-  --color-brand-deep: #4a21d6;
+  --color-brand: #6a35f0;
+  --color-lime: #b9f26a;
+  --color-lime-deep: #96dc45;
+  --color-brand-deep: #4521cf;
   --color-night: #1f1b2e;
   --color-ink: #17132b;
   --color-muted: #6b6785;
@@ -40,6 +42,12 @@
   --animate-spin-slow: spin 0.8s linear infinite;
 }
 
+@keyframes float-up {
+  0% { transform: translateY(0) scale(.6); opacity: 0; }
+  15% { opacity: 1; transform: translateY(-20px) scale(1.1); }
+  100% { transform: translateY(-220px) scale(1); opacity: 0; }
+}
+.lite [class*='float-up'] { display: none; }
 @keyframes fade-up {
   from { opacity: 0; transform: translateY(10px); }
   to { opacity: 1; transform: none; }
@@ -191,3 +199,6 @@ html.lite *, html.lite *::before, html.lite *::after {
   animation-iteration-count: 1 !important;
   transition-duration: 0.01ms !important;
 }
+
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }

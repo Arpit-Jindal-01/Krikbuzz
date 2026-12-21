@@ -1,3 +1,4 @@
+import type { CommentaryValue } from '../ai/commentary.js';
 import type { IncomingMessage } from 'node:http';
 import type { Duplex } from 'node:stream';
 import { WebSocket, WebSocketServer } from 'ws';
@@ -195,8 +196,8 @@ export class Hub {
       if (room.ring.length > RING_SIZE) room.ring.shift();
     } else if (msg.type === 'commentary' && typeof msg.seq === 'number') {
       const b = room.ring.find((x) => x.seq === msg.seq) as WireBall | undefined;
-      const m = msg as unknown as { en: string; source: 'ai' | 'template' };
-      if (b) b.commentary = { en: m.en, source: m.source };
+      const m = msg as unknown as CommentaryValue;
+      if (b) b.commentary = { en: m.en, hi: m.hi, hinglish: m.hinglish, source: m.source };
     } else if (msg.type === 'phase') {
       room.lastPhase = raw;
     }

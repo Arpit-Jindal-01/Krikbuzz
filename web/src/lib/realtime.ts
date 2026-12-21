@@ -28,7 +28,7 @@ export interface BallMsg {
     runs: number; wkts: number; overs: string; rr: number; legalBalls: number; extras: number;
     target?: number; runsNeeded?: number; ballsLeft?: number; rrr?: number; complete: boolean;
   };
-  commentary: { en: string; source: 'ai' | 'template' } | null;
+  commentary: { en: string; hi?: string; hinglish?: string; source: 'ai' | 'template' } | null;
   ts: number;
 }
 

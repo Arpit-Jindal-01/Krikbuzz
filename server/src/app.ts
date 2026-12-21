@@ -6,6 +6,12 @@ import { registerGuards } from './auth/guard.js';
 import { loadConfig, type Config } from './config.js';
 import type { Db } from './db/index.js';
 import { HttpError } from './errors.js';
+import { AiClient } from './ai/client.js';
+import type { Bus } from './realtime/bus.js';
+import { ReactionAggregator } from './services/chat.js';
+import { SlidingWindow } from './services/limiter.js';
+import { askRoutes } from './routes/ask.js';
+import { chatRoutes } from './routes/chat.js';
 import { authRoutes } from './routes/auth.js';
 import { matchRoutes } from './routes/matches.js';
 import { predictionRoutes } from './routes/predictions.js';
@@ -16,6 +22,10 @@ export interface AppOptions {
   db?: Db;
   config?: Config;
   engines?: Map<string, MatchEngine>;
+  ai?: AiClient;
+  bus?: Bus | null;
+  /** Override for tests: chat sliding window. Default 5 messages / 10s per user. */
+  chatLimiter?: SlidingWindow;
   webDist?: string;
   logger?: boolean;
 }
@@ -41,10 +51,19 @@ export async function buildApp(opts: AppOptions = {}): Promise<FastifyInstance> 
   if (opts.db) {
     app.decorate('db', opts.db);
     app.decorate('engines', opts.engines ?? new Map());
+    app.decorate('ai', opts.ai ?? new AiClient([]));
+    app.decorate('bus', opts.bus ?? null);
+    app.decorate('chatLimiter', opts.chatLimiter ?? new SlidingWindow(5, 10_000));
+    const reactions = new ReactionAggregator(opts.bus ?? null);
+    reactions.start();
+    app.decorate('reactions', reactions);
+    app.addHook('onClose', async () => reactions.stop());
     registerGuards(app);
     await app.register(authRoutes);
     await app.register(matchRoutes);
     await app.register(predictionRoutes);
+    await app.register(chatRoutes);
+    await app.register(askRoutes);
     await app.register(simulateRoutes);
   } else {
     // No database configured: keep the process (and /api/health) up, fail API calls clearly.

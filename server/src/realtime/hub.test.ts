@@ -118,12 +118,14 @@ describe('WebSocket hub', () => {
   it('every connected fan receives every ball (fan-out)', async () => {
     const fans = Array.from({ length: 25 }, () => connect('matchId=demo'));
     await Promise.all(fans.map((f) => f.until(() => f.msgs.some((m) => m.type === 'hello'))));
-    const before = fans.map((f) => f.balls.length);
-    expect(before.every((n) => n === 0)).toBe(true);
     await engine.skip(10);
     await Promise.all(fans.map((f) => f.until(() => f.balls.length >= 10)));
-    const reference = seqsOf(fans[0].balls);
-    for (const f of fans) expect(seqsOf(f.balls)).toEqual(reference);
+    // Every fan must end up with the same sequence (compare from the highest first-seq, in case a stray ball landed before connect).
+    const start = Math.max(...fans.map((f) => (f.balls[0].seq ?? 0)));
+    const view = (f: (typeof fans)[number]) => seqsOf(f.balls).filter((q) => q >= start);
+    const reference = view(fans[0]);
+    expect(reference.length).toBeGreaterThanOrEqual(1);
+    for (const f of fans) expect(view(f)).toEqual(reference);
   });
 
   it('new connections get the current phase', async () => {

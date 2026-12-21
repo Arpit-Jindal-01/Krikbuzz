@@ -1,3 +1,7 @@
+import type { AiClient } from './ai/client.js';
+import type { Bus } from './realtime/bus.js';
+import type { SlidingWindow } from './services/limiter.js';
+import type { ReactionAggregator } from './services/chat.js';
 import 'fastify';
 import type { Db } from './db/index.js';
 import type { Config } from './config.js';
@@ -16,6 +20,10 @@ declare module 'fastify' {
     db: Db;
     config: Config;
     engines: Map<string, MatchEngine>;
+    ai: AiClient;
+    bus: Bus | null;
+    chatLimiter: SlidingWindow;
+    reactions: ReactionAggregator;
     authenticate: (req: FastifyRequest) => Promise<void>;
     requireAdmin: (req: FastifyRequest) => Promise<void>;
   }

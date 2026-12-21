@@ -1,14 +1,34 @@
 import { Mail, UserRound } from 'lucide-react';
-import { useState, type FormEvent } from 'react';
+import { useState, type CSSProperties, type FormEvent } from 'react';
 import { Stadium } from '../components/Stadium';
 import { Button } from '../components/ui/Button';
 import { Checkbox, Input, PasswordInput } from '../components/ui/Fields';
 import { Logo } from '../components/ui/Logo';
 import { ApiError } from '../lib/api';
-import { validateEmail, validateName, validatePassword } from '../lib/validate';
+import { cn } from '../lib/cn';
+import { passwordStrength, validateEmail, validateName, validatePassword } from '../lib/validate';
 import { useAuth } from '../store/auth';
 
 type Errors = Partial<Record<'name' | 'email' | 'password' | 'terms' | 'form', string>>;
+
+const HEADER: Record<'signin' | 'signup', CSSProperties> = {
+  signin: { background: 'linear-gradient(180deg,#7b3ff2 0%,#5a2fdc 55%,#4426c4 100%)' },
+  signup: { background: 'radial-gradient(70% 90% at 100% 0%,#ff8a2a 0%,rgba(255,138,42,0) 70%),linear-gradient(180deg,#7b3ff2 0%,#5a2fdc 60%,#4426c4 100%)' },
+};
+
+function Strength({ value }: { value: string }) {
+  const s = passwordStrength(value);
+  if (!s.label) return <p className="mt-1.5 text-[12px] text-muted">At least 8 characters</p>;
+  const color = s.score === 1 ? 'bg-wicket' : s.score === 2 ? 'bg-[#f0a21a]' : 'bg-success';
+  return (
+    <div className="mt-2 flex items-center gap-2.5" aria-live="polite">
+      <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-elevated">
+        <div className={cn('h-full origin-left rounded-full transition-transform duration-300', color)} style={{ transform: `scaleX(${s.score / 3})`, width: '100%' }} />
+      </div>
+      <span className={cn('text-[11px] font-bold tracking-wider', s.score === 1 ? 'text-wicket' : s.score === 2 ? 'text-[#b9770e]' : 'text-success')}>{s.label}</span>
+    </div>
+  );
+}
 
 export function Auth({ initial = 'signin' }: { initial?: 'signin' | 'signup' }) {
   const [mode, setMode] = useState<'signin' | 'signup'>(initial);
@@ -48,7 +68,6 @@ export function Auth({ initial = 'signin' }: { initial?: 'signin' | 'signup' }) 
       const a = err as ApiError;
       if (a.code === 'email_taken') setErrors({ email: 'That email is already registered. Try signing in.' });
       else if (a.code === 'invalid_credentials') setErrors({ form: 'Wrong email or password. Please try again.' });
-      else if (a.code === 'validation_error') setErrors({ form: a.message });
       else setErrors({ form: a.message || 'Something went wrong. Please try again.' });
     } finally {
       setBusy(false);
@@ -56,13 +75,16 @@ export function Auth({ initial = 'signin' }: { initial?: 'signin' | 'signup' }) 
   };
 
   return (
-    <div className="on-brand relative flex flex-1 flex-col overflow-hidden">
-      <Stadium specks={false} rigs={false} />
-      <form key={mode} onSubmit={submit} noValidate className="scroll-y relative flex flex-1 flex-col px-6 animate-fade-up" style={{ paddingTop: 'calc(var(--safe-top) + 36px)' }}>
-        <Logo size="md" className="mb-7" />
-        <h1 className="text-center font-heading text-[28px] font-bold">{signupMode ? 'Create Account' : 'Welcome Back'}</h1>
-        <p className="mb-7 mt-1.5 text-center text-sm text-muted">
-          {signupMode ? 'Join the community & start predicting' : 'Sign in to join the live cricket action'}
+    <div className="relative flex flex-1 flex-col overflow-hidden bg-[#4426c4]">
+      <div className="on-brand relative shrink-0 overflow-hidden pb-9" style={{ ...HEADER[mode], paddingTop: 'calc(var(--safe-top) + 30px)' }}>
+        <div className="absolute inset-0 opacity-40"><Stadium specks={false} rigs={false} className="!bg-transparent" /></div>
+        <Logo size="lg" className="relative" />
+      </div>
+
+      <form key={mode} onSubmit={submit} noValidate className="scroll-y relative -mt-5 flex flex-1 animate-fade-up flex-col rounded-t-[28px] bg-surface px-6 pt-7 text-ink">
+        <h1 className="text-center font-heading text-[26px] font-bold">{signupMode ? 'Create Account' : 'Welcome Back'}</h1>
+        <p className="mb-6 mt-1 text-center text-[13px] text-muted">
+          {signupMode ? 'Join the live cricket community' : 'Sign in to join the live cricket arena'}
         </p>
 
         <div className="flex flex-col gap-4">
@@ -70,18 +92,20 @@ export function Auth({ initial = 'signin' }: { initial?: 'signin' | 'signup' }) 
             <Input label="Full Name" autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} error={errors.name} placeholder="Rahul Sharma" trailing={<UserRound size={18} className="mr-3.5 text-muted" />} />
           )}
           <Input label="Email Address" type="email" inputMode="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} error={errors.email} placeholder="you@example.com" trailing={<Mail size={18} className="mr-3.5 text-muted" />} />
-          <PasswordInput
-            label="Password"
-            autoComplete={signupMode ? 'new-password' : 'current-password'}
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            error={errors.password}
-            hint={signupMode ? 'At least 8 characters' : undefined}
-            placeholder="••••••••"
-          />
+          <div>
+            <PasswordInput
+              label="Password"
+              autoComplete={signupMode ? 'new-password' : 'current-password'}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              error={errors.password}
+              placeholder="••••••••"
+            />
+            {signupMode && !errors.password && <Strength value={password} />}
+          </div>
           {signupMode && (
             <Checkbox checked={terms} onChange={setTerms} error={errors.terms}>
-              I agree to the <span className="text-brand">Terms</span> &amp; <span className="text-brand">Privacy Policy</span>
+              I agree to the <span className="font-medium text-brand">Rules of Play</span> &amp; <span className="font-medium text-brand">Privacy Policy</span>
             </Checkbox>
           )}
         </div>
@@ -92,11 +116,11 @@ export function Auth({ initial = 'signin' }: { initial?: 'signin' | 'signup' }) 
           </p>
         )}
 
-        <Button type="submit" block loading={busy} className="mt-6">
+        <Button type="submit" block loading={busy} className="mt-6 uppercase tracking-wide">
           {busy ? (signupMode ? 'Creating account…' : 'Signing in…') : signupMode ? 'Create Account' : 'Sign In'}
         </Button>
 
-        <p className="mt-auto pb-[calc(var(--safe-bottom)+22px)] pt-7 text-center text-sm text-muted">
+        <p className="mt-auto pb-[calc(var(--safe-bottom)+20px)] pt-6 text-center text-sm text-muted">
           {signupMode ? 'Already have an account? ' : "Don't have an account? "}
           <button type="button" onClick={() => switchMode(signupMode ? 'signin' : 'signup')} className="font-semibold text-brand">
             {signupMode ? 'Log In' : 'Sign Up'}

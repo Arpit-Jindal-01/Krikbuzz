@@ -20,8 +20,8 @@ export function Input({ label, error, hint, trailing, className, id, ...rest }: 
       </label>
       <div
         className={cn(
-          'flex items-center rounded-xl border bg-elevated transition-colors focus-within:border-brand focus-within:ring-2 focus-within:ring-brand/20',
-          error ? 'border-wicket/70' : 'border-line',
+          'flex items-center rounded-xl border bg-surface transition-colors focus-within:border-brand focus-within:ring-2 focus-within:ring-brand/20',
+          error ? 'border-wicket/70' : 'border-[#d9d4ec]',
         )}
       >
         <input

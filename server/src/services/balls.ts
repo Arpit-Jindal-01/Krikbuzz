@@ -4,6 +4,7 @@ import { rowToBall, type BallRow } from '../db/mappers.js';
 import type { Bus } from '../realtime/bus.js';
 import { matchChannel } from '../realtime/bus.js';
 import { notFound } from '../errors.js';
+import { templateCommentary, type CommentaryValue } from '../ai/commentary.js';
 
 export type NewBall = Omit<BallRecord, 'seq'>;
 
@@ -25,13 +26,13 @@ export interface WireBall {
   extraType: BallRecord['extraType'];
   wicket: BallRecord['wicket'];
   score: Scoreboard;
-  commentary: { en: string; source: 'ai' | 'template' } | null;
+  commentary: CommentaryValue | null;
   ts: number;
 }
 
 export function toWireBall(r: BallRow & { score: Scoreboard }): WireBall {
   const b = rowToBall(r);
-  const c = r.commentary as { en?: string; source?: 'ai' | 'template' } | null;
+  const c = r.commentary as Partial<CommentaryValue> | null;
   return {
     type: 'ball',
     seq: b.seq,
@@ -49,7 +50,7 @@ export function toWireBall(r: BallRow & { score: Scoreboard }): WireBall {
     extraType: b.extraType,
     wicket: b.wicket,
     score: r.score,
-    commentary: c?.en ? { en: c.en, source: c.source ?? 'template' } : null,
+    commentary: c?.en ? { en: c.en, hi: c.hi ?? c.en, hinglish: c.hinglish ?? c.en, source: c.source ?? 'template' } : null,
     ts: r.ts.getTime(),
   };
 }
@@ -65,7 +66,7 @@ export async function appendBall(
   bus: Bus | null,
   matchId: string,
   ball: NewBall,
-  commentary: { en: string; source: 'ai' | 'template' } | null = null,
+  commentaryOverride: CommentaryValue | null = null,
 ): Promise<WireBall> {
   const client = await db.connect();
   let wire: WireBall;
@@ -96,6 +97,11 @@ export async function appendBall(
       target,
     });
     const tsMs = Date.now();
+    // Every ball gets an instant template line in all three languages; an AI upgrade may replace it later.
+    const commentary: CommentaryValue = commentaryOverride ?? {
+      ...templateCommentary({ ...ball, seq, score: { runs: score.runs, wkts: score.wkts } }),
+      source: 'template',
+    };
     await client.query(
       `INSERT INTO balls (match_id,seq,cycle,innings,over,ball_in_over,legal,batter,non_striker,bowler,
          runs_bat,extras,extra_type,wicket_kind,player_out,wicket_fielder,commentary,score,ts)

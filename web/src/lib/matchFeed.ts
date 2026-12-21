@@ -1,6 +1,9 @@
 import { useEffect } from 'react';
 import { useFx, vibrateFor } from '../store/fx';
 import { useLive } from '../store/live';
+import { useAuth } from '../store/auth';
+import { useChat } from '../store/chat';
+import { useSettings } from '../store/ui';
 import { usePredict } from '../store/predict';
 import { useMatch } from '../store/match';
 import { celebrationOf } from './derive';
@@ -15,6 +18,8 @@ export function useMatchFeed(matchId: string, attempt = 0) {
     const m = useMatch.getState();
     m.open(matchId);
     usePredict.getState().reset(matchId);
+    useChat.getState().reset(matchId);
+    void useChat.getState().load();
     let client: LiveClient | null = null;
     let off: (() => void) | null = null;
     let cancelled = false;
@@ -41,6 +46,7 @@ export function useMatchFeed(matchId: string, attempt = 0) {
           }
         } else if (e.type === 'synced') {
           if (e.resumed && e.missed.length) match.setRecap(e.missed);
+          if (e.resumed) void useChat.getState().load();
           if (e.resumed) void usePredict.getState().loadAll(); // scoring may have happened while away
         } else if (e.type === 'message') {
           const msg = e.msg;
@@ -57,6 +63,10 @@ export function useMatchFeed(matchId: string, attempt = 0) {
           } else if (msg.type === 'phase') {
             match.setPhase(msg as never);
             usePredict.getState().onPhase(msg as never);
+          } else if (msg.type === 'chat' && typeof msg.id === 'number') {
+            useChat.getState().onChat(msg as never, (msg as { userId?: string }).userId === useAuth.getState().user?.id);
+          } else if (msg.type === 'reactions') {
+            if (!useSettings.getState().lite) useChat.getState().onReactions(msg as never);
           } else if (msg.type === 'prediction_scored') {
             usePredict.getState().onScored(msg as never);
           } else if (msg.type === 'leaderboard' && Array.isArray(msg.top)) {

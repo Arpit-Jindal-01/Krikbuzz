@@ -1,6 +1,8 @@
 import { buildApp } from './app.js';
 import { loadConfig } from './config.js';
 import { createPool, migrate, type Db } from './db/index.js';
+import { createAi } from './ai/providers.js';
+import { makeUpgrader } from './services/commentaryUpgrade.js';
 import { Hub } from './realtime/hub.js';
 import { MemoryBus } from './realtime/bus.js';
 import { seedCompleted } from './seed/completed.js';
@@ -13,6 +15,9 @@ const config = loadConfig();
 const engines = new Map<string, MatchEngine>();
 let db: Db | undefined;
 let hub: Hub | undefined;
+let bus: MemoryBus | undefined;
+const ai = createAi(config);
+console.log(`[ai] ${ai.enabled ? 'providers: ' + ai.providers.join(' > ') : 'disabled (AI_PROVIDER=none or no key): template commentary only'}`);
 
 if (config.databaseUrl) {
   db = createPool(config.databaseUrl);
@@ -27,14 +32,18 @@ if (config.databaseUrl) {
   // Keep the demo's history bounded (replay only ever needs recent balls).
   await db.query("DELETE FROM balls WHERE match_id='demo' AND ts < now() - interval '2 days'");
 
-  const bus = new MemoryBus();
-  hub = new Hub(db, bus);
+  const mem = (bus = new MemoryBus());
+  hub = new Hub(db, mem);
   await hub.watchAll();
   hub.start();
 
-  const demo = new MatchEngine({ db, bus, matchId: 'demo',
+  const upgrade = makeUpgrader({ db, bus: mem, ai, viewers: (id) => hub!.viewers(id) });
+  const demo = new MatchEngine({ db, bus: mem, matchId: 'demo',
     ballMs: Number(process.env.SIM_BALL_MS ?? 2500),
-    onBall: (b) => scoreFinished(db!, bus, 'demo', b.cycle).then(() => undefined),
+    onBall: (b) => {
+      upgrade(b);
+      return scoreFinished(db!, mem, 'demo', b.cycle).then(() => undefined);
+    },
   });
   engines.set('demo', demo);
   await demo.start();
@@ -43,7 +52,7 @@ if (config.databaseUrl) {
   console.warn('[db] DATABASE_URL not set: API runs without a database (health only)');
 }
 
-const app = await buildApp({ db, config, engines, logger: true });
+const app = await buildApp({ db, config, engines, ai, bus: bus ?? null, logger: true });
 if (hub) attachWs(app.server, hub);
 await app.listen({ port: config.port, host: '0.0.0.0' });
 

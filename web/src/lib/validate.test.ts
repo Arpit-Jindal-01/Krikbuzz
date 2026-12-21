@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { validateEmail, validateName, validatePassword } from './validate';
+import { passwordStrength, validateEmail, validateName, validatePassword } from './validate';
 
 describe('validate', () => {
   it('email', () => {
@@ -17,5 +17,12 @@ describe('validate', () => {
     expect(validateName('  ')).toBeTruthy();
     expect(validateName('Rahul')).toBeNull();
     expect(validateName('x'.repeat(51))).toBeTruthy();
+  });
+  it('strength', () => {
+    expect(passwordStrength('').label).toBe('');
+    expect(passwordStrength('short').label).toBe('WEAK');
+    expect(passwordStrength('alllowercase').label).toBe('WEAK');
+    expect(passwordStrength('Password12').label).toBe('FAIR');
+    expect(passwordStrength('Str0ng!Passw0rd').label).toBe('STRONG');
   });
 });

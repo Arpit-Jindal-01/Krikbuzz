@@ -8,6 +8,10 @@ export interface Config {
   adminEmail?: string;
   adminPassword?: string;
   aiProvider: 'groq' | 'gemini' | 'none';
+  groqApiKey?: string;
+  groqModel: string;
+  geminiApiKey?: string;
+  geminiModel: string;
 }
 
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
@@ -25,5 +29,9 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     adminEmail: env.ADMIN_EMAIL?.trim().toLowerCase() || undefined,
     adminPassword: env.ADMIN_PASSWORD || undefined,
     aiProvider: ai === 'groq' || ai === 'gemini' ? ai : 'none',
+    groqApiKey: env.GROQ_API_KEY?.trim() || undefined,
+    groqModel: env.GROQ_MODEL?.trim() || 'llama-3.1-8b-instant',
+    geminiApiKey: env.GEMINI_API_KEY?.trim() || undefined,
+    geminiModel: env.GEMINI_MODEL?.trim() || 'gemini-2.0-flash',
   };
 }

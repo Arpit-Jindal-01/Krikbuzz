@@ -13,17 +13,17 @@ export function Splash({ ready }: { ready: boolean }) {
       <Stadium />
       <div className="relative flex flex-col items-center">
         <div className="animate-logo">
-          <BallMark size={84} className="drop-shadow-[0_0_28px_rgb(201_242_107/0.55)]" />
+          <BallMark size={110} className="drop-shadow-[0_0_34px_rgb(255_190_60/0.55)]" />
         </div>
-        <h1 className="mt-3 animate-logo font-heading text-[44px] font-bold leading-none tracking-tight [animation-delay:120ms]">KRIKBUZZ</h1>
-        <span className="mt-2 animate-logo rounded-md bg-brand px-2.5 py-[3px] font-heading text-xs font-bold tracking-[0.18em] text-bg [animation-delay:240ms]">LIVE</span>
+        <h1 className="mt-3 animate-logo font-heading text-[46px] font-bold leading-none tracking-tight [animation-delay:120ms]">KRIKBUZZ</h1>
+        <span className="mt-2 animate-logo rounded-md bg-lime px-3 py-[3px] font-heading text-xs font-bold tracking-[0.18em] text-[#1a1033] [animation-delay:240ms]">LIVE</span>
         <p className="mt-5 animate-logo text-[15px] text-muted [animation-delay:420ms]">Every ball. Every moment.</p>
       </div>
       <div className="absolute inset-x-8 bottom-0 pb-[calc(var(--safe-bottom)+28px)]">
         <div className="h-1.5 overflow-hidden rounded-full bg-elevated" role="progressbar" aria-label="Loading" aria-valuenow={ready ? 100 : p}>
-          <div className="h-full rounded-full bg-brand transition-[width] duration-300 ease-out" style={{ width: `${ready ? 100 : p}%` }} />
+          <div className="h-full rounded-full bg-gradient-to-r from-[#ff8a2a] to-lime transition-[width] duration-300 ease-out" style={{ width: `${ready ? 100 : p}%` }} />
         </div>
-        <p className="mt-2.5 text-center text-[11px] text-muted">v1.0 · Loading real-time match data</p>
+        <p className="mt-2.5 text-center text-[11px] text-muted">v1.0 · Loading live match data</p>
       </div>
     </div>
   );

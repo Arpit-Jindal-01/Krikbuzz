@@ -24,7 +24,7 @@ function Rig({ side }: { side: 'left' | 'right' }) {
 export function Stadium({ className, specks = true, rigs = true }: { className?: string; specks?: boolean; rigs?: boolean }) {
   return (
     <div aria-hidden="true" className={cn('pointer-events-none absolute inset-0 overflow-hidden', className)}>
-      <div className="absolute inset-0 bg-[radial-gradient(120%_80%_at_50%_0%,#8257ff_0%,#5a2ee0_48%,#27118f_100%)]" />
+      <div className="absolute inset-0 bg-[radial-gradient(120%_70%_at_50%_0%,#8a4dff_0%,#5b30e2_38%,#2a1d86_72%,#120f43_100%)]" />
       {rigs ? (
         <>
           <Rig side="left" />

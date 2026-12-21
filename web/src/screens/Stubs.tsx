@@ -1,6 +1,6 @@
-import { Bell, MessageCircle, Sparkles, Users } from 'lucide-react';
+import { Bell } from 'lucide-react';
 import { Avatar } from '../components/ui/Cricket';
-import { EmptyState, Skeleton } from '../components/ui/Feedback';
+import { Skeleton } from '../components/ui/Feedback';
 import { TopBar } from '../components/ui/Nav';
 import { useAuth } from '../store/auth';
 
@@ -29,16 +29,3 @@ export function HomeStub() {
     </>
   );
 }
-
-export const FansStub = () => (
-  <>
-    <TopBar title="Fan Zone" />
-    <EmptyState icon={<Users size={26} />} title="Fan chat" body="Live chat with fellow fans arrives in block 6." />
-  </>
-);
-export const AskStub = () => (
-  <>
-    <TopBar title="Ask the Match" />
-    <EmptyState icon={<Sparkles size={26} />} title="Ask the match" body="Grounded answers from the match data arrive in block 6." action={<span className="inline-flex items-center gap-1.5 text-xs text-muted"><MessageCircle size={14} /> Coming up</span>} />
-  </>
-);

@@ -1,4 +1,4 @@
-import { Check, MessageCircle, Trophy } from 'lucide-react';
+import { ArrowRight, Check, MessageCircle, Trophy } from 'lucide-react';
 import { useRef, useState, type ReactNode } from 'react';
 import { Stadium } from '../components/Stadium';
 import { Avatar, BallChip } from '../components/ui/Cricket';
@@ -77,10 +77,22 @@ function FansArt() {
   );
 }
 
-const SLIDES: { title: string; body: string; art: ReactNode }[] = [
-  { title: 'Follow every ball live', body: 'Scores update in under a second, with AI commentary for every delivery. If you drop offline, we catch you up.', art: <ScoreArt /> },
-  { title: 'Predict the over and compete', body: 'Call the runs bucket before each over. Nail it for 10 points, land next to it for 3, and climb the live leaderboard.', art: <PredictArt /> },
-  { title: 'Connect with cricket fans', body: 'Chat with fans in the stadium of your phone, and ask the match AI anything about the numbers.', art: <FansArt /> },
+const SLIDES: { title: ReactNode; body: string; art: ReactNode }[] = [
+  {
+    title: <>Experience <span className="text-lime">Cricket</span> in Real-Time</>,
+    body: 'Predict match outcomes, follow real-time scores ball-by-ball, and connect with cricket fans worldwide.',
+    art: <ScoreArt />,
+  },
+  {
+    title: <>Predict every <span className="text-lime">over</span>, climb the board</>,
+    body: 'Call the runs bucket before each over. Nail it for 10 points, land next to it for 3, and rise on the live leaderboard.',
+    art: <PredictArt />,
+  },
+  {
+    title: <>Chat with <span className="text-lime">fans</span>, ask the AI</>,
+    body: 'Join the live fan chat and ask the match AI anything. Every answer comes straight from the ball data.',
+    art: <FansArt />,
+  },
 ];
 
 export function Onboarding({ onDone }: { onDone: () => void }) {
@@ -111,10 +123,10 @@ export function Onboarding({ onDone }: { onDone: () => void }) {
         aria-label="Welcome"
       >
         {SLIDES.map((s, idx) => (
-          <section key={s.title} aria-roledescription="slide" aria-label={`${idx + 1} of ${SLIDES.length}`} className="flex w-full shrink-0 snap-center flex-col items-center px-7">
+          <section key={idx} aria-roledescription="slide" aria-label={`${idx + 1} of ${SLIDES.length}`} className="flex w-full shrink-0 snap-center flex-col items-center px-7">
             <div className="grid flex-1 place-items-center">{s.art}</div>
             <div className="pb-4 text-center">
-              <h2 className="font-heading text-[28px] font-bold leading-tight">{s.title}</h2>
+              <h2 className="font-heading text-[30px] font-bold leading-[1.1]">{s.title}</h2>
               <p className="mx-auto mt-3 max-w-[30ch] text-[15px] leading-relaxed text-muted">{s.body}</p>
             </div>
           </section>
@@ -123,10 +135,10 @@ export function Onboarding({ onDone }: { onDone: () => void }) {
       <div className="relative px-6 pb-[calc(var(--safe-bottom)+24px)] pt-2">
         <div className="mb-5 flex justify-center gap-2" role="tablist" aria-label="Progress">
           {SLIDES.map((_, d) => (
-            <span key={d} role="tab" aria-selected={d === i} aria-label={`Slide ${d + 1}`} className={cn('h-1.5 rounded-full transition-all duration-300', d === i ? 'w-6 bg-brand' : 'w-1.5 bg-white/30')} />
+            <span key={d} role="tab" aria-selected={d === i} aria-label={`Slide ${d + 1}`} className={cn('h-1.5 rounded-full transition-all duration-300', d === i ? 'w-6 bg-lime' : 'w-1.5 bg-white/30')} />
           ))}
         </div>
-        <Button block onClick={next}>{last ? 'Get Started' : 'Continue'}</Button>
+        <Button block onClick={next} className="uppercase tracking-wide">{last ? 'Get Started' : 'Continue'} <ArrowRight size={18} /></Button>
       </div>
     </div>
   );
