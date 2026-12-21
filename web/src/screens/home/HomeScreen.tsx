@@ -9,6 +9,8 @@ import { api } from '../../lib/api';
 import { chipOf, inningsBalls, resultOf } from '../../lib/derive';
 import type { MatchMeta } from '../../lib/types';
 import { useAuth } from '../../store/auth';
+import { useFx } from '../../store/fx';
+import { cn } from '../../lib/cn';
 import { useMatch } from '../../store/match';
 import { useNotifs } from '../../store/notifs';
 import { useStats } from '../../store/stats';
@@ -27,6 +29,8 @@ function ScoreSide({ team, score, align }: { team: MatchMeta['teams']['a']; scor
 function Featured() {
   const { meta, balls, error, retry } = useMatch();
   const go = useNav((s) => s.go);
+  const fxKind = useFx((f) => f.current?.kind);
+  const fxKey = useFx((f) => f.current?.id ?? 0);
   const view = useMemo(() => {
     if (!meta) return null;
     const first = inningsBalls(balls, 1);
@@ -49,7 +53,7 @@ function Featured() {
   if (!meta || !view) return <Skeleton className="h-52 w-full" />;
   return (
     <button onClick={() => go('live')} className="block w-full text-left active:scale-[0.99]" aria-label={`Open live match ${meta.title}`}>
-      <Card tone="dark" className="relative overflow-hidden p-4">
+      <Card key={fxKey} tone="dark" className={cn('relative overflow-hidden p-4', fxKind && `bloom-${fxKind}`)}>
         <div className="pointer-events-none absolute -right-10 -top-10 size-40 rounded-full bg-brand/40 blur-3xl" />
         <div className="relative flex items-center justify-between">
           <LivePill />

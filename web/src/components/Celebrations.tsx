@@ -54,6 +54,8 @@ function Effect({ fx }: { fx: Fx }) {
   return (
     <div className="absolute inset-0 overflow-hidden">
       {/* Dim the surroundings so the event owns the screen (strongest for a wicket). */}
+      {/* Event-coloured glow around the whole screen, so every tab shows the moment, not just Live. */}
+      <div className={`fx-edge-${fx.kind} absolute inset-0`} style={ms} />
       <div className={`fx-scrim absolute inset-0 ${fx.kind === 'wicket' ? 'bg-[#2a0a12]/65' : 'bg-night/45'}`} style={ms} />
 
       {fx.kind === 'six' && (
@@ -68,6 +70,11 @@ function Effect({ fx }: { fx: Fx }) {
 
       {fx.kind === 'four' && (
         <>
+          <div className="absolute inset-0 grid place-items-center">
+            {PARTICLES.slice(0, 10).map((p, i) => (
+              <span key={i} className="fx-particle absolute size-2 rounded-full" style={{ background: i % 2 ? '#9BE8B0' : '#35C982', '--dx': `${p.dx * 0.8}px`, '--dy': `${p.dy * 0.8 - 60}px`, animationDelay: '100ms' } as CSSProperties} />
+            ))}
+          </div>
           <div className="fx-streak absolute inset-y-0 left-0 w-1/3" style={{ background: 'linear-gradient(90deg,transparent,rgb(53 201 130 / .55),rgb(199 243 107 / .85),transparent)' }} />
           <div className="absolute inset-x-0 top-[38%] grid place-items-center"><Word kind="four" /></div>
         </>

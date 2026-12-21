@@ -1,5 +1,7 @@
 import { Check, ChevronRight, Target } from 'lucide-react';
+import { cn } from '../../lib/cn';
 import { useNow } from '../../lib/hooks';
+import { useFx } from '../../store/fx';
 import { useLive } from '../../store/live';
 import { useMatch } from '../../store/match';
 import { sameOver, usePredict } from '../../store/predict';
@@ -13,6 +15,8 @@ import { TeamCrest } from '../ui/Cricket';
 export function MiniPlayer() {
   const tab = useNav((s) => s.tab);
   const go = useNav((s) => s.go);
+  const fxKind = useFx((f) => f.current?.kind);
+  const fxId = useFx((f) => f.current?.id ?? 0);
   const { meta, balls } = useMatch();
   const { open, mine, skew } = usePredict();
   const viewers = useLive((s) => s.viewers);
@@ -34,7 +38,7 @@ export function MiniPlayer() {
 
   return (
     <div className="px-3 pb-2">
-      <div className="flex items-center gap-2 rounded-2xl border border-line bg-surface px-3 py-2 shadow-[0_8px_22px_-14px_rgb(40_20_120/0.5)]">
+      <div key={fxId} className={cn('flex items-center gap-2 rounded-2xl border border-line bg-surface px-3 py-2 shadow-[0_8px_22px_-14px_rgb(40_20_120/0.5)]', fxKind && `bloom-${fxKind}`)}>
         <button onClick={() => go('live')} aria-label="Open the live match" className="flex min-w-0 flex-1 items-center gap-2.5 text-left active:opacity-70">
           <TeamCrest short={team.short} color={team.color} size={26} />
           <span className="num text-[17px] font-bold leading-none">{last.score.runs}/{last.score.wkts}</span>

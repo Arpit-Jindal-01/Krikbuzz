@@ -205,6 +205,12 @@
 .fx-pulse { animation: fx-pulse 700ms ease-out both; }
 .fx-shake { animation: fx-shake 420ms ease-out both; }
 .fx-particle { animation: fx-particle 650ms var(--ease-out-expo) both; }
+@keyframes edge-six { 0% { box-shadow: inset 0 0 0 0 transparent } 18% { box-shadow: inset 0 0 0 3px #C7F36B, inset 0 0 90px 22px rgb(199 243 107 / .5), inset 0 0 160px 30px rgb(0 229 255 / .3) } 100% { box-shadow: inset 0 0 0 0 transparent } }
+@keyframes edge-four { 0% { box-shadow: inset 0 0 0 0 transparent } 20% { box-shadow: inset 0 0 0 3px #35C982, inset 0 0 80px 18px rgb(53 201 130 / .45) } 100% { box-shadow: inset 0 0 0 0 transparent } }
+@keyframes edge-wicket { 0% { box-shadow: inset 0 0 0 0 transparent } 15% { box-shadow: inset 0 0 0 3px #F05B66, inset 0 0 100px 26px rgb(240 91 102 / .55) } 100% { box-shadow: inset 0 0 0 0 transparent } }
+.fx-edge-six { animation: edge-six var(--fx-ms) ease-out both; }
+.fx-edge-four { animation: edge-four var(--fx-ms) ease-out both; }
+.fx-edge-wicket { animation: edge-wicket var(--fx-ms) ease-out both; }
 .bloom-six { animation: bloom-six 600ms ease-out both; }
 .bloom-four { animation: bloom-four 500ms ease-out both; }
 .bloom-wicket { animation: bloom-wicket 700ms ease-out both; }
