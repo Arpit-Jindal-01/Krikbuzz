@@ -1,6 +1,7 @@
 import { useEffect, type ReactNode } from 'react';
 import { ConnectionBanner, ToastHost } from '../components/ui/Feedback';
 import { TabBar } from '../components/ui/Nav';
+import { Announcer } from '../components/Announcer';
 import { Celebrations } from '../components/Celebrations';
 import { useMatchFeed } from '../lib/matchFeed';
 import { useMatch } from '../store/match';
@@ -63,6 +64,7 @@ export function Shell() {
         })}
       </div>
       <TabBar />
+      <Announcer />
       <Celebrations />
       <ToastHost />
     </>

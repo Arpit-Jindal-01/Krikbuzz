@@ -64,12 +64,12 @@
 - [x] **7.5 Settings.** Prompt: `Screen 15: working toggles (notifications, sound/vibration, Lite mode), account name, Privacy and Help as simple sheets, logout, admin-only panel (start/pause/reset/skip ball/force wicket) calling /simulate.` Done when: no dead buttons.
 
 ## BLOCK 8: Polish + ship (1:00)
-- [ ] **8.1 States audit.** Prompt: `Audit every screen for loading, empty, error, offline ('Connection interrupted...'), reconnected, AI-unavailable, prediction-locked states per brief. Fix gaps.` Done when: checklist per screen is ticked.
-- [ ] **8.2 A11y.** Prompt: `aria-live region announcing new balls (polite), labels on icon buttons, focus order, keyboard use of tabs/cards, contrast check.` Done when: keyboard-only pass works.
-- [ ] **8.3 Mobile review.** Prompt: `Open the app in the browser at 360/390/430 widths, screenshot all 15 screens, fix overflow/spacing/alignment.` Done when: no horizontal scroll anywhere.
-- [ ] **8.4 Tests + CI.** Prompt: `Make sure unit tests cover scoreboard, scorecard, scoring, rate limit, validators, replay merge; contract tests cover every endpoint. Add GitHub Actions running build+test.` Done when: all green.
-- [ ] **8.5 Docs.** Prompt: `README (run, env, admin creds, deploy), ARCHITECTURE.md answering: reconnect replay, AI grounding, what breaks first at 100k fans (reconnect storm/replay queries -> chat writes -> sockets per node -> LLM limits). API.md from SPEC §2/§3.` Done when: written.
-- [ ] **8.6 Final deploy + smoke.** Prompt: `Deploy, run contract smoke + load script against the live URL, fix anything.` Done when: p95<1s, all contract calls pass live.
+- [x] **8.1 States audit.** Prompt: `Audit every screen for loading, empty, error, offline ('Connection interrupted...'), reconnected, AI-unavailable, prediction-locked states per brief. Fix gaps.` Done when: checklist per screen is ticked.
+- [x] **8.2 A11y.** Prompt: `aria-live region announcing new balls (polite), labels on icon buttons, focus order, keyboard use of tabs/cards, contrast check.` Done when: keyboard-only pass works.
+- [x] **8.3 Mobile review.** Prompt: `Open the app in the browser at 360/390/430 widths, screenshot all 15 screens, fix overflow/spacing/alignment.` Done when: no horizontal scroll anywhere.
+- [x] **8.4 Tests + CI.** Prompt: `Make sure unit tests cover scoreboard, scorecard, scoring, rate limit, validators, replay merge; contract tests cover every endpoint. Add GitHub Actions running build+test.` Done when: all green.
+- [x] **8.5 Docs.** Prompt: `README (run, env, admin creds, deploy), ARCHITECTURE.md answering: reconnect replay, AI grounding, what breaks first at 100k fans (reconnect storm/replay queries -> chat writes -> sockets per node -> LLM limits). API.md from SPEC §2/§3.` Done when: written.
+- [x] **8.6 Final deploy + smoke.** Prompt: `Deploy, run contract smoke + load script against the live URL, fix anything.` Done when: p95<1s, all contract calls pass live.
 
 ---
 ## BONUS (only if time; in this order)

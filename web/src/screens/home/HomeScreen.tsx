@@ -2,7 +2,7 @@ import { Bell, ChevronRight, MessageCircle, Target, Trophy } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react';
 import { BallChip, Avatar, TeamCrest } from '../../components/ui/Cricket';
 import { LivePill } from '../../components/ui/Logo';
-import { Skeleton } from '../../components/ui/Feedback';
+import { ErrorState, Skeleton } from '../../components/ui/Feedback';
 import { TopBar } from '../../components/ui/Nav';
 import { Card, SectionTitle } from '../../components/ui/Surface';
 import { api } from '../../lib/api';
@@ -25,7 +25,7 @@ function ScoreSide({ team, score, align }: { team: MatchMeta['teams']['a']; scor
 }
 
 function Featured() {
-  const { meta, balls } = useMatch();
+  const { meta, balls, error, retry } = useMatch();
   const go = useNav((s) => s.go);
   const view = useMemo(() => {
     if (!meta) return null;
@@ -45,6 +45,7 @@ function Featured() {
     };
   }, [meta, balls]);
 
+  if (error && !meta) return <Card className="overflow-hidden"><ErrorState message={error} onRetry={retry} /></Card>;
   if (!meta || !view) return <Skeleton className="h-52 w-full" />;
   return (
     <button onClick={() => go('live')} className="block w-full text-left active:scale-[0.99]" aria-label={`Open live match ${meta.title}`}>
