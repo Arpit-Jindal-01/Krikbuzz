@@ -67,6 +67,8 @@ export function useMatchFeed(matchId: string, attempt = 0) {
               hinglish: msg.hinglish ? String(msg.hinglish) : undefined,
               source: msg.source === 'ai' ? 'ai' : 'template',
             });
+          } else if (msg.type === 'summary') {
+            void match.loadSummaries();
           } else if (msg.type === 'phase') {
             match.setPhase(msg as never);
             if (msg.state === 'open' && msg.over === 0) useNotifs.getState().push({ kind: 'match', title: `Innings ${msg.innings} is about to begin`, body: 'Predictions are open for over 1.' });

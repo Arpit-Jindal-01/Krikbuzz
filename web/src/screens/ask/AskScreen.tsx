@@ -1,9 +1,11 @@
-import { ArrowUp, CircleSlash, ListChecks, RotateCcw, Sparkles } from 'lucide-react';
+import { ArrowUp, CircleSlash, ListChecks, Mic, RotateCcw, Sparkles, Square } from 'lucide-react';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Sheet } from '../../components/ui/Feedback';
 import { TopBar } from '../../components/ui/Nav';
 import { cn } from '../../lib/cn';
 import { describeBall } from '../../lib/derive';
+import { listen, speechErrorText, speechSupported, type Listener, type SpeechLang } from '../../lib/speech';
+import { useSettings } from '../../store/ui';
 import { useAsk, type AskItem } from '../../store/ask';
 import { useMatch } from '../../store/match';
 
@@ -81,6 +83,27 @@ export function AskScreen() {
   const [receipts, setReceipts] = useState<number[] | null>(null);
   const endRef = useRef<HTMLDivElement>(null);
 
+  // Voice input (Web Speech API). Hidden-with-explanation when the browser has no support.
+  const uiLang = useSettings((u) => u.lang);
+  const [speechLang, setSpeechLang] = useState<SpeechLang>(uiLang === 'hi' ? 'hi-IN' : 'en-IN');
+  const [listening, setListening] = useState(false);
+  const [voiceMsg, setVoiceMsg] = useState<string | null>(null);
+  const rec = useRef<Listener | null>(null);
+  const canSpeak = speechSupported();
+  useEffect(() => () => rec.current?.stop(), []);
+  const toggleMic = () => {
+    if (listening) { rec.current?.stop(); return; }
+    setVoiceMsg(null);
+    setListening(true);
+    let heard = '';
+    rec.current = listen(speechLang, {
+      onText: (t, final) => { heard = t; setText(t.slice(0, 300)); if (final) { rec.current?.stop(); } },
+      onError: (code) => setVoiceMsg(speechErrorText(code)),
+      onEnd: () => { setListening(false); if (heard.trim()) void go(heard); },
+    });
+    if (!rec.current) setListening(false);
+  };
+
   useEffect(() => {
     endRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
   }, [items]);
@@ -140,6 +163,18 @@ export function AskScreen() {
             autoComplete="off"
             className="h-12 min-w-0 flex-1 rounded-full border border-[#d9d4ec] bg-surface px-4 text-[15px] outline-none transition-colors focus:border-brand focus:ring-2 focus:ring-brand/20"
           />
+          {canSpeak && (
+            <button
+              type="button"
+              onClick={toggleMic}
+              aria-label={listening ? 'Stop listening' : 'Ask by voice'}
+              aria-pressed={listening}
+              className={cn('relative grid size-12 shrink-0 place-items-center rounded-full border transition-transform active:scale-90', listening ? 'border-wicket bg-wicket/10 text-wicket' : 'border-[#d9d4ec] bg-surface text-brand')}
+            >
+              {listening && <span className="absolute inset-0 animate-ping rounded-full bg-wicket/20" />}
+              {listening ? <Square size={18} fill="currentColor" className="relative" /> : <Mic size={20} />}
+            </button>
+          )}
           <button
             type="submit"
             aria-label="Ask"
@@ -149,6 +184,21 @@ export function AskScreen() {
             <ArrowUp size={22} />
           </button>
         </form>
+        {canSpeak ? (
+          <div className="mt-2 flex items-center justify-between px-1 text-[12px] text-muted" aria-live="polite">
+            <span>{listening ? 'Listening… speak your question' : voiceMsg ?? 'Tap the mic to ask by voice'}</span>
+            <span role="group" aria-label="Voice language" className="inline-flex overflow-hidden rounded-full border border-[#d9d4ec]">
+              {(['en-IN', 'hi-IN'] as const).map((l) => (
+                <button key={l} type="button" disabled={listening} onClick={() => setSpeechLang(l)} aria-pressed={speechLang === l}
+                  className={cn('px-2.5 py-1 text-[11px] font-semibold', speechLang === l ? 'bg-brand text-white' : 'bg-surface text-muted')}>
+                  {l === 'en-IN' ? 'English' : 'हिन्दी'}
+                </button>
+              ))}
+            </span>
+          </div>
+        ) : (
+          <p className="mt-2 px-1 text-[12px] text-muted">Voice input isn't supported in this browser. Type your question instead.</p>
+        )}
       </div>
 
       <Sheet open={!!receipts} onClose={() => setReceipts(null)} title="Balls behind this answer">

@@ -18,6 +18,8 @@ An always-live demo match (fictional teams and players) bowls a ball every 2.5 s
 - **Prediction Arena:** call the runs range of the next over (0-5, 6-10, 11+). Exact range +10, neighbouring range +3. Crowd split is revealed when the over locks. Live leaderboard with rank movement.
 - **Fan Zone:** realtime chat (5 messages / 10 s, moderated in English and Hinglish) and reaction bursts.
 - **Ask the match:** grounded Q&A. Every answer lists the balls it is based on; out-of-scope questions are refused.
+- **Installable and offline:** add to home screen; the last match scorecard opens with no network. Optional push alert on every wicket.
+- **Voice Ask:** mic button in Ask (English or Hindi), plus an innings summary card with three highlights.
 - **Profile, notifications, settings:** stats, achievements, history, live notification feed, Lite mode, admin simulator panel.
 
 ## Run locally
@@ -44,6 +46,8 @@ Without `DATABASE_URL` only `/api/health` works (the process stays up and says s
 | `AI_PROVIDER` | `groq`, `gemini` or `none` (default). The app is fully functional with `none` |
 | `GROQ_API_KEY`, `GEMINI_API_KEY` | Free-tier keys. If both are set, the non-primary one is the fallback |
 | `GROQ_MODEL`, `GEMINI_MODEL` | Optional model overrides |
+| `REDIS_URL` | Optional. Enables multi-instance mode: Redis pub/sub bus and a leader lock for the simulator |
+| `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` | Optional. Enables wicket push notifications. Generate with `npx web-push generate-vapid-keys` |
 | `SIM_BALL_MS` | Demo ball interval, default 2500 |
 | `PORT` | Defaults to 3000 (Railway sets it) |
 
@@ -66,6 +70,13 @@ node scripts/smoke.mjs https://krikbuzz-production.up.railway.app          # con
 node scripts/load.mjs  https://krikbuzz-production.up.railway.app 50 40    # 50 fans, 40 s: fan-out latency + reconnect replay
 node scripts/predict-bots.mjs <url> 6 120                                  # bots that predict every over
 ```
+
+## Two instances with Redis
+
+```bash
+docker compose up --build      # app1 on :3001, app2 on :3002, Postgres, Redis
+```
+Both serve the same live match. The instance holding the Redis lock runs the simulator; stop it and the other takes over within ~10 s. Tests: `TEST_REDIS_URL=redis://localhost:6379 npm test` (skipped without it).
 
 ## Deploy (Railway)
 

@@ -12,6 +12,8 @@ export interface Config {
   groqModel: string;
   geminiApiKey?: string;
   geminiModel: string;
+  redisUrl?: string;
+  vapid?: { publicKey: string; privateKey: string; subject: string };
 }
 
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
@@ -20,6 +22,8 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     jwtSecret = crypto.randomBytes(32).toString('hex');
     console.warn('[config] JWT_SECRET not set: using a random per-boot secret (tokens reset on restart)');
   }
+  const vapidPub = env.VAPID_PUBLIC_KEY?.trim();
+  const vapidPriv = env.VAPID_PRIVATE_KEY?.trim();
   const ai = (env.AI_PROVIDER ?? 'none').toLowerCase();
   return {
     port: Number(env.PORT ?? 3000),
@@ -33,5 +37,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     groqModel: env.GROQ_MODEL?.trim() || 'llama-3.1-8b-instant',
     geminiApiKey: env.GEMINI_API_KEY?.trim() || undefined,
     geminiModel: env.GEMINI_MODEL?.trim() || 'gemini-2.0-flash',
+    redisUrl: env.REDIS_URL?.trim() || undefined,
+    vapid: vapidPub && vapidPriv ? { publicKey: vapidPub, privateKey: vapidPriv, subject: env.VAPID_SUBJECT?.trim() || 'mailto:admin@krikbuzz.example' } : undefined,
   };
 }

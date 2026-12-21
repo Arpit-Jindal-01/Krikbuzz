@@ -106,4 +106,18 @@ CREATE TABLE summaries (
     id: '002_ball_score',
     sql: `ALTER TABLE balls ADD COLUMN score jsonb;`,
   },
+  {
+    id: '003_push_subscriptions',
+    sql: `
+CREATE TABLE push_subscriptions (
+  id bigserial PRIMARY KEY,
+  user_id uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  endpoint text NOT NULL UNIQUE,
+  p256dh text NOT NULL,
+  auth text NOT NULL,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX push_user_idx ON push_subscriptions (user_id);
+`,
+  },
 ];

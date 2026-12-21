@@ -51,6 +51,11 @@ describe('keyword router (no AI)', () => {
     const d = (await loadMatchData(db, 'demo'))!;
     expect(keywordRoute('Who is the top scorer?', d).tool).toBe('top_scorer');
     expect(keywordRoute('What is the current score?', d).tool).toBe('current_score');
+    // Voice input in Hindi (Devanagari) reaches the same tools
+    expect(keywordRoute('सबसे ज्यादा रन किसने बनाए', d).tool).toBe('top_scorer');
+    expect(keywordRoute('अभी स्कोर क्या है', d).tool).toBe('current_score');
+    expect(keywordRoute('कितने छक्के लगे', d).tool).toBe('boundary_count');
+    expect(keywordRoute('अगला विश्व कप कौन जीतेगा', d).tool).toBe('none');
     expect(keywordRoute('How many runs in over 3?', d)).toMatchObject({ tool: 'runs_in_over', args: { over: 3 } });
     expect(keywordRoute('Who has taken the most wickets?', d).tool).toBe('wickets_by');
     expect(keywordRoute('Describe the last 6 balls', d)).toMatchObject({ tool: 'last_n_balls', args: { n: 6 } });

@@ -1,0 +1,30 @@
+# Two app instances behind separate ports, one Postgres, one Redis.
+# Open http://localhost:3001 and http://localhost:3002: both show the same live match, driven by whichever
+# instance holds the Redis leader lock. `docker compose stop app1` and the other takes over within ~10s.
+x-app: &app
+  build: { context: ., dockerfile: Dockerfile.compose }
+  environment: &env
+    DATABASE_URL: postgres://postgres:postgres@db:5432/krikbuzz
+    REDIS_URL: redis://redis:6379
+    JWT_SECRET: compose-dev-secret-change-me
+    ADMIN_EMAIL: admin@krikbuzz.test
+    ADMIN_PASSWORD: change-me-admin
+    PORT: "3000"
+  depends_on:
+    db: { condition: service_healthy }
+    redis: { condition: service_healthy }
+
+services:
+  db:
+    image: postgres:16
+    environment: { POSTGRES_PASSWORD: postgres, POSTGRES_DB: krikbuzz }
+    healthcheck: { test: ["CMD", "pg_isready", "-U", "postgres"], interval: 3s, timeout: 3s, retries: 20 }
+  redis:
+    image: redis:7
+    healthcheck: { test: ["CMD", "redis-cli", "ping"], interval: 3s, timeout: 3s, retries: 20 }
+  app1:
+    <<: *app
+    ports: ["3001:3000"]
+  app2:
+    <<: *app
+    ports: ["3002:3000"]

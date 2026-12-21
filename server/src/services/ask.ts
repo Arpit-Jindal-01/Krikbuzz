@@ -41,8 +41,19 @@ const num = (s: string) => {
   return m ? Number(m[1] ?? m[2]) : undefined;
 };
 
+/** Spoken Hindi (Devanagari) arrives from voice input; map the cricket vocabulary the router knows to English. */
+const HINDI: [RegExp, string][] = [
+  [/स्ट्राइक\s*रेट/g, ' strike rate '], [/इकॉनमी|इकोनॉमी/g, ' economy '], [/साझेदारी|पार्टनरशिप/g, ' partnership '],
+  [/सबसे\s*ज़?्?यादा|सर्वाधिक/g, ' most '], [/स्कोर/g, ' score '], [/विकेट/g, ' wicket '], [/ओवर/g, ' over '],
+  [/चौके|चौका/g, ' fours '], [/छक्के|छक्का/g, ' sixes '], [/बाउंड्री/g, ' boundaries '], [/रन/g, ' runs '],
+  [/बल्लेबाज़?/g, ' bat '], [/पिछली|आखिरी|आख़िरी/g, ' last '], [/गेंदें|गेंद|बॉल/g, ' balls '], [/टारगेट|लक्ष्य/g, ' target '],
+  [/कितने|कितना|कितनी/g, ' how many '], [/कौन/g, ' who '], [/विश्व\s*कप|वर्ल्ड\s*कप/g, ' world cup '],
+];
+export const hindiToEnglish = (q: string) => HINDI.reduce((t, [re, en]) => t.replace(re, en), q);
+
 /** Offline router: keyword rules for the suggested questions and their obvious variants. Used when AI is off or fails. */
-export function keywordRoute(q: string, d: MatchData): Route {
+export function keywordRoute(rawQ: string, d: MatchData): Route {
+  const q = hindiToEnglish(rawQ);
   const s = q.toLowerCase();
   const player = (() => {
     const words = q.split(/[^A-Za-z]+/).filter((w) => w.length > 2);

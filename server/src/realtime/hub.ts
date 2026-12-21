@@ -191,6 +191,13 @@ export class Hub {
     let seq: number | null = null;
     if (msg.type === 'ball' && typeof msg.seq === 'number') {
       seq = msg.seq;
+      if (room.lastSeq > 0 && seq > room.lastSeq + 1) {
+        // A pub/sub message was lost (Redis blip). The ring would have a hole, so drop it and make clients
+        // reconnect: they replay from the database with their own `since`, which is always complete.
+        room.ring = [];
+        for (const c of room.clients) c.ws.terminate();
+        room.clients.clear();
+      }
       room.lastSeq = Math.max(room.lastSeq, seq);
       room.ring.push(msg as WireBall);
       if (room.ring.length > RING_SIZE) room.ring.shift();

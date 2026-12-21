@@ -1,8 +1,16 @@
 import { create } from 'zustand';
 import { api } from '../lib/api';
+import { loadSnapshot, saveSnapshot } from '../lib/offline';
 import { recapOf, type Recap } from '../lib/derive';
 import type { BallMsg } from '../lib/realtime';
 import type { MatchMeta, PhaseMsg, Squads } from '../lib/types';
+
+export interface InningsSummary {
+  cycle: number;
+  innings: number;
+  headline: string;
+  highlights: { kind: 'batting' | 'bowling' | 'turning_point'; text: string; receipts: number[]; source: 'ai' | 'template' }[];
+}
 
 export interface CommentaryI18n { en: string; hi?: string; hinglish?: string; source: 'ai' | 'template' }
 
@@ -16,11 +24,14 @@ interface MatchState {
   /** seq → commentary text in each language (updated in place by `commentary` messages). */
   commentary: Record<number, CommentaryI18n>;
   phase: PhaseMsg | null;
+  summaries: InningsSummary[];
   loading: boolean;
   error: string | null;
   /** seq of the newest ball that arrived live (drives the entrance animation). */
   lastLiveSeq: number | null;
   recap: Recap | null;
+  /** Epoch ms of the saved copy being shown while offline; null when the data is live. */
+  staleSince: number | null;
   /** Bumped to re-run the hydrate + connect effect after a load error. */
   attempt: number;
   retry: () => void;
@@ -33,9 +44,21 @@ interface MatchState {
   setRecap: (missed: readonly BallMsg[]) => void;
   dismissRecap: () => void;
   refreshMeta: () => Promise<void>;
+  loadSummaries: () => Promise<void>;
 }
 
 const HISTORY_WINDOW = 600;
+
+let saveTimer: ReturnType<typeof setTimeout> | undefined;
+/** Debounced: at most one IndexedDB write every 2s however fast balls arrive. */
+function persist(get: () => MatchState) {
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => {
+    const s = get();
+    if (!s.meta || s.staleSince) return;
+    void saveSnapshot({ matchId: s.matchId, meta: s.meta, squads: s.squads, balls: s.balls.slice(-HISTORY_WINDOW), cycle: s.cycle, savedAt: Date.now() });
+  }, 2000);
+}
 
 export const useMatch = create<MatchState>((set, get) => ({
   matchId: 'demo',
@@ -45,16 +68,18 @@ export const useMatch = create<MatchState>((set, get) => ({
   cycle: null,
   commentary: {},
   phase: null,
+  summaries: [],
   loading: true,
   error: null,
   lastLiveSeq: null,
   recap: null,
+  staleSince: null,
   attempt: 0,
   retry: () => set((s) => ({ attempt: s.attempt + 1 })),
 
   open(matchId) {
     if (get().matchId === matchId && get().meta) return;
-    set({ matchId, meta: null, squads: null, balls: [], cycle: null, commentary: {}, phase: null, loading: true, error: null, lastLiveSeq: null, recap: null });
+    set({ matchId, meta: null, squads: null, balls: [], cycle: null, commentary: {}, phase: null, summaries: [], loading: true, error: null, lastLiveSeq: null, recap: null });
   },
 
   /** REST snapshot. Returns the last seq held, which the WebSocket resumes from. */
@@ -69,9 +94,19 @@ export const useMatch = create<MatchState>((set, get) => ({
       const mine = balls.filter((b) => b.cycle === match.cycle);
       const commentary: Record<number, CommentaryI18n> = {};
       for (const b of mine) if (b.commentary) commentary[b.seq] = { en: b.commentary.en, hi: b.commentary.hi, hinglish: b.commentary.hinglish, source: b.commentary.source };
-      set({ meta: match, squads, balls: mine, cycle: match.cycle, commentary, loading: false });
+      set({ meta: match, squads, balls: mine, cycle: match.cycle, commentary, loading: false, staleSince: null });
+      persist(get);
+      void get().loadSummaries();
       return mine.length ? mine[mine.length - 1].seq : balls.length ? balls[balls.length - 1].seq : match.lastSeq;
     } catch (e) {
+      // Offline (or server down): fall back to the last saved copy so the scorecard still opens.
+      const snap = await loadSnapshot(id);
+      if (snap && get().matchId === id) {
+        const commentary: Record<number, CommentaryI18n> = {};
+        for (const b of snap.balls) if (b.commentary) commentary[b.seq] = { en: b.commentary.en, hi: b.commentary.hi, hinglish: b.commentary.hinglish, source: b.commentary.source };
+        set({ meta: snap.meta, squads: snap.squads, balls: snap.balls, cycle: snap.cycle, commentary, loading: false, error: null, staleSince: snap.savedAt });
+        return snap.balls.length ? snap.balls[snap.balls.length - 1].seq : snap.meta.lastSeq;
+      }
       if (get().matchId === id) set({ loading: false, error: (e as Error).message || 'Could not load the match' });
       return null;
     }
@@ -92,7 +127,8 @@ export const useMatch = create<MatchState>((set, get) => ({
     if (last && b.seq <= last.seq) return false;
     const next: Partial<MatchState> = { balls: [...s.balls, b], cycle: b.cycle };
     if (b.commentary) next.commentary = { ...s.commentary, [b.seq]: { ...s.commentary[b.seq], en: b.commentary.en, hi: b.commentary.hi, hinglish: b.commentary.hinglish, source: b.commentary.source } };
-    set(next);
+    set({ ...next, staleSince: null });
+    persist(get);
     return true;
   },
 
@@ -102,6 +138,16 @@ export const useMatch = create<MatchState>((set, get) => ({
   setPhase: (phase) => set({ phase }),
   setRecap: (missed) => set({ recap: recapOf(missed) }),
   dismissRecap: () => set({ recap: null }),
+
+  async loadSummaries() {
+    const id = get().matchId;
+    try {
+      const { summaries } = await api<{ summaries: InningsSummary[] }>(`/api/matches/${id}/summary`);
+      if (get().matchId === id) set({ summaries });
+    } catch {
+      /* optional card: absence is fine */
+    }
+  },
 
   async refreshMeta() {
     const id = get().matchId;

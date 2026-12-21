@@ -73,11 +73,11 @@
 
 ---
 ## BONUS (only if time; in this order)
-- [ ] **B1 PWA offline scorecard.** `Manifest, icons, service worker caching shell + last match state/scorecard in IndexedDB; offline banner.`
-- [ ] **B2 Voice Ask.** `Web Speech API (en-IN/hi-IN) mic button in Ask; graceful no-support state.`
-- [ ] **B3 G2 Innings summary.** `At innings end compute 3 highlights deterministically, LLM phrases with validator, store in summaries, GET /summary, card in Live.`
-- [ ] **B4 G1 Redis.** `Redis Bus impl, leader lock for simulator, docker-compose with 2 instances, test that a client on instance B gets balls from A.`
-- [ ] **B5 Wicket push.** `Web Push VAPID, subscribe in Settings, send on wicket.`
+- [x] **B1 PWA offline scorecard.** `Manifest, icons, service worker caching shell + last match state/scorecard in IndexedDB; offline banner.`
+- [x] **B2 Voice Ask.** `Web Speech API (en-IN/hi-IN) mic button in Ask; graceful no-support state.`
+- [x] **B3 G2 Innings summary.** `At innings end compute 3 highlights deterministically, LLM phrases with validator, store in summaries, GET /summary, card in Live.`
+- [x] **B4 G1 Redis.** `Redis Bus impl, leader lock for simulator, docker-compose with 2 instances, test that a client on instance B gets balls from A.`
+- [x] **B5 Wicket push.** `Web Push VAPID, subscribe in Settings, send on wicket.`
 
 ## Hour checkpoints
 h1 deployed skeleton · h3 replay works live · h5 Live Centre animated · h7 predictions+chat · h9 Ask+remaining screens · h10 polish · h11 final deploy. If behind at h7: drop reactions, Lite, Hinglish toggle, achievements.

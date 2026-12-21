@@ -3,6 +3,7 @@ import { useEffect, useRef, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { cn } from '../../lib/cn';
 import { useLive } from '../../store/live';
+import { useMatch } from '../../store/match';
 import { useToasts } from '../../store/ui';
 import { Button } from './Button';
 
@@ -128,8 +129,10 @@ export function ConnectionBanner() {
     return () => clearTimeout(t);
   }, [recovered, clear]);
 
-  const down = status === 'reconnecting' || status === 'offline';
+  const staleSince = useMatch((s) => s.staleSince);
+  const down = status === 'reconnecting' || status === 'offline' || staleSince != null;
   if (!down && !recovered) return null;
+  const savedAt = staleSince ? new Date(staleSince).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : null;
   return (
     <div
       role="status"
@@ -140,7 +143,7 @@ export function ConnectionBanner() {
       )}
     >
       {down ? <WifiOff size={16} className="shrink-0" /> : <CircleCheck size={16} className="shrink-0" />}
-      <span>{down ? OFFLINE_TEXT : "You're back! Match synced."}</span>
+      <span>{down ? (savedAt ? `You're offline. Showing the scorecard saved at ${savedAt}.` : OFFLINE_TEXT) : "You're back! Match synced."}</span>
     </div>
   );
 }

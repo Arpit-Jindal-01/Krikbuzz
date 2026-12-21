@@ -1,6 +1,6 @@
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
-import { badRequest, notFound } from '../errors.js';
+import { badRequest, HttpError, notFound } from '../errors.js';
 
 const body = z.union([
   z.object({ action: z.enum(['start', 'pause', 'reset']) }),
@@ -19,6 +19,9 @@ export async function simulateRoutes(app: FastifyInstance) {
           'Body must be {action: "start"|"pause"|"reset"}, {balls: 1-100} or {force: "wicket"}',
           'validation_error',
         );
+      }
+      if (app.isLeader && !app.isLeader()) {
+        throw new HttpError(409, 'not_leader', 'Another instance is driving the simulator; retry the request');
       }
       const engine = app.engines.get(req.params.id);
       if (!engine) throw notFound('No simulator for this match', 'no_simulator');

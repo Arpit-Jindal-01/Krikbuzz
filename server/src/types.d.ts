@@ -20,6 +20,9 @@ declare module 'fastify' {
     db: Db;
     config: Config;
     engines: Map<string, MatchEngine>;
+    /** Set when several instances share Redis: only the leader drives the simulator. Null when single-instance. */
+    push: import('./services/push.js').PushService;
+    isLeader: (() => boolean) | null;
     ai: AiClient;
     bus: Bus | null;
     chatLimiter: SlidingWindow;

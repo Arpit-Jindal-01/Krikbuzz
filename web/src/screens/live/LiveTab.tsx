@@ -9,6 +9,36 @@ import { useMatch } from '../../store/match';
 import { cn } from '../../lib/cn';
 import { Clock } from 'lucide-react';
 
+const KIND_LABEL = { batting: 'Batting', bowling: 'Bowling', turning_point: 'Turning point' } as const;
+
+/** Three deterministic highlights of each finished innings in this cycle (wording may be AI-polished, facts never are). */
+function SummaryCard({ cycle }: { cycle: number }) {
+  const summaries = useMatch((s) => s.summaries).filter((s) => s.cycle === cycle).sort((a, b) => b.innings - a.innings);
+  if (!summaries.length) return null;
+  return (
+    <>
+      {summaries.map((s) => (
+        <Card key={s.innings} tone="brand" className="animate-fade-up p-4">
+          <div className="flex items-center justify-between">
+            <div className="text-[11px] font-bold uppercase tracking-[0.12em] text-brand">Innings {s.innings} summary</div>
+            {s.highlights.some((h) => h.source === 'ai') && <span className="rounded-full bg-brand/15 px-2 py-0.5 text-[10px] font-semibold text-brand">AI wording</span>}
+          </div>
+          <p className="mt-1.5 text-[15px] font-semibold leading-snug">{s.headline}</p>
+          <ul className="mt-3 space-y-2.5">
+            {s.highlights.map((h) => (
+              <li key={h.kind} className="rounded-xl bg-surface px-3 py-2.5">
+                <div className="text-[10px] font-bold uppercase tracking-wider text-muted">{KIND_LABEL[h.kind]}</div>
+                <div className="mt-0.5 text-[14px] leading-snug">{h.text}</div>
+                <div className="mt-1 text-[11px] text-muted">Based on {h.receipts.length} {h.receipts.length === 1 ? 'ball' : 'balls'}</div>
+              </li>
+            ))}
+          </ul>
+        </Card>
+      ))}
+    </>
+  );
+}
+
 export function LiveTab() {
   const { meta, balls, commentary, lastLiveSeq } = useMatch();
   const fxKind = useFx((f) => f.current?.kind);
@@ -93,6 +123,8 @@ export function LiveTab() {
           <p className="mt-3 text-[13px] font-medium text-[#ffd479]" aria-live="polite">{status}</p>
         )}
       </Card>
+
+      <SummaryCard cycle={meta.cycle} />
 
       <Card className="p-4">
         <BallRow balls={view.last6} newestSeq={lastLiveSeq} label="Last 6 balls" />

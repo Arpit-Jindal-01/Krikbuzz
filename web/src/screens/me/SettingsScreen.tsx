@@ -1,11 +1,12 @@
 import { ChevronRight, HelpCircle, LogOut, Pause, Play, RotateCcw, ShieldCheck, SkipForward, User, Zap } from 'lucide-react';
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { Button } from '../../components/ui/Button';
 import { Toggle } from '../../components/ui/Fields';
 import { Sheet } from '../../components/ui/Feedback';
 import { TopBar } from '../../components/ui/Nav';
 import { Card, Chip, SectionTitle } from '../../components/ui/Surface';
 import { api, ApiError } from '../../lib/api';
+import { disablePush, enablePush, pushState, type PushState } from '../../lib/push';
 import { useAuth } from '../../store/auth';
 import { useMatch } from '../../store/match';
 import { useNav, useSettings, useToasts, type Lang } from '../../store/ui';
@@ -61,6 +62,35 @@ function AdminPanel({ matchId }: { matchId: string }) {
   );
 }
 
+const PUSH_SUB: Record<PushState, string> = {
+  unsupported: 'Not supported in this browser. Install the app to your home screen on iPhone.',
+  unconfigured: 'Not set up on this server yet',
+  denied: 'Blocked in your browser settings',
+  off: 'Get a notification on your phone when a wicket falls, even with the app closed',
+  on: 'On. You will be notified of wickets even when the app is closed',
+};
+
+function PushRow() {
+  const [state, setState] = useState<PushState | 'busy'>('busy');
+  const toast = useToasts((t) => t.show);
+  useEffect(() => { void pushState().then(setState); }, []);
+  const flip = async (on: boolean) => {
+    setState('busy');
+    try {
+      setState(on ? await enablePush() : await disablePush());
+    } catch (e) {
+      toast((e as Error).message || 'Could not change notifications', 'error');
+      setState(await pushState());
+    }
+  };
+  const shown = state === 'busy' ? 'off' : state;
+  return (
+    <Row title="Push alerts" sub={PUSH_SUB[shown]}>
+      <Toggle label="Push alerts" checked={state === 'on'} disabled={state === 'busy' || !['on', 'off'].includes(state)} onChange={(v) => void flip(v)} />
+    </Row>
+  );
+}
+
 export function SettingsScreen() {
   const s = useSettings();
   const { user, logout } = useAuth();
@@ -89,6 +119,7 @@ export function SettingsScreen() {
                 <Toggle label={t} checked={!!s[k]} onChange={(v) => s.set({ [k]: v })} />
               </Row>
             ))}
+            <PushRow />
             <div className="px-4 py-3.5">
               <div className="mb-2 text-[14px] font-medium">Commentary language</div>
               <div className="flex gap-2">{LANGS.map((l) => <Chip key={l.id} active={s.lang === l.id} onClick={() => s.set({ lang: l.id })}>{l.label}</Chip>)}</div>

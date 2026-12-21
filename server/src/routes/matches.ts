@@ -4,6 +4,7 @@ import type { Db } from '../db/index.js';
 import { rowToBall, type BallRow } from '../db/mappers.js';
 import { badRequest, notFound } from '../errors.js';
 import { ballsSince, matchExists } from '../services/balls.js';
+import { loadSummaries } from '../services/summary.js';
 
 interface TeamRow { id: string; name: string; short: string; color: string; city: string }
 interface MatchRow {
@@ -86,6 +87,12 @@ export async function buildMatchViews(db: Db, where = '', params: unknown[] = []
 
 export async function matchRoutes(app: FastifyInstance) {
   app.get('/api/matches', async () => ({ matches: await buildMatchViews(app.db) }));
+
+  /** Highlights of each finished innings in the latest cycle that has any. */
+  app.get<{ Params: { id: string } }>('/api/matches/:id/summary', async (req) => {
+    if (!(await matchExists(app.db, req.params.id))) throw notFound('Match not found', 'match_not_found');
+    return { summaries: await loadSummaries(app.db, req.params.id) };
+  });
 
   app.get<{ Params: { id: string } }>('/api/matches/:id', async (req) => {
     const [view] = await buildMatchViews(app.db, 'WHERE id=$1', [req.params.id]);

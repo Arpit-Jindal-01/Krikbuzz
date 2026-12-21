@@ -12,6 +12,8 @@ import { ReactionAggregator } from './services/chat.js';
 import { SlidingWindow } from './services/limiter.js';
 import { askRoutes } from './routes/ask.js';
 import { chatRoutes } from './routes/chat.js';
+import { pushRoutes } from './routes/push.js';
+import { PushService } from './services/push.js';
 import { authRoutes } from './routes/auth.js';
 import { matchRoutes } from './routes/matches.js';
 import { predictionRoutes } from './routes/predictions.js';
@@ -24,6 +26,8 @@ export interface AppOptions {
   engines?: Map<string, MatchEngine>;
   ai?: AiClient;
   bus?: Bus | null;
+  isLeader?: () => boolean;
+  push?: PushService;
   /** Override for tests: chat sliding window. Default 5 messages / 10s per user. */
   chatLimiter?: SlidingWindow;
   webDist?: string;
@@ -51,6 +55,8 @@ export async function buildApp(opts: AppOptions = {}): Promise<FastifyInstance> 
   if (opts.db) {
     app.decorate('db', opts.db);
     app.decorate('engines', opts.engines ?? new Map());
+    app.decorate('isLeader', opts.isLeader ?? null);
+    app.decorate('push', opts.push ?? new PushService(opts.db, (opts.config ?? loadConfig({ JWT_SECRET: 'x' })).vapid));
     app.decorate('ai', opts.ai ?? new AiClient([]));
     app.decorate('bus', opts.bus ?? null);
     app.decorate('chatLimiter', opts.chatLimiter ?? new SlidingWindow(5, 10_000));
@@ -63,6 +69,7 @@ export async function buildApp(opts: AppOptions = {}): Promise<FastifyInstance> 
     await app.register(matchRoutes);
     await app.register(predictionRoutes);
     await app.register(chatRoutes);
+    await app.register(pushRoutes);
     await app.register(askRoutes);
     await app.register(simulateRoutes);
   } else {
