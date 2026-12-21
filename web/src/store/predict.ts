@@ -82,7 +82,7 @@ export const usePredict = create<PredictState>((set, get) => ({
   },
   async loadMine() {
     const id = get().matchId;
-    if (!id) return;
+    if (!id || !useAuth.getState().token) return;
     try {
       const r = await api<{ predictions: MyPrediction[] }>(`/api/matches/${id}/predictions/me`);
       if (get().matchId === id) set({ mine: r.predictions });
@@ -111,6 +111,7 @@ export const usePredict = create<PredictState>((set, get) => ({
   async submit(bucket) {
     const { open, matchId } = get();
     if (!open || !matchId || get().submitting) return false;
+    if (!useAuth.getState().requireAuth('Sign in to lock in your prediction and climb the leaderboard.')) return false;
     set({ submitting: true });
     try {
       await api(`/api/matches/${matchId}/predictions`, { body: { innings: open.innings, over: open.over, bucket } });

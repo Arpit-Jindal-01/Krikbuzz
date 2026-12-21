@@ -9,6 +9,9 @@ import { cn } from '../lib/cn';
 import { passwordStrength, validateEmail, validateName, validatePassword } from '../lib/validate';
 import { useAuth } from '../store/auth';
 
+const DEMO_EMAIL = 'demo@krikbuzz.live';
+const DEMO_PASSWORD = 'demo-fan-2026';
+
 type Errors = Partial<Record<'name' | 'email' | 'password' | 'terms' | 'form', string>>;
 
 const HEADER: Record<'signin' | 'signup', CSSProperties> = {
@@ -32,7 +35,7 @@ function Strength({ value }: { value: string }) {
 
 export function Auth({ initial = 'signin' }: { initial?: 'signin' | 'signup' }) {
   const [mode, setMode] = useState<'signin' | 'signup'>(initial);
-  const { login, signup } = useAuth();
+  const { login, signup, continueAsGuest } = useAuth();
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -119,6 +122,21 @@ export function Auth({ initial = 'signin' }: { initial?: 'signin' | 'signup' }) 
         <Button type="submit" block loading={busy} className="mt-6 uppercase tracking-wide">
           {busy ? (signupMode ? 'Creating account…' : 'Signing in…') : signupMode ? 'Create Account' : 'Sign In'}
         </Button>
+
+        {!signupMode && (
+          <button
+            type="button"
+            onClick={() => { setEmail(DEMO_EMAIL); setPassword(DEMO_PASSWORD); setErrors({}); }}
+            className="mt-4 rounded-xl border border-dashed border-brand/40 bg-brand/5 px-3.5 py-2.5 text-left text-[12.5px] leading-snug text-ink active:scale-[0.99]"
+          >
+            <span className="font-semibold text-brand">Try the demo account</span> · tap to fill in<br />
+            <span className="font-mono text-muted">{DEMO_EMAIL} / {DEMO_PASSWORD}</span>
+          </button>
+        )}
+
+        <button type="button" onClick={continueAsGuest} className="mt-4 h-11 rounded-full border border-[#d9d4ec] text-[14px] font-semibold text-ink active:scale-[0.98]">
+          Just want the score? Continue as guest
+        </button>
 
         <p className="mt-auto pb-[calc(var(--safe-bottom)+20px)] pt-6 text-center text-sm text-muted">
           {signupMode ? 'Already have an account? ' : "Don't have an account? "}

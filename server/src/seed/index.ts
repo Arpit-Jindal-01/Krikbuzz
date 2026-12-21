@@ -52,3 +52,13 @@ export async function seedAdmin(db: Db, cfg: Pick<Config, 'adminEmail' | 'adminP
   );
   return true;
 }
+
+/** Public demo login shown on the sign-in screen so anyone can try predictions and chat. Fan role only, never admin. */
+export const DEMO_EMAIL = 'demo@krikbuzz.live';
+export const DEMO_PASSWORD = 'demo-fan-2026';
+export async function seedDemoUser(db: Db): Promise<void> {
+  await db.query(
+    `INSERT INTO users (email,name,password_hash,role) VALUES ($1,'Demo Fan',$2,'fan') ON CONFLICT (email) DO NOTHING`,
+    [DEMO_EMAIL, await hash(DEMO_PASSWORD)],
+  );
+}

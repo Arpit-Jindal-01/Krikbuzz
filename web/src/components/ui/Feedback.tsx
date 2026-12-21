@@ -1,5 +1,5 @@
 import { CircleAlert, CircleCheck, Info, WifiOff, X } from 'lucide-react';
-import { useEffect, useRef, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { cn } from '../../lib/cn';
 import { useLive } from '../../store/live';
@@ -130,7 +130,15 @@ export function ConnectionBanner() {
   }, [recovered, clear]);
 
   const staleSince = useMatch((s) => s.staleSince);
-  const down = status === 'reconnecting' || status === 'offline' || staleSince != null;
+  const rawDown = status === 'reconnecting' || status === 'offline' || staleSince != null;
+  // A blip (server restart, tunnel switch) usually heals in a second or two: only warn if it lasts.
+  const [shown, setShown] = useState(false);
+  useEffect(() => {
+    if (!rawDown) return setShown(false);
+    const t = setTimeout(() => setShown(true), staleSince != null || status === 'offline' ? 0 : 3000);
+    return () => clearTimeout(t);
+  }, [rawDown, status, staleSince]);
+  const down = rawDown && shown;
   if (!down && !recovered) return null;
   const savedAt = staleSince ? new Date(staleSince).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : null;
   return (

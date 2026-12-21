@@ -57,7 +57,7 @@ function Bursts() {
 }
 
 export function FansScreen() {
-  const me = useAuth((s) => s.user)!;
+  const me = useAuth((s) => s.user);
   const viewers = useLive((s) => s.viewers);
   const { messages, loading, error, sending, unseen, send, load, react, clearUnseen, addUnseen } = useChat();
   const [text, setText] = useState('');
@@ -79,7 +79,7 @@ export function FansScreen() {
     const added = messages.length - lastLen.current;
     if (lastLen.current > 0 && added > 0) {
       const last = messages[messages.length - 1];
-      if (nearBottom.current || last.userId === me.id) toBottom();
+      if (nearBottom.current || last.userId === me?.id) toBottom();
       else addUnseen();
     }
     lastLen.current = messages.length;
@@ -126,7 +126,7 @@ export function FansScreen() {
             <EmptyState icon={<Users size={26} />} title="Be the first to cheer" body="No messages yet. Say hello to the other fans watching this match." />
           ) : (
             messages.map((m, i) => (
-              <Bubble key={m.id} m={m} mine={m.userId === me.id} showName={i === 0 || messages[i - 1].userId !== m.userId} />
+              <Bubble key={m.id} m={m} mine={m.userId === me?.id} showName={i === 0 || messages[i - 1].userId !== m.userId} />
             ))
           )}
         </div>

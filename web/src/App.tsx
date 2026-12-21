@@ -51,7 +51,7 @@ export function App() {
   const ready = status !== 'unknown';
   let screen: React.ReactNode;
   if (!ready || !minElapsed) screen = <Splash ready={ready} />;
-  else if (status === 'authed') screen = <Shell />;
+  else if (status === 'authed' || status === 'guest') screen = <Shell />;
   else if (!onboarded)
     screen = (
       <Onboarding
@@ -66,7 +66,7 @@ export function App() {
   return (
     <Frame>
       {screen}
-      {status !== 'authed' && <ToastHost />}
+      {status !== 'authed' && status !== 'guest' && <ToastHost />}
     </Frame>
   );
 }

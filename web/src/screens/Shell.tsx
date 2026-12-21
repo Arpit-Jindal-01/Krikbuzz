@@ -3,6 +3,8 @@ import { ConnectionBanner, ToastHost } from '../components/ui/Feedback';
 import { TabBar } from '../components/ui/Nav';
 import { Announcer } from '../components/Announcer';
 import { Celebrations } from '../components/Celebrations';
+import { GuestScreen, SignInPrompt } from '../components/GuestGate';
+import { useAuth } from '../store/auth';
 import { MiniPlayer } from '../components/match/MiniPlayer';
 import { useMatchFeed } from '../lib/matchFeed';
 import { useMatch } from '../store/match';
@@ -32,6 +34,7 @@ export function Shell() {
   const attempt = useMatch((m) => m.attempt);
   useMatchFeed(matchId, attempt);
   const { tab, visited, stacks, pop } = useNav();
+  const guest = useAuth((a) => a.status === 'guest');
   const status = useLive((s) => s.status);
   const recovered = useLive((s) => s.justRecovered);
   const bannerOn = status === 'reconnecting' || status === 'offline' || recovered;
@@ -55,7 +58,7 @@ export function Shell() {
         {visited.map((id) => {
           const Root = ROOTS[id];
           const top = stacks[id][stacks[id].length - 1];
-          const Sub = top ? SUBS[top] : undefined;
+          const Sub = top ? (guest && (top === 'profile' || top === 'notifications') ? () => <GuestScreen title={top === 'profile' ? 'Profile' : 'Notifications'} /> : SUBS[top]) : undefined;
           return (
             <section key={id} hidden={id !== tab} aria-label={id} className="flex min-h-0 flex-1 animate-fade-in flex-col">
               <div hidden={!!Sub} className="flex min-h-0 flex-1 flex-col"><Root /></div>
@@ -69,6 +72,7 @@ export function Shell() {
       <Announcer />
       <Celebrations />
       <ToastHost />
+      <SignInPrompt />
     </>
   );
 }

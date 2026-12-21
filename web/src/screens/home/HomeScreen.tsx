@@ -124,6 +124,8 @@ function Others({ liveId }: { liveId: string | null }) {
 
 export function HomeScreen() {
   const user = useAuth((s) => s.user);
+  const guest = useAuth((s) => s.status === 'guest');
+  const leaveGuest = useAuth((s) => s.leaveGuest);
   const unread = useNotifs((s) => s.unread);
   const { stats, load } = useStats();
   const { go, push } = useNav();
@@ -144,7 +146,11 @@ export function HomeScreen() {
               <Bell size={20} />
               {unread > 0 && <span className="absolute right-2 top-2 size-2.5 rounded-full bg-lime ring-2 ring-brand-deep" />}
             </button>
-            <button onClick={() => push('profile')} aria-label="Profile" className="rounded-full active:scale-95"><Avatar name={user?.name ?? '?'} size={38} /></button>
+            {guest ? (
+              <button onClick={leaveGuest} className="h-9 rounded-full bg-lime px-4 text-[13px] font-bold text-[#1d1550] active:scale-95">Sign in</button>
+            ) : (
+              <button onClick={() => push('profile')} aria-label="Profile" className="rounded-full active:scale-95"><Avatar name={user?.name ?? '?'} size={38} /></button>
+            )}
           </div>
         }
       />
@@ -162,9 +168,11 @@ export function HomeScreen() {
 
         <div>
           <SectionTitle>My stats</SectionTitle>
-          <button onClick={() => push('profile')} className="block w-full text-left active:scale-[0.99]">
+          <button onClick={() => (guest ? leaveGuest() : push('profile'))} className="block w-full text-left active:scale-[0.99]">
             <Card className="grid grid-cols-3 divide-x divide-line p-4">
-              {!stats ? (
+              {guest ? (
+                <div className="col-span-3 text-center text-[13px] text-muted"><span className="font-semibold text-brand">Sign in</span> to predict overs, earn points and see your rank.</div>
+              ) : !stats ? (
                 <Skeleton className="col-span-3 h-12" />
               ) : (
                 [

@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { useAuth } from './auth';
 import { api, ApiError } from '../lib/api';
 
 export interface Achievement { id: string; title: string; description: string; unlocked: boolean }
@@ -21,6 +22,7 @@ export const useStats = create<State>((set) => ({
   loading: false,
   error: null,
   async load() {
+    if (!useAuth.getState().token) return set({ stats: null, loading: false });
     set({ loading: true });
     try {
       const { stats } = await api<{ stats: MyStats }>('/api/me/stats');

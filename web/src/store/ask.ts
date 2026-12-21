@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { useAuth } from './auth';
 import { api, ApiError } from '../lib/api';
 
 export interface AskItem {
@@ -47,6 +48,7 @@ export const useAsk = create<AskState>((set, get) => ({
 
   async ask(matchId, question) {
     if (get().busy) return false;
+    if (!useAuth.getState().requireAuth('Sign in to ask the AI about this match.')) return false;
     const id = nextId++;
     set((s) => ({ busy: true, items: [...s.items, { id, question, status: 'thinking' }] }));
     await settle(set, get, matchId, id, question);

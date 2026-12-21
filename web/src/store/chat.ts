@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { useAuth } from './auth';
 import { api, ApiError } from '../lib/api';
 import { useToasts } from './ui';
 
@@ -27,7 +28,7 @@ interface ChatState {
   reset: (matchId: string) => void;
   load: () => Promise<void>;
   onChat: (m: ChatMsg, mine: boolean) => void;
-  send: (text: string, me: { id: string; name: string }) => Promise<boolean>;
+  send: (text: string, me: { id: string; name: string } | null) => Promise<boolean>;
   clearUnseen: () => void;
   addUnseen: () => void;
   react: (kind: ReactionKind, n?: number) => void;
@@ -82,6 +83,7 @@ export const useChat = create<ChatState>((set, get) => ({
   async send(text, me) {
     const { matchId } = get();
     if (!matchId || get().sending) return false;
+    if (!me || !useAuth.getState().requireAuth('Sign in to join the chat. You can keep reading as a guest.')) return false;
     const tmp: ChatMsg = { id: -(++pendingId), userId: me.id, name: me.name, text, ts: Date.now(), pending: true };
     set((s) => ({ sending: true, messages: [...s.messages, tmp] }));
     try {
@@ -107,6 +109,7 @@ export const useChat = create<ChatState>((set, get) => ({
   addUnseen: () => set((s) => ({ unseen: s.unseen + 1 })),
 
   react(kind, n = 1) {
+    if (!useAuth.getState().requireAuth('Sign in to send reactions.')) return;
     get().onReactions({ fire: 0, bolt: 0, wow: 0, [kind]: 1 } as Record<ReactionKind, number>);
     tapped[kind] += n;
     if (tapTimer) return;

@@ -7,7 +7,7 @@ import { Hub } from './realtime/hub.js';
 import { MemoryBus, type Bus } from './realtime/bus.js';
 import { Leader, RedisBus } from './realtime/redisBus.js';
 import { seedCompleted } from './seed/completed.js';
-import { seedAdmin, seedStatic } from './seed/index.js';
+import { seedAdmin, seedDemoUser, seedStatic } from './seed/index.js';
 import { scoreFinished } from './services/predictions.js';
 import { PushService } from './services/push.js';
 import { generateSummary } from './services/summary.js';
@@ -31,6 +31,7 @@ if (config.databaseUrl) {
   const renamed = await seedStatic(db);
   if (await seedAdmin(db, config)) console.log('[seed] admin account ready');
   else console.warn('[seed] ADMIN_EMAIL/ADMIN_PASSWORD not set: no admin account');
+  await seedDemoUser(db);
   const done = await seedCompleted(db);
   if (done.length) console.log('[seed] generated finished matches:', done.join(', '));
 

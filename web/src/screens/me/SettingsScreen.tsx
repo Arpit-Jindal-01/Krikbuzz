@@ -75,6 +75,7 @@ function PushRow() {
   const toast = useToasts((t) => t.show);
   useEffect(() => { void pushState().then(setState); }, []);
   const flip = async (on: boolean) => {
+    if (!useAuth.getState().requireAuth('Sign in to get wicket alerts on this device.')) return;
     setState('busy');
     try {
       setState(on ? await enablePush() : await disablePush());
@@ -93,7 +94,8 @@ function PushRow() {
 
 export function SettingsScreen() {
   const s = useSettings();
-  const { user, logout } = useAuth();
+  const { user, logout, status, leaveGuest } = useAuth();
+  const guest = status === 'guest';
   const { pop, push } = useNav();
   const matchId = useMatch((m) => m.matchId) ?? 'demo';
   const [sheet, setSheet] = useState<'privacy' | 'help' | null>(null);
@@ -140,7 +142,7 @@ export function SettingsScreen() {
 
         {user?.role === 'admin' && <AdminPanel matchId={matchId} />}
 
-        <Button variant="secondary" block icon={<LogOut size={16} />} onClick={logout}>Log out</Button>
+        <Button variant="secondary" block icon={<LogOut size={16} />} onClick={guest ? leaveGuest : logout}>{guest ? 'Sign in' : 'Log out'}</Button>
         <p className="text-center text-[11px] text-muted">Krikbuzz Live v1.0 · Fictional teams and players</p>
       </div>
 
