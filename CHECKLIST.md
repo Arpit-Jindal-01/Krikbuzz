@@ -26,7 +26,7 @@
 - [x] **2.3 WS hub.** Prompt: `WS hub on /ws?matchId&since per SPEC §3: subscribe live first and buffer, replay since from DB (ring buffer later), flush buffer skipping seq<=last sent, hello msg, presence count, heartbeat ping, anon ok. Serialize each ball once and send same string to all sockets.` Done when: manual client gets ordered replay then live.
 - [x] **2.4 Simulate endpoint.** Prompt: `POST /api/matches/:id/simulate per SPEC §2, admin only. Tests for 401/403/200.` Done when: tests pass.
 - [x] **2.5 Realtime tests.** Prompt: `Integration test: client connects, drops, reconnects with since=N while engine keeps emitting; assert no gaps, no dups, strictly ordered. Contract tests for health, auth, matches, balls.` Done when: pass.
-- [ ] **2.6 Latency script + deploy.** Prompt: `scripts/load.ts: N WS clients (default 50), server stamps ts, report p50/p95/max delivery latency and missing balls. Deploy and run against the live URL.` Done when: p95 < 1s on live link.
+- [x] **2.6 Latency script + deploy.** Prompt: `scripts/load.ts: N WS clients (default 50), server stamps ts, report p50/p95/max delivery latency and missing balls. Deploy and run against the live URL.` Done when: p95 < 1s on live link.
 
 ## BLOCK 3: Frontend foundation (1:30)
 - [ ] **3.1 Design system base.** Prompt: `Tailwind tokens SPEC §8, self-hosted fonts, phone-frame layout (centered 430px column on desktop, full on mobile), safe-area padding, reduced-motion CSS, global focus-visible ring.` Done when: sample screen renders correctly at 390px and desktop.

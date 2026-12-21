@@ -104,14 +104,16 @@ const gaps = fans.reduce((s, f) => s + (f.gaps ?? 0), 0);
 const dups = fans.reduce((s, f) => s + (f.dups ?? 0), 0);
 const rtts = fans.map((f) => f.rtt).filter((x) => x != null);
 const steady = fans.filter((f) => !droppers.includes(f));
-const refCount = Math.max(...steady.map((f) => f.seqs.length));
-const missedSteady = steady.filter((f) => f.seqs.length !== refCount).length;
+// Fans join at different moments, so counts differ; what matters is that each stream is gapless
+// (checked above) and every fan ends on the latest ball (tolerance: 1 in-flight ball at close).
+const maxSteady = Math.max(...steady.map((f) => f.lastSeq ?? 0));
+const missedSteady = steady.filter((f) => (f.lastSeq ?? 0) < maxSteady - 1).length;
 
 console.log('\n--- results ---');
-console.log(`balls delivered per fan: min ${Math.min(...counts)} / max ${Math.max(...counts)} (latest seq ${maxSeq})`);
+console.log(`balls received per fan: min ${Math.min(...counts)} / max ${Math.max(...counts)} (latest seq ${maxSeq}; fans join at different times)`);
 console.log(`ball latency (ms)  p50 ${pct(all, 50).toFixed(0)}  p95 ${pct(all, 95).toFixed(0)}  p99 ${pct(all, 99).toFixed(0)}  max ${Math.max(...all).toFixed(0)}  (n=${all.length})`);
 console.log(`round-trip to server (ms)  p50 ${pct(rtts, 50).toFixed(0)}  max ${Math.max(...rtts).toFixed(0)}`);
-console.log(`steady fans that missed a ball: ${missedSteady}/${steady.length}`);
+console.log(`steady fans not on the latest ball: ${missedSteady}/${steady.length}`);
 console.log(`reconnected fans: ${droppers.length} | gaps ${gaps} | duplicates ${dups} | socket errors ${fans.reduce((s, f) => s + f.errors, 0)}`);
 const ok = pct(all, 95) < 1000 && missedSteady === 0 && gaps === 0 && dups === 0 && all.length > 0;
 console.log(ok ? 'PASS' : 'FAIL');
