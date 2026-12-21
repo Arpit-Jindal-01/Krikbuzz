@@ -17,11 +17,17 @@ const payload = {
 };
 
 describe('normalize', () => {
+  it('matches odd score labels from the real provider', () => {
+    const [m] = normalize({ data: [{ id: 'x', name: 'JK v HYD', teams: ['Jammu and Kashmir', 'Hyderabad'], matchStarted: true, score: [{ r: 321, w: 10, o: 50, inning: 'jammu and kashmir' }, { r: 275, w: 7, o: 41.5, inning: 'Jammu and Kashmir,Hyderabad' }] }] });
+    expect(m.teams.map((t) => t.score?.runs)).toEqual([321, 275]);
+  });
   it('keeps started matches, live first, with short codes and clean innings labels', () => {
     const m = normalize(payload);
     expect(m.map((x) => x.id)).toEqual(['a1', 'b2']);
     expect(m[0]).toMatchObject({ live: true, format: 'T20', teams: [{ short: 'IND' }, { short: 'AUS' }] });
     expect(m[0].scores[1]).toEqual({ label: 'India', runs: 141, wickets: 4, overs: 17.2 });
+    expect(m[0].teams[0].score).toEqual({ runs: 141, wickets: 4, overs: 17.2 });
+    expect(m[0].teams[1].score).toEqual({ runs: 160, wickets: 7, overs: 20 });
     expect(m[1].ended).toBe(true);
   });
   it('survives garbage', () => {
@@ -45,7 +51,7 @@ describe('RealMatchService', () => {
   });
 
   it('polls once, serves the stored copy, and does not spend a call while it is fresh', async () => {
-    await db.query("DELETE FROM kv WHERE key='real_matches'");
+    await db.query("DELETE FROM kv WHERE key='real_matches_v2'");
     let calls = 0;
     let t = 1_000_000;
     const f = (async () => { calls++; return new Response(JSON.stringify(payload)); }) as typeof fetch;

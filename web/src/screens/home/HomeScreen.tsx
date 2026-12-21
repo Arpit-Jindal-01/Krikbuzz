@@ -98,8 +98,7 @@ interface RealMatch {
   format: string;
   status: string;
   live: boolean;
-  teams: { name: string; short: string }[];
-  scores: { label: string; runs: number; wickets: number; overs: number }[];
+  teams: { name: string; short: string; score: { runs: number; wickets: number; overs: number } | null }[];
 }
 
 /** Real matches from a public cricket API: score only, refreshed every ~16 minutes on the server. Hidden when not configured. */
@@ -115,7 +114,6 @@ function RealMatches() {
     return () => { off = true; clearInterval(t); };
   }, []);
   if (!data?.matches.length) return null;
-  const scoreOf = (m: RealMatch, team: string) => m.scores.find((s) => s.label.toLowerCase() === team.toLowerCase());
   return (
     <div>
       <SectionTitle>Real matches</SectionTitle>
@@ -129,7 +127,7 @@ function RealMatches() {
             <div className="truncate text-[12px] text-muted">{m.name}</div>
             <div className="mt-2 space-y-1.5">
               {m.teams.map((t) => {
-                const sc = scoreOf(m, t.name);
+                const sc = t.score;
                 return (
                   <div key={t.name} className="flex items-center justify-between gap-3">
                     <div className="flex min-w-0 items-center gap-2">

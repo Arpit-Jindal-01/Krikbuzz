@@ -14,7 +14,7 @@ export interface RealMatch {
   ended: boolean;
   venue: string;
   date: string;
-  teams: { name: string; short: string }[];
+  teams: { name: string; short: string; score: { runs: number; wickets: number; overs: number } | null }[];
   scores: { label: string; runs: number; wickets: number; overs: number }[];
 }
 
@@ -25,7 +25,7 @@ export interface RealMatchesSnapshot {
 
 const ENDPOINT = 'https://api.cricapi.com/v1/currentMatches';
 export const POLL_MS = 16 * 60_000;
-const KEY = 'real_matches';
+const KEY = 'real_matches_v2';
 const str = (v: unknown, max = 120) => (typeof v === 'string' ? v.slice(0, max) : '');
 const num = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? v : 0);
 
@@ -44,17 +44,28 @@ export function normalize(payload: unknown): RealMatch[] {
     if (!started) continue; // upcoming fixtures are not worth a card
     const info = Array.isArray(m.teamInfo) ? (m.teamInfo as Record<string, unknown>[]) : [];
     const names = Array.isArray(m.teams) ? (m.teams as unknown[]).map((t) => str(t, 60)) : [];
-    const teams = names.slice(0, 2).map((n) => {
-      const i = info.find((x) => str(x.name, 60) === n);
-      return { name: n, short: (str(i?.shortname, 6) || n.slice(0, 3)).toUpperCase() };
-    });
-    if (teams.length < 2) continue;
     const scores = (Array.isArray(m.score) ? (m.score as Record<string, unknown>[]) : []).slice(0, 4).map((s) => ({
       label: str(s.inning, 60).replace(/\s+Inning\s*\d*$/i, ''),
       runs: num(s.r),
       wickets: num(s.w),
       overs: num(s.o),
     }));
+    // Labels are not always the exact team name ("jammu and kashmir", "Uttarakhand,Baroda"): match exactly first,
+    // then give a team that is left over the next unused score.
+    const used = new Set<number>();
+    const pick = (n: string, exact: boolean) => {
+      const i = scores.findIndex((sc, k) => !used.has(k) && (exact ? sc.label.toLowerCase() === n.toLowerCase() : true));
+      if (i < 0) return null;
+      used.add(i);
+      const { runs, wickets, overs } = scores[i];
+      return { runs, wickets, overs };
+    };
+    const base = names.slice(0, 2).map((n) => {
+      const i = info.find((x) => str(x.name, 60) === n);
+      return { name: n, short: (str(i?.shortname, 6) || n.slice(0, 3)).toUpperCase(), score: pick(n, true) };
+    });
+    const teams = base.map((t) => (t.score ? t : { ...t, score: pick(t.name, false) }));
+    if (teams.length < 2) continue;
     const ended = m.matchEnded === true;
     out.push({
       id,
