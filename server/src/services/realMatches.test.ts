@@ -149,6 +149,22 @@ describe('RealMatchService.scorecard', () => {
     expect(await svc.scorecard('a1')).toBeNull(); // over budget, nothing cached
     expect(cardCalls).toBe(1);
 
+    // "Scorecard not found" is cached as an empty card, not retried.
+    await db.query("DELETE FROM kv WHERE key='real_sc_b2'");
+    hits = 20;
+    await svc.refresh(true);
+    const nf = (async (url: string) => String(url).includes('match_scorecard')
+      ? (cardCalls++, new Response(JSON.stringify({ status: 'failure', reason: 'ERR: Scorecard b2 not found', info: { hitsToday: 21, hitsLimit: 100 } })))
+      : new Response(JSON.stringify({ ...payload, info: { hitsToday: 20, hitsLimit: 100 } }))) as unknown as typeof fetch;
+    const svc2 = new RealMatchService(db, 'k', nf, () => t);
+    const before = cardCalls;
+    expect((await svc2.scorecard('b2'))?.card.innings).toEqual([]);
+    await svc2.scorecard('b2');
+    expect(cardCalls - before).toBe(1);
+
+    hits = 99;
+    await svc.refresh(true);
+    await db.query("DELETE FROM kv WHERE key='real_sc_a1'");
     const app = await buildApp({ db, realMatches: svc });
     expect((await app.inject({ url: '/api/real-matches/a1/scorecard' })).statusCode).toBe(503);
     expect((await app.inject({ url: '/api/real-matches/!!/scorecard' })).statusCode).toBe(404);

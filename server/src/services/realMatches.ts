@@ -214,10 +214,12 @@ export class RealMatchService {
       const res = await this.f(`https://api.cricapi.com/v1/match_scorecard?apikey=${encodeURIComponent(this.apiKey!)}&id=${encodeURIComponent(id)}`, { signal: AbortSignal.timeout(8000) });
       if (!res.ok) throw new Error(`provider ${res.status}`);
       const body = (await res.json()) as { status?: string; reason?: string; info?: { hitsToday?: number; hitsLimit?: number } };
-      if (body.status && body.status !== 'success') throw new Error(`provider: ${String(body.reason ?? body.status).slice(0, 80)}`);
       await this.noteHits(body.info);
-      const card: RealScorecard = { innings: normalizeScorecard(body), fetchedAt: this.now() };
-      if (!card.innings.length) console.warn(`[real] scorecard for ${id} had no innings; provider keys: ${Object.keys((body as { data?: object }).data ?? {}).join(',')}`);
+      const missing = body.status && body.status !== 'success' && /not found/i.test(String(body.reason ?? ''));
+      if (body.status && body.status !== 'success' && !missing) throw new Error(`provider: ${String(body.reason ?? body.status).slice(0, 80)}`);
+      // "Not found" is an answer, not a failure: remember it so reopening the match does not spend another call.
+      const card: RealScorecard = { innings: missing ? [] : normalizeScorecard(body), fetchedAt: this.now() };
+      if (!card.innings.length && !missing) console.warn(`[real] scorecard for ${id} had no innings; provider keys: ${Object.keys((body as { data?: object }).data ?? {}).join(',')}`);
       await this.db!.query(
         `INSERT INTO kv (key,value,updated_at) VALUES ($1,$2,now()) ON CONFLICT (key) DO UPDATE SET value=EXCLUDED.value, updated_at=now()`,
         [key, JSON.stringify(card)],

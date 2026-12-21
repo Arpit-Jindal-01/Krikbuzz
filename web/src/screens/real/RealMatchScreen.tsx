@@ -82,7 +82,7 @@ export function RealMatchScreen() {
           </Card>
         )}
 
-        {innings && innings.length === 0 && <Card className="p-4 text-[13px] text-muted">The provider has not published a full scorecard for this match yet.</Card>}
+        {innings && innings.length === 0 && <Card className="p-4 text-[13px] text-muted">The data provider has no batting and bowling card for this match. The score above is live.</Card>}
 
         {innings && innings.length > 0 && cur && (
           <>
@@ -137,7 +137,7 @@ export function RealMatchScreen() {
           </>
         )}
 
-        {updatedAt && <p className="text-center text-[11px] text-muted">Scorecard updated {ago(updatedAt)}. Real data, refreshed every few minutes.</p>}
+        {updatedAt && <p className="text-center text-[11px] text-muted">Scorecard updated {ago(updatedAt)}. The free data feed can leave out batters or innings.</p>}
       </div>
     </>
   );
