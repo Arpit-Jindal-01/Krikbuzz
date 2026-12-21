@@ -120,4 +120,14 @@ CREATE TABLE push_subscriptions (
 CREATE INDEX push_user_idx ON push_subscriptions (user_id);
 `,
   },
+  {
+    id: '004_kv',
+    sql: `
+CREATE TABLE kv (
+  key text PRIMARY KEY,
+  value jsonb NOT NULL,
+  updated_at timestamptz NOT NULL DEFAULT now()
+);
+`,
+  },
 ];

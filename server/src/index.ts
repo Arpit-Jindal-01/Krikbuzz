@@ -10,6 +10,7 @@ import { seedCompleted } from './seed/completed.js';
 import { seedAdmin, seedDemoUser, seedStatic } from './seed/index.js';
 import { scoreFinished } from './services/predictions.js';
 import { PushService } from './services/push.js';
+import { RealMatchService } from './services/realMatches.js';
 import { generateSummary } from './services/summary.js';
 import { MatchEngine } from './sim/engine.js';
 import { attachWs } from './ws.js';
@@ -78,11 +79,14 @@ if (config.databaseUrl) {
   console.warn('[db] DATABASE_URL not set: API runs without a database (health only)');
 }
 
-const app = await buildApp({ db, config, engines, ai, push: pushSvc, bus: bus ?? null, isLeader: leader ? () => leader!.isLeader : undefined, logger: true });
+const realSvc = new RealMatchService(db ?? null, config.cricketApiKey);
+realSvc.start(() => (leader ? leader.isLeader : true));
+const app = await buildApp({ db, config, engines, ai, push: pushSvc, realMatches: realSvc, bus: bus ?? null, isLeader: leader ? () => leader!.isLeader : undefined, logger: true });
 if (hub) attachWs(app.server, hub);
 await app.listen({ port: config.port, host: '0.0.0.0' });
 
 const shutdown = async () => {
+  realSvc.stop();
   for (const e of engines.values()) e.stop();
   await leader?.stop();
   await hub?.close();

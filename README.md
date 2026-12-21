@@ -48,6 +48,7 @@ Without `DATABASE_URL` only `/api/health` works (the process stays up and says s
 | `GROQ_MODEL`, `GEMINI_MODEL` | Optional model overrides. Groq default is `openai/gpt-oss-20b` (`llama-3.1-8b-instant` was retired on 2026-08-16) |
 | `REDIS_URL` | Optional. Enables multi-instance mode: Redis pub/sub bus and a leader lock for the simulator |
 | `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` | Optional. Enables wicket push notifications. Generate with `npx web-push generate-vapid-keys` |
+| `CRICKET_API_KEY` | Optional. Free key from cricketdata.org. Adds a "Real matches" row on Home with live scores of real games (score only, polled every 16 minutes to stay inside the free 100 calls a day, shared through Postgres). Predictions, chat and Ask stay on the demo match |
 | `SIM_BALL_MS` | Demo ball interval, default 2500 |
 | `PORT` | Defaults to 3000 (Railway sets it) |
 

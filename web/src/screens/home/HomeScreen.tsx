@@ -15,6 +15,7 @@ import { useMatch } from '../../store/match';
 import { useNotifs } from '../../store/notifs';
 import { useStats } from '../../store/stats';
 import { useNav } from '../../store/ui';
+import { ago } from '../../lib/time';
 
 function ScoreSide({ team, score, align }: { team: MatchMeta['teams']['a']; score: string | null; align: 'left' | 'right' }) {
   return (
@@ -88,6 +89,64 @@ function Tile({ icon, title, sub, className, onClick }: { icon: React.ReactNode;
         <span className="block text-[11px] text-white/80">{sub}</span>
       </span>
     </button>
+  );
+}
+
+interface RealMatch {
+  id: string;
+  name: string;
+  format: string;
+  status: string;
+  live: boolean;
+  teams: { name: string; short: string }[];
+  scores: { label: string; runs: number; wickets: number; overs: number }[];
+}
+
+/** Real matches from a public cricket API: score only, refreshed every ~16 minutes on the server. Hidden when not configured. */
+function RealMatches() {
+  const [data, setData] = useState<{ matches: RealMatch[]; updatedAt: number | null } | null>(null);
+  useEffect(() => {
+    let off = false;
+    const load = () => api<{ enabled: boolean; matches: RealMatch[]; updatedAt: number | null }>('/api/real-matches')
+      .then((r) => !off && setData(r.enabled ? { matches: r.matches, updatedAt: r.updatedAt } : null))
+      .catch(() => undefined);
+    void load();
+    const t = setInterval(load, 5 * 60_000);
+    return () => { off = true; clearInterval(t); };
+  }, []);
+  if (!data?.matches.length) return null;
+  const scoreOf = (m: RealMatch, team: string) => m.scores.find((s) => s.label.toLowerCase() === team.toLowerCase());
+  return (
+    <div>
+      <SectionTitle>Real matches</SectionTitle>
+      <div className="no-scrollbar -mx-4 flex gap-3 overflow-x-auto px-4 pb-1">
+        {data.matches.map((m) => (
+          <Card key={m.id} className="w-[78%] shrink-0 p-4">
+            <div className="mb-2 flex items-center gap-2">
+              <span className={cn('rounded-full px-2 py-0.5 text-[10px] font-bold tracking-wider', m.live ? 'bg-wicket/15 text-wicket' : 'bg-elevated text-muted')}>{m.live ? 'LIVE' : 'RESULT'}</span>
+              {m.format && <span className="text-[10px] font-semibold tracking-wider text-muted">{m.format}</span>}
+            </div>
+            <div className="truncate text-[12px] text-muted">{m.name}</div>
+            <div className="mt-2 space-y-1.5">
+              {m.teams.map((t) => {
+                const sc = scoreOf(m, t.name);
+                return (
+                  <div key={t.name} className="flex items-center justify-between gap-3">
+                    <div className="flex min-w-0 items-center gap-2">
+                      <span className="grid size-7 shrink-0 place-items-center rounded-full bg-brand/10 text-[10px] font-bold text-brand">{t.short.slice(0, 3)}</span>
+                      <span className="truncate text-[14px] font-medium">{t.name}</span>
+                    </div>
+                    <span className="num shrink-0 text-[15px] font-bold">{sc ? `${sc.runs}/${sc.wickets}` : '–'}{sc && <span className="ml-1 text-[11px] font-normal text-muted">({sc.overs})</span>}</span>
+                  </div>
+                );
+              })}
+            </div>
+            <div className="mt-2.5 line-clamp-2 text-[12px] leading-snug text-brand">{m.status}</div>
+          </Card>
+        ))}
+      </div>
+      {data.updatedAt && <p className="mt-1.5 text-[11px] text-muted">Real scores only, updated {ago(data.updatedAt)}. Predictions and chat use the demo match.</p>}
+    </div>
   );
 }
 
@@ -194,6 +253,8 @@ export function HomeScreen() {
           </button>
           {stats && stats.predictions === 0 && <p className="mt-2 text-center text-xs text-muted">Make your first over prediction to get on the board.</p>}
         </div>
+
+        <RealMatches />
 
         <Others liveId={matchId} />
       </div>

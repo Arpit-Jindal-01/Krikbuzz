@@ -13,6 +13,8 @@ export interface Config {
   geminiApiKey?: string;
   geminiModel: string;
   redisUrl?: string;
+  /** CricketData.org key: enables the real-matches score card. */
+  cricketApiKey?: string;
   vapid?: { publicKey: string; privateKey: string; subject: string };
 }
 
@@ -38,6 +40,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     geminiApiKey: env.GEMINI_API_KEY?.trim() || undefined,
     geminiModel: env.GEMINI_MODEL?.trim() || 'gemini-2.0-flash',
     redisUrl: env.REDIS_URL?.trim() || undefined,
+    cricketApiKey: env.CRICKET_API_KEY?.trim() || undefined,
     vapid: vapidPub && vapidPriv ? { publicKey: vapidPub, privateKey: vapidPriv, subject: env.VAPID_SUBJECT?.trim() || 'mailto:admin@krikbuzz.example' } : undefined,
   };
 }
