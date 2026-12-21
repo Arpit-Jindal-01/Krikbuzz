@@ -14,8 +14,18 @@ export interface RealMatch {
   ended: boolean;
   venue: string;
   date: string;
-  teams: { name: string; short: string; score: { runs: number; wickets: number; overs: number } | null }[];
+  teams: { name: string; short: string; img: string | null; score: { runs: number; wickets: number; overs: number } | null }[];
   scores: { label: string; runs: number; wickets: number; overs: number }[];
+}
+
+export interface CardInnings {
+  label: string;
+  batting: { name: string; how: string; runs: number; balls: number; fours: number; sixes: number; sr: number }[];
+  bowling: { name: string; overs: number; maidens: number; runs: number; wickets: number; eco: number }[];
+}
+export interface RealScorecard {
+  innings: CardInnings[];
+  fetchedAt: number;
 }
 
 export interface RealMatchesSnapshot {
@@ -24,8 +34,11 @@ export interface RealMatchesSnapshot {
 }
 
 const ENDPOINT = 'https://api.cricapi.com/v1/currentMatches';
-export const POLL_MS = 16 * 60_000;
-const KEY = 'real_matches_v2';
+export const POLL_MS = 20 * 60_000; // 72 calls a day, leaving room for scorecard opens
+const CARD_LIVE_MS = 10 * 60_000;
+const CARD_DONE_MS = 6 * 3_600_000;
+const RESERVE = 4; // never spend the last few calls of the day
+const KEY = 'real_matches_v3';
 const str = (v: unknown, max = 120) => (typeof v === 'string' ? v.slice(0, max) : '');
 const num = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? v : 0);
 
@@ -62,7 +75,8 @@ export function normalize(payload: unknown): RealMatch[] {
     };
     const base = names.slice(0, 2).map((n) => {
       const i = info.find((x) => str(x.name, 60) === n);
-      return { name: n, short: (str(i?.shortname, 6) || n.slice(0, 3)).toUpperCase(), score: pick(n, true) };
+      const img = str(i?.img, 200);
+      return { name: n, short: (str(i?.shortname, 6) || n.slice(0, 3)).toUpperCase(), img: img.startsWith('https://') ? img : null, score: pick(n, true) };
     });
     const teams = base.map((t) => (t.score ? t : { ...t, score: pick(t.name, false) }));
     if (teams.length < 2) continue;
@@ -84,7 +98,33 @@ export function normalize(payload: unknown): RealMatch[] {
   return out.sort((a, b) => Number(b.live) - Number(a.live) || b.date.localeCompare(a.date)).slice(0, 6);
 }
 
+const nm = (v: unknown) => (v && typeof v === 'object' ? str((v as { name?: unknown }).name, 60) : str(v, 60));
+
+/** Provider scorecard -> our shape. Field names are read defensively because the provider is loosely documented. */
+export function normalizeScorecard(payload: unknown): CardInnings[] {
+  const card = (payload as { data?: { scorecard?: unknown } })?.data?.scorecard;
+  if (!Array.isArray(card)) return [];
+  return card.slice(0, 4).flatMap((inn): CardInnings[] => {
+    if (!inn || typeof inn !== 'object') return [];
+    const i = inn as Record<string, unknown>;
+    const batting = (Array.isArray(i.batting) ? (i.batting as Record<string, unknown>[]) : []).slice(0, 15).flatMap((b) => {
+      const name = nm(b?.batsman ?? b?.batter ?? b?.name);
+      if (!name) return [];
+      const how = str(b['dismissal-text'] ?? b.dismissalText ?? b.dismissal, 90);
+      return [{ name, how: how || 'not out', runs: num(b.r), balls: num(b.b), fours: num(b['4s']), sixes: num(b['6s']), sr: num(b.sr) }];
+    });
+    const bowling = (Array.isArray(i.bowling) ? (i.bowling as Record<string, unknown>[]) : []).slice(0, 12).flatMap((b) => {
+      const name = nm(b?.bowler ?? b?.name);
+      if (!name) return [];
+      return [{ name, overs: num(b.o), maidens: num(b.m), runs: num(b.r), wickets: num(b.w), eco: num(b.eco) }];
+    });
+    if (!batting.length && !bowling.length) return [];
+    return [{ label: str(i.inning, 60).replace(/\s+Inning\s*\d*$/i, '') || 'Innings', batting, bowling }];
+  });
+}
+
 export class RealMatchService {
+  private inflight = new Map<string, Promise<RealScorecard | null>>();
   private timer: NodeJS.Timeout | null = null;
   private warnedAt = 0;
 
@@ -115,6 +155,7 @@ export class RealMatchService {
       if (!res.ok) throw new Error(`provider ${res.status}`);
       const body = (await res.json()) as { status?: string; reason?: string; info?: { hitsToday?: number; hitsLimit?: number } };
       if (body.status && body.status !== 'success') throw new Error(`provider: ${String(body.reason ?? body.status).slice(0, 80)}`);
+      await this.noteHits(body.info);
       const snap: RealMatchesSnapshot = { matches: normalize(body), fetchedAt: this.now() };
       await this.db.query(
         `INSERT INTO kv (key,value,updated_at) VALUES ($1,$2,now()) ON CONFLICT (key) DO UPDATE SET value=EXCLUDED.value, updated_at=now()`,
@@ -130,6 +171,64 @@ export class RealMatchService {
     }
   }
 
+  private async noteHits(info?: { hitsToday?: number; hitsLimit?: number }) {
+    if (!this.db || typeof info?.hitsToday !== 'number') return;
+    await this.db.query(
+      `INSERT INTO kv (key,value,updated_at) VALUES ('real_hits',$1,now()) ON CONFLICT (key) DO UPDATE SET value=EXCLUDED.value, updated_at=now()`,
+      [JSON.stringify({ hitsToday: info.hitsToday, hitsLimit: info.hitsLimit ?? 100, at: this.now() })],
+    );
+  }
+
+  private async budgetLeft(): Promise<boolean> {
+    if (!this.db) return false;
+    const { rows } = await this.db.query("SELECT value FROM kv WHERE key='real_hits'");
+    const h = rows[0]?.value as { hitsToday: number; hitsLimit: number; at: number } | undefined;
+    if (!h) return true;
+    const sameDay = new Date(h.at).toDateString() === new Date(this.now()).toDateString();
+    return !sameDay || h.hitsToday < h.hitsLimit - RESERVE;
+  }
+
+  /** Full scorecard of one match from the current list. Cached, de-duplicated and budget-guarded. */
+  async scorecard(id: string): Promise<{ match: RealMatch; card: RealScorecard } | null> {
+    const snap = await this.get();
+    const match = snap?.matches.find((m) => m.id === id);
+    if (!this.enabled || !this.db || !match) return null;
+    const key = `real_sc_${id}`;
+    const { rows } = await this.db.query('SELECT value FROM kv WHERE key=$1', [key]);
+    const cached = rows[0]?.value as RealScorecard | undefined;
+    const ttl = match.ended ? CARD_DONE_MS : CARD_LIVE_MS;
+    if (cached && this.now() - cached.fetchedAt < ttl) return { match, card: cached };
+    if (!(await this.budgetLeft())) return cached ? { match, card: cached } : null;
+    let p = this.inflight.get(id);
+    if (!p) {
+      p = this.fetchCard(id, key).finally(() => this.inflight.delete(id));
+      this.inflight.set(id, p);
+    }
+    const fresh = await p;
+    const card = fresh ?? cached;
+    return card ? { match, card } : null;
+  }
+
+  private async fetchCard(id: string, key: string): Promise<RealScorecard | null> {
+    try {
+      const res = await this.f(`https://api.cricapi.com/v1/match_scorecard?apikey=${encodeURIComponent(this.apiKey!)}&id=${encodeURIComponent(id)}`, { signal: AbortSignal.timeout(8000) });
+      if (!res.ok) throw new Error(`provider ${res.status}`);
+      const body = (await res.json()) as { status?: string; reason?: string; info?: { hitsToday?: number; hitsLimit?: number } };
+      if (body.status && body.status !== 'success') throw new Error(`provider: ${String(body.reason ?? body.status).slice(0, 80)}`);
+      await this.noteHits(body.info);
+      const card: RealScorecard = { innings: normalizeScorecard(body), fetchedAt: this.now() };
+      if (!card.innings.length) console.warn(`[real] scorecard for ${id} had no innings; provider keys: ${Object.keys((body as { data?: object }).data ?? {}).join(',')}`);
+      await this.db!.query(
+        `INSERT INTO kv (key,value,updated_at) VALUES ($1,$2,now()) ON CONFLICT (key) DO UPDATE SET value=EXCLUDED.value, updated_at=now()`,
+        [key, JSON.stringify(card)],
+      );
+      return card;
+    } catch (e) {
+      console.warn(`[real] scorecard fetch failed: ${(e as Error).message}`);
+      return null;
+    }
+  }
+
   /** `canPoll` is the leader check, so several instances never multiply the call count. */
   start(canPoll: () => boolean = () => true) {
     if (!this.enabled || this.timer) return;
@@ -137,7 +236,7 @@ export class RealMatchService {
     setTimeout(tick, 4000);
     this.timer = setInterval(tick, POLL_MS);
     this.timer.unref?.();
-    console.log('[real] real matches enabled (score only, polled every 16 minutes)');
+    console.log('[real] real matches enabled (score only, polled every 20 minutes)');
   }
 
   stop() {

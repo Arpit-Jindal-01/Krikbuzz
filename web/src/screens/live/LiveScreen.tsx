@@ -39,7 +39,7 @@ export function LiveScreen() {
             )}
             {meta?.status === 'live' && (
               <span className="flex shrink-0 items-center gap-1.5 rounded-full bg-[#e5384b] px-2.5 py-1 text-[11px] font-bold tracking-wider text-white">
-                <span className="size-1.5 animate-pulse-live rounded-full bg-white" /> LIVE{viewers > 0 && <span className="font-medium opacity-80">· {viewers}</span>}
+                <span className="size-1.5 animate-pulse-live rounded-full bg-white" /> DEMO{viewers > 0 && <span className="font-medium opacity-80">· {viewers}</span>}
               </span>
             )}
           </div>

@@ -34,7 +34,7 @@ export function MiniPlayer() {
   let pill: React.ReactNode;
   if (openNow && mineOpen) pill = <span className="flex items-center gap-1 text-success"><Check size={13} /> Picked {mineOpen.bucket}</span>;
   else if (openNow && secs > 0) pill = <span className="flex items-center gap-1 font-semibold text-brand"><Target size={13} /> Over {openNow.over + 1} · {secs}s</span>;
-  else pill = <span className="flex items-center gap-1.5 text-wicket"><span className="size-1.5 animate-pulse-live rounded-full bg-wicket" /> LIVE{viewers > 0 ? ` · ${viewers}` : ''}</span>;
+  else pill = <span className="flex items-center gap-1.5 text-wicket"><span className="size-1.5 animate-pulse-live rounded-full bg-wicket" /> DEMO{viewers > 0 ? ` · ${viewers}` : ''}</span>;
 
   return (
     <div className="px-3 pb-2">

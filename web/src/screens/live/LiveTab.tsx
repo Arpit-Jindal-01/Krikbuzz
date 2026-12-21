@@ -99,7 +99,7 @@ export function LiveTab() {
             </div>
           </div>
           {!s.complete && (
-            <span className="flex items-center gap-1.5 rounded-full bg-[#e5384b] px-2.5 py-1 text-[11px] font-bold tracking-wider text-white"><span className="size-1.5 animate-pulse-live rounded-full bg-white" /> LIVE</span>
+            <span className="flex items-center gap-1.5 rounded-full bg-[#e5384b] px-2.5 py-1 text-[11px] font-bold tracking-wider text-white"><span className="size-1.5 animate-pulse-live rounded-full bg-white" /> DEMO</span>
           )}
         </div>
         <div className="mt-4 flex items-end justify-between">

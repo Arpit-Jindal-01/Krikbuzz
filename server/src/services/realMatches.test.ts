@@ -2,7 +2,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { buildApp } from '../app.js';
 import type { Db } from '../db/index.js';
 import { createTestDb } from '../test/helpers.js';
-import { normalize, POLL_MS, RealMatchService } from './realMatches.js';
+import { normalize, normalizeScorecard, POLL_MS, RealMatchService } from './realMatches.js';
 
 const payload = {
   status: 'success',
@@ -51,7 +51,7 @@ describe('RealMatchService', () => {
   });
 
   it('polls once, serves the stored copy, and does not spend a call while it is fresh', async () => {
-    await db.query("DELETE FROM kv WHERE key='real_matches_v2'");
+    await db.query("DELETE FROM kv WHERE key='real_matches_v3'");
     let calls = 0;
     let t = 1_000_000;
     const f = (async () => { calls++; return new Response(JSON.stringify(payload)); }) as typeof fetch;
@@ -80,5 +80,78 @@ describe('RealMatchService', () => {
     const quota = (async () => new Response(JSON.stringify({ status: 'failure', reason: 'hits limit' }))) as typeof fetch;
     expect(await new RealMatchService(db, 'k', quota, () => t).refresh(true)).toBe(false);
     expect((await svc.get())?.matches).toHaveLength(2);
+  });
+});
+
+const cardPayload = {
+  status: 'success',
+  info: { hitsToday: 10, hitsLimit: 100 },
+  data: {
+    scorecard: [
+      {
+        inning: 'Australia Inning 1',
+        batting: [
+          { batsman: { id: '1', name: 'D Warner' }, 'dismissal-text': 'c Rahul b Shami', r: 52, b: 30, '4s': 6, '6s': 2, sr: 173.33 },
+          { batsman: { name: 'M Marsh' }, dismissal: 'notout', r: 10, b: 8, '4s': 1, '6s': 0, sr: 125 },
+          { r: 5 },
+        ],
+        bowling: [{ bowler: { name: 'M Shami' }, o: 4, m: 0, r: 30, w: 2, eco: 7.5 }],
+      },
+      { inning: 'India Inning 1', batting: [], bowling: [] },
+    ],
+  },
+};
+
+describe('normalizeScorecard', () => {
+  it('maps batting and bowling, skips empty innings and nameless rows', () => {
+    const c = normalizeScorecard(cardPayload);
+    expect(c).toHaveLength(1);
+    expect(c[0].label).toBe('Australia');
+    expect(c[0].batting).toEqual([
+      { name: 'D Warner', how: 'c Rahul b Shami', runs: 52, balls: 30, fours: 6, sixes: 2, sr: 173.33 },
+      { name: 'M Marsh', how: 'notout', runs: 10, balls: 8, fours: 1, sixes: 0, sr: 125 },
+    ]);
+    expect(c[0].bowling[0]).toMatchObject({ name: 'M Shami', wickets: 2, eco: 7.5 });
+    expect(normalizeScorecard({})).toEqual([]);
+  });
+});
+
+describe('RealMatchService.scorecard', () => {
+  let db: Db;
+  let close: () => Promise<void>;
+  beforeAll(async () => ({ db, close } = await createTestDb()));
+  afterAll(async () => close());
+
+  it('only serves matches in the current list, caches, and stops at the daily budget', async () => {
+    await db.query("DELETE FROM kv WHERE key LIKE 'real_%'");
+    let cardCalls = 0;
+    let hits = 10;
+    const t = 5_000_000;
+    const f = (async (url: string) => {
+      if (String(url).includes('match_scorecard')) {
+        cardCalls++;
+        return new Response(JSON.stringify({ ...cardPayload, info: { hitsToday: hits, hitsLimit: 100 } }));
+      }
+      return new Response(JSON.stringify({ ...payload, info: { hitsToday: hits, hitsLimit: 100 } }));
+    }) as unknown as typeof fetch;
+    const svc = new RealMatchService(db, 'k', f, () => t);
+    await svc.refresh(true);
+    expect(await svc.scorecard('does-not-exist')).toBeNull();
+
+    const a = await svc.scorecard('a1');
+    expect(a?.card.innings[0].batting[0].name).toBe('D Warner');
+    await svc.scorecard('a1');
+    expect(cardCalls).toBe(1); // second open served from cache
+
+    await db.query("DELETE FROM kv WHERE key='real_sc_a1'");
+    hits = 99;
+    await svc.refresh(true); // records hitsToday=99
+    expect(await svc.scorecard('a1')).toBeNull(); // over budget, nothing cached
+    expect(cardCalls).toBe(1);
+
+    const app = await buildApp({ db, realMatches: svc });
+    expect((await app.inject({ url: '/api/real-matches/a1/scorecard' })).statusCode).toBe(503);
+    expect((await app.inject({ url: '/api/real-matches/!!/scorecard' })).statusCode).toBe(404);
+    await app.close();
   });
 });

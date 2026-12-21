@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 
 export type Tab = 'home' | 'live' | 'predict' | 'fans' | 'ask';
-export type SubScreen = 'profile' | 'notifications' | 'settings' | 'scorecard' | 'commentary' | 'leaderboard';
+export type SubScreen = 'profile' | 'notifications' | 'settings' | 'scorecard' | 'commentary' | 'leaderboard' | 'realMatch';
 
 interface NavState {
   tab: Tab;
