@@ -88,7 +88,7 @@ export async function buildApp(opts: AppOptions = {}): Promise<FastifyInstance> 
 
   const webDist = opts.webDist ?? process.env.WEB_DIST ?? path.resolve(process.cwd(), 'web/dist');
   if (fs.existsSync(webDist)) {
-    await app.register(fastifyStatic, { root: webDist });
+    await app.register(fastifyStatic, { root: webDist, dotfiles: 'allow' }); // dotfiles: /.well-known/assetlinks.json for the Android app
     app.setNotFoundHandler((req, reply) => {
       if (req.method === 'GET' && !req.url.startsWith('/api')) return reply.sendFile('index.html');
       return reply.status(404).send({ error: 'Not found', code: 'not_found' });

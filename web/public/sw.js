@@ -21,7 +21,7 @@ self.addEventListener('fetch', (e) => {
   const req = e.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
-  if (url.origin !== location.origin || url.pathname.startsWith('/ws')) return;
+  if (url.origin !== location.origin || url.pathname.startsWith('/ws') || url.pathname.endsWith('.apk') || url.pathname.startsWith('/.well-known')) return;
 
   // Match data: network first, fall back to the last copy so the scorecard still opens offline.
   if (isReadApi(url)) {

@@ -135,6 +135,9 @@ export function SettingsScreen() {
             <Row title={user?.name ?? 'Account'} sub={user?.email} onClick={() => pop()}>
               <User size={18} className="text-muted" />
             </Row>
+            {!window.matchMedia('(display-mode: standalone)').matches && /Android/i.test(navigator.userAgent) && (
+              <Row title="Get the Android app" sub="Install Krikbuzz Live as an app (APK)" onClick={() => { window.location.href = '/krikbuzz-live.apk'; }} />
+            )}
             <Row title="Privacy" sub="What we store" onClick={() => setSheet('privacy')} />
             <Row title="Help &amp; rules" sub="How scoring and chat work" onClick={() => setSheet('help')} />
           </Card>

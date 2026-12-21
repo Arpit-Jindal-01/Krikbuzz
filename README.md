@@ -54,6 +54,18 @@ Without `DATABASE_URL` only `/api/health` works (the process stays up and says s
 
 **Admin:** sign in with `ADMIN_EMAIL` / `ADMIN_PASSWORD`. Settings then shows the simulator panel (start, pause, reset, skip 10 balls, force a wicket), which calls `POST /api/matches/:id/simulate`. Never commit real credentials; `.env` is git-ignored.
 
+## Android app
+
+`android/` is a small Android project that opens the live site full screen in Chrome (a Trusted Web Activity), so push alerts, voice Ask and the offline cache behave exactly as in the browser. The built debug APK is served by the app itself at `/krikbuzz-live.apk` (Settings shows an install row on Android phones).
+
+```bash
+cd android
+JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home" ANDROID_HOME=~/Library/Android/sdk ./gradlew assembleDebug
+cp app/build/outputs/apk/debug/app-debug.apk ../web/public/krikbuzz-live.apk
+```
+
+Install: open `https://<your-app>/krikbuzz-live.apk` on the phone, allow "install unknown apps" for the browser, then open Krikbuzz Live. Requires Android 7 or newer with Chrome. `web/public/.well-known/assetlinks.json` ties the app to the debug signing key so Chrome hides the address bar; a Play Store release would need its own signing key and fingerprint there.
+
 ## Tests
 
 ```bash

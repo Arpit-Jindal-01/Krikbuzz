@@ -1,0 +1,8 @@
+[{
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "live.krikbuzz.app",
+    "sha256_cert_fingerprints": ["B5:B2:78:87:31:33:E2:3D:4F:7C:AE:ED:37:4F:9E:D5:D6:DA:49:D1:EF:F0:45:38:67:99:6F:6C:6D:09:EF:74"]
+  }
+}]
