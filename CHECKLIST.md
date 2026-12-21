@@ -9,9 +9,9 @@
 
 ---
 ## BLOCK 0: Setup (0:45)
-- [ ] **0.1 Repo + spec.** Prompt: `git init in <FOLDER>. npm workspaces shared/server/web per SPEC §1. Copy SPEC.md and CHECKLIST.md in. Add .gitignore, .env.example (DATABASE_URL, JWT_SECRET, ADMIN_EMAIL, ADMIN_PASSWORD, AI_PROVIDER, GROQ_API_KEY, GEMINI_API_KEY). First commit.` Done when: tree exists, commit made.
-- [ ] **0.2 Skeleton.** Prompt: `Fastify server: GET /api/health, WS /ws echoing hello, static-serve web/dist. Vite React TS skeleton in web. Root scripts: dev, build, start. Tests runner vitest.` Done when: `npm run build && npm start` serves page and health locally.
-- [ ] **0.3 Deploy (you do the Railway clicks).** Prompt: `Give me the exact Railway steps for this repo (build/start cmds, Postgres plugin, env vars). Then I'll verify health and wss.` Done when: live URL returns {"status":"ok"} and WS connects.
+- [x] **0.1 Repo + spec.** Prompt: `git init in <FOLDER>. npm workspaces shared/server/web per SPEC §1. Copy SPEC.md and CHECKLIST.md in. Add .gitignore, .env.example (DATABASE_URL, JWT_SECRET, ADMIN_EMAIL, ADMIN_PASSWORD, AI_PROVIDER, GROQ_API_KEY, GEMINI_API_KEY). First commit.` Done when: tree exists, commit made.
+- [x] **0.2 Skeleton.** Prompt: `Fastify server: GET /api/health, WS /ws echoing hello, static-serve web/dist. Vite React TS skeleton in web. Root scripts: dev, build, start. Tests runner vitest.` Done when: `npm run build && npm start` serves page and health locally.
+- [x] **0.3 Deploy (you do the Railway clicks).** Prompt: `Give me the exact Railway steps for this repo (build/start cmds, Postgres plugin, env vars). Then I'll verify health and wss.` Done when: live URL returns {"status":"ok"} and WS connects.
 
 ## BLOCK 1: Backend core (1:15 + extras)
 - [ ] **1.1 DB.** Prompt: `Postgres via pg + plain SQL migrations run on boot, schema per SPEC §4. Local postgres via docker-compose. Test helper that creates a fresh schema.` Done when: migrations run clean locally and on Railway.
