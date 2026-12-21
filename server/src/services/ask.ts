@@ -147,7 +147,9 @@ async function llmRoute(ai: AiClient, q: string, ctx: { player?: string }): Prom
 /* --------------------------- phrasing ---------------------------- */
 
 const PHRASE_SYSTEM = `You answer a cricket fan's question in one or two friendly sentences using ONLY the JSON "facts" provided.
-Do not add any number, name, statistic, comparison or prediction that is not in the facts. Plain text, no emojis.`;
+Do not add any number, name, statistic, comparison or prediction that is not in the facts. Plain text, no emojis.
+The "draft" is a correct answer: keep its meaning and every figure, only make it sound natural. Never apologise or say the facts are missing; "on strike", "at the crease" and "batting" all mean the batters listed. If unsure, return the draft unchanged.`;
+const APOLOGY = /\b(sorry|apolog|not specif|don'?t specify|do not specify|cannot|can'?t|unable|no information|not provided|not available)\b/i;
 
 const numbersIn = (s: string) => s.match(/\d+(?:\.\d+)?/g) ?? [];
 
@@ -189,7 +191,7 @@ async function phrase(ai: AiClient, q: string, r: ToolResult, known: string[]): 
     { priority: 'high', timeoutMs: 2500 },
   );
   const t = out?.trim().replace(/^["']|["']$/g, '');
-  if (!t || t.length > 320) return null;
+  if (!t || t.length > 320 || APOLOGY.test(t)) return null;
   return numbersGrounded(t, r.facts) && namesGrounded(t, r.facts, known) ? t : null;
 }
 
