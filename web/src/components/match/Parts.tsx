@@ -1,3 +1,4 @@
+import { PlayerPhoto } from '../ui/Player';
 import { Sparkles, X } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { cn } from '../../lib/cn';
@@ -49,9 +50,11 @@ export function BattersCard({ batters }: { batters: LiveView['batters'] }) {
           )}
           {batters.map((b) => (
             <tr key={b.name} className="border-t border-line/60">
-              <td className="truncate py-2 pr-2 font-medium">
-                {b.name}
-                {b.onStrike && <span aria-label="on strike" className="ml-1 text-brand">●</span>}
+              <td className="py-2 pr-2 font-medium">
+                <span className="flex items-center gap-2">
+                  <PlayerPhoto name={b.name} size={28} />
+                  <span className="truncate">{b.name}{b.onStrike && <span aria-label="on strike" className="ml-1 text-brand">●</span>}</span>
+                </span>
               </td>
               <td className="num py-2 text-right font-bold">{b.runs}</td>
               <td className="num py-2 text-right text-muted">{b.balls}</td>
@@ -79,7 +82,7 @@ export function BowlerCard({ bowler }: { bowler: LiveView['bowler'] }) {
         </thead>
         <tbody>
           <tr className="border-t border-line/60">
-            <td className="truncate py-2 pr-2 font-medium">{bowler.name}</td>
+            <td className="py-2 pr-2 font-medium"><span className="flex items-center gap-2"><PlayerPhoto name={bowler.name} size={28} /><span className="truncate">{bowler.name}</span></span></td>
             <td className="num py-2 text-right">{bowler.overs}</td>
             <td className="num py-2 text-right text-muted">{bowler.maidens}</td>
             <td className="num py-2 text-right text-muted">{bowler.runs}</td>

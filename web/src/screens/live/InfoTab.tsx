@@ -1,3 +1,4 @@
+import { PlayerPhoto } from '../../components/ui/Player';
 import { CalendarClock, MapPin } from 'lucide-react';
 import { TeamCrest } from '../../components/ui/Cricket';
 import { Skeleton } from '../../components/ui/Feedback';
@@ -29,7 +30,7 @@ export function InfoTab() {
             </div>
             {(squads?.[t.id] ?? []).map((p) => (
               <div key={p.name} className="flex items-center justify-between px-3.5 py-2.5 text-sm">
-                <span className="truncate font-medium">{p.name}</span>
+                <span className="flex min-w-0 items-center gap-2.5"><PlayerPhoto name={p.name} size={32} /><span className="truncate font-medium">{p.name}</span></span>
                 <span className="ml-3 shrink-0 text-xs capitalize text-muted">{p.role.replace('_', ' ')}</span>
               </div>
             ))}

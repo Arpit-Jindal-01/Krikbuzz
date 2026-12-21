@@ -46,6 +46,51 @@ afterAll(async () => {
 const post = (question: unknown, tk: string | null = token) =>
   app.inject({ method: 'POST', url: '/api/matches/demo/ask', payload: { question } as object, headers: tk ? { authorization: `Bearer ${tk}` } : {} });
 
+describe('natural questions (no AI)', () => {
+  const route = async (q: string, ctx: { player?: string } = {}) => keywordRoute(q, (await loadMatchData(db, 'demo'))!, ctx);
+  const text = async (q: string, ctx: { player?: string } = {}) => (await ask(db, none, 'demo', q, ctx))!;
+
+  it('routes everyday phrasings to the right tool', async () => {
+    expect((await route("who's on strike?")).tool).toBe('batters_now');
+    expect((await route('who is batting right now')).tool).toBe('batters_now');
+    expect((await route('who is bowling?')).tool).toBe('bowler_now');
+    expect((await route('what was the last wicket')).tool).toBe('last_wicket');
+    expect((await route('how many extras so far')).tool).toBe('extras');
+    expect((await route('what does Australia need')).tool).toBe('current_score');
+    expect((await route('who is winning?')).tool).toBe('current_score');
+    expect(await route('aussies score')).toMatchObject({ tool: 'current_score', args: { team: 'Australia' } });
+    expect((await route('kitne chhakke lage')).tool).toBe('boundary_count');
+    expect((await route('current run rate')).tool).toBe('current_score');
+    expect((await route('who will win the world cup')).tool).toBe('none');
+    expect((await route('tell me a joke')).tool).toBe('none');
+  });
+
+  it('finds players despite typos, nicknames and spelling variants, even before they bat', async () => {
+    expect(await route('how is Kohli doing')).toMatchObject({ tool: 'player_summary', args: { player: 'Virat Kohlie' } });
+    expect(await route('Bumrah economy')).toMatchObject({ tool: 'economy', args: { player: 'Jaspreet Bumra' } });
+    expect(await route('what is warner strike rate')).toMatchObject({ args: { player: 'David Warnor' } });
+    expect(await route('Maxwell runs')).toMatchObject({ args: { player: 'Glen Maxwel' } });
+    const a = await text('how many runs did Rohit Sharman score');
+    expect(a.refused).toBe(false);
+    expect(a.answer).toContain('Rohit Sharman');
+  });
+
+  it('answers with grounded text and receipts, and resolves "his" from the previous answer', async () => {
+    const batters = await text("who's batting?");
+    expect(batters.answer).toMatch(/at the crease|Innings .* is over|walking in/);
+    const first = await text('how is Rohit Sharman doing');
+    expect(first.player).toBe('Rohit Sharman');
+    const follow = await text('and his strike rate?', { player: first.player });
+    expect(follow.answer).toContain('Rohit Sharman');
+    const last = await text('last wicket');
+    expect(last.answer.length).toBeGreaterThan(10);
+    expect((await text('how many extras')).answer).toMatch(/Extras in innings \d/);
+    const refused = await text('what is the capital of France');
+    expect(refused.refused).toBe(true);
+    expect(refused.answer).toContain('Try:');
+  });
+});
+
 describe('keyword router (no AI)', () => {
   it('maps the suggested questions', async () => {
     const d = (await loadMatchData(db, 'demo'))!;
@@ -105,7 +150,7 @@ describe('POST /ask', () => {
   it('refuses out-of-scope questions and unknown players, without inventing', async () => {
     const r = (await post('Who will win the next World Cup?')).json();
     expect(r).toMatchObject({ refused: true, answer: REFUSAL, receipts: [] });
-    const u = (await post("What is Virat Kohli's strike rate?")).json();
+    const u = (await post("What is Sachin Tendulkar's strike rate?")).json();
     expect(u.refused).toBe(false);
     expect(u.answer).toMatch(/couldn't find/i);
     expect(u.answer).not.toMatch(/\d/);

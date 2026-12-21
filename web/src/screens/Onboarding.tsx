@@ -14,7 +14,7 @@ function ScoreArt() {
         <span className="num text-[11px] text-muted">17.2 ov</span>
       </div>
       <div className="mt-2 flex items-end justify-between">
-        <span className="font-heading text-sm font-semibold text-muted">MUM</span>
+        <span className="font-heading text-sm font-semibold text-muted">IND</span>
         <span className="num text-[40px] font-bold leading-none">184<span className="text-muted">/4</span></span>
       </div>
       <div className="mt-3 flex gap-1.5">

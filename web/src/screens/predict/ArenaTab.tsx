@@ -1,4 +1,5 @@
-import { Check, Target, Trophy } from 'lucide-react';
+import { Check, MessageCircle, Radio, Target, Trophy } from 'lucide-react';
+import { NextSteps } from '../../components/match/MiniPlayer';
 import { useEffect, useMemo, useState } from 'react';
 import { Button } from '../../components/ui/Button';
 import { CountdownRing } from '../../components/ui/Cricket';
@@ -9,7 +10,7 @@ import { useCountUp, useNow } from '../../lib/hooks';
 import type { Bucket } from '../../lib/types';
 import { useMatch } from '../../store/match';
 import { sameOver, usePredict } from '../../store/predict';
-import { useToasts } from '../../store/ui';
+import { useNav, useToasts } from '../../store/ui';
 
 const OPTIONS: { id: Bucket; label: string; note: string }[] = [
   { id: '0-5', label: '0–5', note: 'Quiet over' },
@@ -189,6 +190,10 @@ export function ArenaTab() {
           </Card>
         )}
       </section>
+      <NextSteps items={[
+        { icon: <Radio size={16} />, label: 'Watch it live', hint: 'See the over unfold', onClick: () => useNav.getState().go('live') },
+        { icon: <MessageCircle size={16} />, label: 'Talk about it', hint: 'Fan Zone chat', onClick: () => useNav.getState().go('fans') },
+      ]} />
     </div>
   );
 }

@@ -48,8 +48,8 @@ export function Kit() {
       <section>
         <SectionTitle>Identity</SectionTitle>
         <div className="flex items-center gap-3">
-          <TeamCrest short="MUM" color="#2F7BFF" size={48} />
-          <TeamCrest short="CHE" color="#F5A623" size={48} />
+          <TeamCrest short="IND" color="#1E6BFF" size={48} />
+          <TeamCrest short="AUS" color="#F2B705" size={48} />
           <Avatar name="Rahul Sharma" />
           <Avatar name="Priya Menon" />
           <CountdownRing remainingMs={9000} totalMs={15000}>9s</CountdownRing>

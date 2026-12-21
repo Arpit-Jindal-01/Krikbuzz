@@ -10,11 +10,18 @@ export interface AskItem {
   refused?: boolean;
   source?: 'ai' | 'template';
   error?: string;
+  player?: string;
 }
 
 interface AskState {
   items: AskItem[];
   busy: boolean;
+  /** Last player an answer was about: lets "and his strike rate?" resolve. */
+  lastPlayer: string | null;
+  /** A question queued by another screen (e.g. the scorecard); the Ask tab sends it on open. */
+  pending: string | null;
+  askAbout: (q: string) => void;
+  takePending: () => string | null;
   ask: (matchId: string, question: string) => Promise<boolean>;
   retry: (matchId: string, id: number) => Promise<void>;
   clear: () => void;
@@ -22,19 +29,27 @@ interface AskState {
 
 let nextId = 1;
 
-async function run(matchId: string, q: string) {
-  return api<{ answer: string; receipts: number[]; refused: boolean; source: 'ai' | 'template' }>(`/api/matches/${matchId}/ask`, { body: { question: q } });
+async function run(matchId: string, q: string, player: string | null) {
+  return api<{ answer: string; receipts: number[]; refused: boolean; source: 'ai' | 'template'; player?: string }>(`/api/matches/${matchId}/ask`, { body: { question: q, ...(player ? { context: { player } } : {}) } });
 }
 
 export const useAsk = create<AskState>((set, get) => ({
   items: [],
   busy: false,
+  lastPlayer: null,
+  pending: null,
+  askAbout: (q) => set({ pending: q }),
+  takePending() {
+    const q = get().pending;
+    if (q) set({ pending: null });
+    return q;
+  },
 
   async ask(matchId, question) {
     if (get().busy) return false;
     const id = nextId++;
     set((s) => ({ busy: true, items: [...s.items, { id, question, status: 'thinking' }] }));
-    await settle(set, matchId, id, question);
+    await settle(set, get, matchId, id, question);
     return true;
   },
 
@@ -42,16 +57,16 @@ export const useAsk = create<AskState>((set, get) => ({
     const item = get().items.find((i) => i.id === id);
     if (!item || get().busy) return;
     set((s) => ({ busy: true, items: s.items.map((i) => (i.id === id ? { ...i, status: 'thinking', error: undefined } : i)) }));
-    await settle(set, matchId, id, item.question);
+    await settle(set, get, matchId, id, item.question);
   },
 
   clear: () => set({ items: [] }),
 }));
 
-async function settle(set: (f: (s: AskState) => Partial<AskState>) => void, matchId: string, id: number, question: string) {
+async function settle(set: (f: (s: AskState) => Partial<AskState>) => void, get: () => AskState, matchId: string, id: number, question: string) {
   try {
-    const r = await run(matchId, question);
-    set((s) => ({ busy: false, items: s.items.map((i) => (i.id === id ? { ...i, status: 'done', answer: r.answer, receipts: r.receipts, refused: r.refused, source: r.source } : i)) }));
+    const r = await run(matchId, question, get().lastPlayer);
+    set((s) => ({ busy: false, lastPlayer: r.player ?? s.lastPlayer, items: s.items.map((i) => (i.id === id ? { ...i, status: 'done', answer: r.answer, receipts: r.receipts, refused: r.refused, source: r.source } : i)) }));
   } catch (e) {
     const err = e as ApiError;
     const msg = err.status === 429 ? 'You are asking quickly. Give it a few seconds and try again.' : err.status === 0 ? "You're offline." : 'The assistant could not answer right now.';

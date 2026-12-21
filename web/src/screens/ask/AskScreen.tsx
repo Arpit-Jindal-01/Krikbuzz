@@ -10,11 +10,15 @@ import { useAsk, type AskItem } from '../../store/ask';
 import { useMatch } from '../../store/match';
 
 const CHIPS = [
+  "Who's batting?",
+  "What's the score?",
+  'What was the last wicket?',
+  'Who is bowling?',
   'Who is the top scorer?',
-  "What's the current score?",
-  'Who has taken the most wickets?',
-  'Describe the last 6 balls',
-  'How many fours and sixes so far?',
+  'How is Virat Kohlie doing?',
+  'How many extras?',
+  'How many fours and sixes?',
+  'What does Australia need?',
 ];
 
 function Thinking() {
@@ -76,7 +80,7 @@ function Card({ it, onReceipts, onRetry }: { it: AskItem; onReceipts: (seqs: num
 }
 
 export function AskScreen() {
-  const { items, busy, ask, retry } = useAsk();
+  const { items, busy, ask, retry, pending, takePending } = useAsk();
   const matchId = useMatch((s) => s.matchId) ?? 'demo';
   const balls = useMatch((s) => s.balls);
   const [text, setText] = useState('');
@@ -118,6 +122,13 @@ export function AskScreen() {
     e.preventDefault();
     void go(text);
   };
+
+  // A question queued from another screen (scorecard, live) is sent as soon as the Ask tab is open.
+  useEffect(() => {
+    if (!pending || busy) return;
+    const q = takePending();
+    if (q) void go(q);
+  }, [pending]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const rows = (receipts ?? []).map((seq) => ({ seq, b: balls.find((x) => x.seq === seq) }));
 

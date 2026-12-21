@@ -3,6 +3,7 @@ import { ConnectionBanner, ToastHost } from '../components/ui/Feedback';
 import { TabBar } from '../components/ui/Nav';
 import { Announcer } from '../components/Announcer';
 import { Celebrations } from '../components/Celebrations';
+import { MiniPlayer } from '../components/match/MiniPlayer';
 import { useMatchFeed } from '../lib/matchFeed';
 import { useMatch } from '../store/match';
 import { LiveScreen } from './live/LiveScreen';
@@ -63,6 +64,7 @@ export function Shell() {
           );
         })}
       </div>
+      <MiniPlayer />
       <TabBar />
       <Announcer />
       <Celebrations />

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { cn } from '../../lib/cn';
+import { FLAGS } from './Flags';
 
 export type BallKind = number | 'W' | 'Wd' | 'Nb' | 'B' | 'Lb';
 
@@ -60,6 +61,17 @@ function inkOn(hex: string): string {
 
 export function TeamCrest({ short, color, size = 40, className }: { short: string; color: string; size?: number; className?: string }) {
   const id = `tc-${short}`;
+  const flag = FLAGS[short];
+  if (flag) {
+    return (
+      <svg width={size} height={size} viewBox="0 0 48 48" role="img" aria-label={`${short} flag`} className={className}>
+        <defs><clipPath id={`${id}-c`}><circle cx="24" cy="24" r="22" /></clipPath></defs>
+        <g clipPath={`url(#${id}-c)`}>{flag}</g>
+        <circle cx="24" cy="24" r="22" fill="none" stroke="#fff" strokeOpacity=".9" strokeWidth="2" />
+        <circle cx="24" cy="24" r="23" fill="none" stroke="#17132b" strokeOpacity=".18" strokeWidth="1" />
+      </svg>
+    );
+  }
   return (
     <svg width={size} height={size} viewBox="0 0 48 48" role="img" aria-label={`${short} crest`} className={className}>
       <defs>

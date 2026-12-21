@@ -28,7 +28,7 @@ if (config.databaseUrl) {
   db = createPool(config.databaseUrl);
   const applied = await migrate(db);
   if (applied.length) console.log('[db] applied migrations:', applied.join(', '));
-  await seedStatic(db);
+  const renamed = await seedStatic(db);
   if (await seedAdmin(db, config)) console.log('[seed] admin account ready');
   else console.warn('[seed] ADMIN_EMAIL/ADMIN_PASSWORD not set: no admin account');
   const done = await seedCompleted(db);
@@ -70,6 +70,8 @@ if (config.databaseUrl) {
   } else {
     await demo.start();
     console.log('[sim] demo match is live');
+    // New squads: start a fresh innings so the live scorecard never mixes old and new names.
+    if (renamed) { await demo.reset(); console.log('[sim] squads changed: demo restarted on a new cycle'); }
   }
 } else {
   console.warn('[db] DATABASE_URL not set: API runs without a database (health only)');

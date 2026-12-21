@@ -9,14 +9,16 @@ export async function askRoutes(app: FastifyInstance) {
   app.addHook('onClose', async () => clearInterval(sweep));
 
   app.post<{ Params: { id: string } }>('/api/matches/:id/ask', { preHandler: app.authenticate }, async (req, reply) => {
-    const q = (req.body as { question?: unknown } | undefined)?.question;
+    const body = req.body as { question?: unknown; context?: { player?: unknown } } | undefined;
+    const q = body?.question;
+    const ctxPlayer = typeof body?.context?.player === 'string' ? body.context.player.slice(0, 60) : undefined;
     if (typeof q !== 'string' || !q.trim()) throw badRequest('question is required', 'validation_error');
     if (q.length > 300) throw badRequest('Questions are limited to 300 characters', 'question_too_long');
     const wait = limiter.hit(req.user!.id);
     if (wait > 0) {
       return reply.status(429).header('retry-after', String(Math.ceil(wait / 1000))).send({ error: 'You are asking a lot of questions. Try again in a moment.', code: 'rate_limited', retryAfterMs: wait });
     }
-    const a = await ask(app.db, app.ai, req.params.id, q.trim());
+    const a = await ask(app.db, app.ai, req.params.id, q.trim(), { player: ctxPlayer });
     if (!a) throw notFound('Match not found', 'match_not_found');
     return a;
   });

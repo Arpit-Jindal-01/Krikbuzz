@@ -137,8 +137,7 @@ export function HomeScreen() {
   return (
     <>
       <TopBar
-        title={<>Hello, {user?.name.split(' ')[0] ?? 'fan'} 👋</>}
-        subtitle="Welcome to Krikbuzz Live"
+        title={<span className="font-heading tracking-tight">Krikbuzz <span className="text-lime">Live</span></span>}
         right={
           <div className="flex items-center gap-2">
             <button onClick={() => push('notifications')} aria-label={unread ? `Notifications, ${unread} unread` : 'Notifications'} className="relative grid size-10 place-items-center rounded-full text-white hover:bg-white/15 active:scale-95">

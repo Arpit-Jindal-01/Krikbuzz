@@ -26,7 +26,7 @@ describe('matches', () => {
     const { matches } = res.json();
     expect(matches.length).toBe(5);
     expect(matches[0]).toMatchObject({ id: 'demo', status: 'live' });
-    expect(matches[0].teams.a.short).toBe('MUM');
+    expect(matches[0].teams.a.short).toBe('IND');
     expect(matches.filter((m: { status: string }) => m.status === 'upcoming')).toHaveLength(2);
   });
 

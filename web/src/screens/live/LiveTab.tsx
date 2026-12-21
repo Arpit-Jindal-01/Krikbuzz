@@ -7,7 +7,10 @@ import { battingTeamOf, currentInnings, describeBall, inningsBalls, liveView, re
 import { useFx } from '../../store/fx';
 import { useMatch } from '../../store/match';
 import { cn } from '../../lib/cn';
-import { Clock } from 'lucide-react';
+import { Clock, MessageCircle, Sparkles, Target } from 'lucide-react';
+import { NextSteps } from '../../components/match/MiniPlayer';
+import { useLive } from '../../store/live';
+import { useNav } from '../../store/ui';
 
 const KIND_LABEL = { batting: 'Batting', bowling: 'Bowling', turning_point: 'Turning point' } as const;
 
@@ -40,6 +43,8 @@ function SummaryCard({ cycle }: { cycle: number }) {
 }
 
 export function LiveTab() {
+  const goTab = useNav((n) => n.go);
+  const viewers = useLive((l) => l.viewers);
   const { meta, balls, commentary, lastLiveSeq } = useMatch();
   const fxKind = useFx((f) => f.current?.kind);
   const innings = currentInnings(balls);
@@ -123,6 +128,12 @@ export function LiveTab() {
           <p className="mt-3 text-[13px] font-medium text-[#ffd479]" aria-live="polite">{status}</p>
         )}
       </Card>
+
+      <NextSteps items={[
+        { icon: <Target size={16} />, label: 'Predict the over', hint: '+10 exact · +3 close', onClick: () => goTab('predict') },
+        { icon: <MessageCircle size={16} />, label: 'Fan Zone', hint: viewers > 1 ? `${viewers} fans here` : 'Chat live', onClick: () => goTab('fans') },
+        { icon: <Sparkles size={16} />, label: 'Ask the match', hint: 'Grounded answers', onClick: () => goTab('ask') },
+      ]} />
 
       <SummaryCard cycle={meta.cycle} />
 

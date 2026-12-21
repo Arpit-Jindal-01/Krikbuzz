@@ -1,3 +1,4 @@
+import { PlayerPhoto } from '../../components/ui/Player';
 import { useMemo, useState } from 'react';
 import { TeamCrest } from '../../components/ui/Cricket';
 import { EmptyState, Skeleton } from '../../components/ui/Feedback';
@@ -6,7 +7,9 @@ import { cn } from '../../lib/cn';
 import { battingTeamOf, currentInnings, inningsBalls, toRecord } from '../../lib/derive';
 import { scorecard } from '@krik/shared';
 import { useMatch } from '../../store/match';
-import { ClipboardList } from 'lucide-react';
+import { ClipboardList, Sparkles } from 'lucide-react';
+import { useAsk } from '../../store/ask';
+import { useNav } from '../../store/ui';
 
 const th = 'py-1.5 text-[10px] font-semibold uppercase tracking-wider text-muted';
 
@@ -55,8 +58,13 @@ export function ScorecardTab() {
                 {card.batting.map((b) => (
                   <tr key={b.name} className="border-t border-line/60 align-top">
                     <td className="py-2 pr-2">
-                      <div className={cn('truncate font-medium', !b.out && 'text-brand')}>{b.name}{!b.out && '*'}</div>
-                      <div className="truncate text-[11px] text-muted">{b.out ? b.howOut : 'not out'}</div>
+                      <div className="flex items-center gap-2">
+                        <PlayerPhoto name={b.name} size={30} />
+                        <div className="min-w-0">
+                          <div className={cn('truncate font-medium', !b.out && 'text-brand')}>{b.name}{!b.out && '*'}</div>
+                          <div className="truncate text-[11px] text-muted">{b.out ? b.howOut : 'not out'}</div>
+                        </div>
+                      </div>
                     </td>
                     <td className="num py-2 text-right font-bold">{b.runs}</td>
                     <td className="num py-2 text-right text-muted">{b.balls}</td>
@@ -84,7 +92,7 @@ export function ScorecardTab() {
               <tbody>
                 {card.bowling.map((b) => (
                   <tr key={b.name} className="border-t border-line/60">
-                    <td className="truncate py-2 pr-2 font-medium">{b.name}</td>
+                    <td className="py-2 pr-2 font-medium"><span className="flex items-center gap-2"><PlayerPhoto name={b.name} size={26} /><span className="truncate">{b.name}</span></span></td>
                     <td className="num py-2 text-right">{b.overs}</td>
                     <td className="num py-2 text-right text-muted">{b.maidens}</td>
                     <td className="num py-2 text-right text-muted">{b.runs}</td>
@@ -120,6 +128,16 @@ export function ScorecardTab() {
           )}
         </>
       )}
+      <section>
+        <SectionTitle>Ask about this match</SectionTitle>
+        <div className="flex flex-wrap gap-2">
+          {['Who is the top scorer?', 'What was the last wicket?', 'How many extras?', 'Who has taken the most wickets?'].map((q) => (
+            <button key={q} onClick={() => { useAsk.getState().askAbout(q); useNav.getState().go('ask'); }} className="inline-flex items-center gap-1.5 rounded-full border border-[#d9d4ec] bg-surface px-3.5 py-2 text-[13px] font-medium active:scale-95">
+              <Sparkles size={13} className="text-brand" /> {q}
+            </button>
+          ))}
+        </div>
+      </section>
     </div>
   );
 }
