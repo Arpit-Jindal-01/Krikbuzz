@@ -6,7 +6,10 @@ import { useChat } from '../store/chat';
 import { useSettings } from '../store/ui';
 import { usePredict } from '../store/predict';
 import { useMatch } from '../store/match';
-import { celebrationOf } from './derive';
+import { celebrationOf, describeBall } from './derive';
+import { playCue } from './sound';
+import { useNotifs } from '../store/notifs';
+import { useStats } from '../store/stats';
 import { LiveClient } from './realtime';
 
 /**
@@ -42,6 +45,10 @@ export function useMatchFeed(matchId: string, attempt = 0) {
             if (kind) {
               useFx.getState().enqueue(kind);
               vibrateFor(kind);
+              playCue(kind);
+              const n = useNotifs.getState().push;
+              if (kind === 'wicket') n({ kind: 'wicket', title: `WICKET! ${e.ball.wicket?.playerOut ?? ''}`.trim(), body: describeBall(e.ball) });
+              else n({ kind: 'boundary', title: `${kind === 'six' ? 'SIX' : 'FOUR'}! ${e.ball.batter}`, body: describeBall(e.ball) });
             }
           }
         } else if (e.type === 'synced') {
@@ -62,6 +69,7 @@ export function useMatchFeed(matchId: string, attempt = 0) {
             });
           } else if (msg.type === 'phase') {
             match.setPhase(msg as never);
+            if (msg.state === 'open' && msg.over === 0) useNotifs.getState().push({ kind: 'match', title: `Innings ${msg.innings} is about to begin`, body: 'Predictions are open for over 1.' });
             usePredict.getState().onPhase(msg as never);
           } else if (msg.type === 'chat' && typeof msg.id === 'number') {
             useChat.getState().onChat(msg as never, (msg as { userId?: string }).userId === useAuth.getState().user?.id);
@@ -69,8 +77,19 @@ export function useMatchFeed(matchId: string, attempt = 0) {
             if (!useSettings.getState().lite) useChat.getState().onReactions(msg as never);
           } else if (msg.type === 'prediction_scored') {
             usePredict.getState().onScored(msg as never);
+            if (msg.userId === useAuth.getState().user?.id) {
+              const pts = Number(msg.points);
+              useNotifs.getState().push({ kind: 'prediction', title: `Over ${Number(msg.over) + 1}: ${pts > 0 ? `+${pts} points` : 'no points'}`, body: pts === 10 ? 'Exact call!' : pts === 3 ? 'So close: you picked the neighbouring range.' : 'Not this time. Next over!' });
+              if (pts > 0) playCue('points');
+              void useStats.getState().load();
+            }
           } else if (msg.type === 'leaderboard' && Array.isArray(msg.top)) {
+            const before = usePredict.getState().board?.me?.rank;
             usePredict.getState().onBoard(msg.top as never);
+            const after = usePredict.getState().board?.me?.rank;
+            if (before && after && before !== after) {
+              useNotifs.getState().push({ kind: 'rank', title: after < before ? `You moved up to #${after}` : `You dropped to #${after}`, body: 'Leaderboard updated.', toast: true });
+            }
           }
         }
       });

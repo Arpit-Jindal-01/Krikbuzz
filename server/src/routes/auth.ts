@@ -1,3 +1,4 @@
+import { myStats } from '../services/stats.js';
 import { hash, verify } from '@node-rs/argon2';
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
@@ -53,6 +54,8 @@ export async function authRoutes(app: FastifyInstance) {
     const user = toAuthUser(row);
     return { token: signToken(user.id, app.config.jwtSecret), user };
   });
+
+  app.get('/api/me/stats', { preHandler: app.authenticate }, async (req) => ({ stats: await myStats(app.db, req.user!.id) }));
 
   app.get('/api/me', { preHandler: app.authenticate }, async (req) => ({ user: req.user }));
 

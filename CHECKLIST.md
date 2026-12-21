@@ -57,11 +57,11 @@
 - [x] **6.6 Ask UI.** Prompt: `Screen 12: AI identity header, suggested chips (no projections), chat cards, 3-dot thinking that stops on response, tappable receipts chip listing balls, refusal card, AI-unavailable state, input with mic placeholder only if voice is built.` Done when: answers match the scorecard.
 
 ## BLOCK 7: Remaining screens (1:00)
-- [ ] **7.1 Stats API.** Prompt: `GET /api/me/stats: points, rank, accuracy, matches, history, achievements by simple rules (first prediction, 3-streak, top 5).` Done when: tested.
-- [ ] **7.2 Home.** Prompt: `Screen 05: greeting, avatar, bell with unread dot, featured live card (main focus), upcoming/completed list, shortcuts to Predict/Leaderboard/Fan Zone, my stats, skeleton.` Done when: matches mockup.
-- [ ] **7.3 Profile.** Prompt: `Screen 13 from /me/stats, edit name, achievements, history.` Done when: real data shown.
-- [ ] **7.4 Notifications.** Prompt: `Screen 14: local feed (persisted) built from real WS events: wicket, four/six, prediction scored, rank change, match phase; filter chips; mark all read; toast for new.` Done when: events appear live.
-- [ ] **7.5 Settings.** Prompt: `Screen 15: working toggles (notifications, sound/vibration, Lite mode), account name, Privacy and Help as simple sheets, logout, admin-only panel (start/pause/reset/skip ball/force wicket) calling /simulate.` Done when: no dead buttons.
+- [x] **7.1 Stats API.** Prompt: `GET /api/me/stats: points, rank, accuracy, matches, history, achievements by simple rules (first prediction, 3-streak, top 5).` Done when: tested.
+- [x] **7.2 Home.** Prompt: `Screen 05: greeting, avatar, bell with unread dot, featured live card (main focus), upcoming/completed list, shortcuts to Predict/Leaderboard/Fan Zone, my stats, skeleton.` Done when: matches mockup.
+- [x] **7.3 Profile.** Prompt: `Screen 13 from /me/stats, edit name, achievements, history.` Done when: real data shown.
+- [x] **7.4 Notifications.** Prompt: `Screen 14: local feed (persisted) built from real WS events: wicket, four/six, prediction scored, rank change, match phase; filter chips; mark all read; toast for new.` Done when: events appear live.
+- [x] **7.5 Settings.** Prompt: `Screen 15: working toggles (notifications, sound/vibration, Lite mode), account name, Privacy and Help as simple sheets, logout, admin-only panel (start/pause/reset/skip ball/force wicket) calling /simulate.` Done when: no dead buttons.
 
 ## BLOCK 8: Polish + ship (1:00)
 - [ ] **8.1 States audit.** Prompt: `Audit every screen for loading, empty, error, offline ('Connection interrupted...'), reconnected, AI-unavailable, prediction-locked states per brief. Fix gaps.` Done when: checklist per screen is ticked.

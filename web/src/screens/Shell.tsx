@@ -6,14 +6,19 @@ import { useMatchFeed } from '../lib/matchFeed';
 import { useMatch } from '../store/match';
 import { LiveScreen } from './live/LiveScreen';
 import { useLive } from '../store/live';
-import { useNav, type Tab } from '../store/ui';
+import { useNav, type SubScreen, type Tab } from '../store/ui';
 import { FansScreen } from './fans/FansScreen';
 import { AskScreen } from './ask/AskScreen';
-import { HomeStub } from './Stubs';
+import { HomeScreen } from './home/HomeScreen';
+import { NotificationsScreen } from './me/NotificationsScreen';
+import { ProfileScreen } from './me/ProfileScreen';
+import { SettingsScreen } from './me/SettingsScreen';
 import { PredictScreen } from './predict/PredictScreen';
 
+const SUBS: Partial<Record<SubScreen, () => ReactNode>> = { profile: ProfileScreen, notifications: NotificationsScreen, settings: SettingsScreen };
+
 const ROOTS: Record<Tab, () => ReactNode> = {
-  home: HomeStub,
+  home: HomeScreen,
   live: LiveScreen,
   predict: PredictScreen,
   fans: FansScreen,
@@ -47,9 +52,12 @@ export function Shell() {
         </div>
         {visited.map((id) => {
           const Root = ROOTS[id];
+          const top = stacks[id][stacks[id].length - 1];
+          const Sub = top ? SUBS[top] : undefined;
           return (
             <section key={id} hidden={id !== tab} aria-label={id} className="flex min-h-0 flex-1 animate-fade-in flex-col">
-              <Root />
+              <div hidden={!!Sub} className="flex min-h-0 flex-1 flex-col"><Root /></div>
+              {Sub && <div key={top} className="flex min-h-0 flex-1 animate-fade-in flex-col"><Sub /></div>}
             </section>
           );
         })}
