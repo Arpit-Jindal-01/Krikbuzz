@@ -1,10 +1,8 @@
 import { Bell, MessageCircle, Sparkles, Target, Users } from 'lucide-react';
-import { Avatar, RollingNumber } from '../components/ui/Cricket';
-import { Card } from '../components/ui/Surface';
-import { EmptyState, LiveDot, Skeleton } from '../components/ui/Feedback';
+import { Avatar } from '../components/ui/Cricket';
+import { EmptyState, Skeleton } from '../components/ui/Feedback';
 import { TopBar } from '../components/ui/Nav';
 import { useAuth } from '../store/auth';
-import { useLive } from '../store/live';
 
 export function HomeStub() {
   const user = useAuth((s) => s.user);
@@ -27,42 +25,6 @@ export function HomeStub() {
           <Skeleton className="h-16" />
         </div>
         <p className="mt-6 text-center text-xs text-muted">Home dashboard arrives in block 7</p>
-      </div>
-    </>
-  );
-}
-
-/** Interim Live tab: proves the realtime pipeline end to end until block 4 builds the real match centre. */
-export function LiveStub() {
-  const { lastBall: b, status, viewers } = useLive();
-  return (
-    <>
-      <TopBar title="Live" subtitle="Mumbai Monsoons vs Chennai Cyclones" />
-      <div className="scroll-y flex-1 px-4 pb-6">
-        <Card className="p-5">
-          <div className="flex items-center justify-between text-xs text-muted">
-            <span className="flex items-center gap-1.5 font-semibold text-lime"><LiveDot /> {status === 'online' ? 'LIVE' : status.toUpperCase()}</span>
-            <span>{viewers} watching</span>
-          </div>
-          {b ? (
-            <>
-              <div className="mt-3 flex items-baseline gap-2 text-[56px] font-bold">
-                <RollingNumber value={b.score.runs} />
-                <span className="text-muted">/</span>
-                <RollingNumber value={b.score.wkts} />
-              </div>
-              <div className="num text-sm text-muted">
-                {b.score.overs} ov · RR {b.score.rr} · ball #{b.seq}
-              </div>
-            </>
-          ) : (
-            <div className="mt-4 space-y-2">
-              <Skeleton className="h-14 w-40" />
-              <Skeleton className="h-4 w-28" />
-            </div>
-          )}
-        </Card>
-        <p className="mt-6 text-center text-xs text-muted">Match centre arrives in block 4</p>
       </div>
     </>
   );

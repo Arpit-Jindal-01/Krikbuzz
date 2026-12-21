@@ -1,3 +1,4 @@
+import type { WicketKind } from '@krik/shared';
 /**
  * Resilient WebSocket client for a match.
  *  - reconnects with backoff, always sending since=<last seq> so the server replays what was missed
@@ -22,7 +23,7 @@ export interface BallMsg {
   runsBat: number;
   extras: number;
   extraType: 'wide' | 'noball' | 'bye' | 'legbye' | null;
-  wicket: { kind: string; playerOut: string; fielder?: string | null } | null;
+  wicket: { kind: WicketKind; playerOut: string; fielder?: string | null } | null;
   score: {
     runs: number; wkts: number; overs: string; rr: number; legalBalls: number; extras: number;
     target?: number; runsNeeded?: number; ballsLeft?: number; rrr?: number; complete: boolean;
@@ -117,6 +118,17 @@ export class LiveClient {
     this.cleanup = [];
     this.ws?.close();
     this.ws = null;
+  }
+
+  /** Demo/debug aid: drop the socket and keep it down for `ms` so balls are missed, then reconnect with since=lastSeq. */
+  simulateOutage(ms: number) {
+    if (this.stopped || !this.ws) return;
+    if (this.reconnectTimer) this.clearTimer(this.reconnectTimer);
+    this.reconnectTimer = this.setTimer(() => {
+      this.reconnectTimer = null;
+      this.connect();
+    }, ms);
+    this.ws.close();
   }
 
   private url(): string {

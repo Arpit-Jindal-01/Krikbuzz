@@ -46,7 +46,10 @@ export const useToasts = create<ToastState>((set, get) => ({
   dismiss: (id) => set((s) => ({ toasts: s.toasts.filter((t) => t.id !== id) })),
 }));
 
+export type Lang = 'en' | 'hi' | 'hinglish';
+
 export interface Settings {
+  lang: Lang;
   lite: boolean;
   sound: boolean;
   vibration: boolean;
@@ -56,7 +59,7 @@ export interface Settings {
 }
 
 const defaults: Settings = {
-  lite: false, sound: true, vibration: true,
+  lang: 'en', lite: false, sound: true, vibration: true,
   notifyWickets: true, notifyBoundaries: true, notifyPredictions: true,
 };
 const SKEY = 'krik.settings';
@@ -73,7 +76,7 @@ interface SettingsState extends Settings {
   set: (patch: Partial<Settings>) => void;
 }
 
-const applyLite = (lite: boolean) => document.documentElement.classList.toggle('lite', lite);
+const applyLite = (lite: boolean) => typeof document !== 'undefined' && document.documentElement.classList.toggle('lite', lite);
 
 export const useSettings = create<SettingsState>((set, get) => ({
   ...loadSettings(),

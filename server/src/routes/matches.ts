@@ -26,6 +26,8 @@ export interface MatchView {
   startsAt: string | null;
   cycle: number;
   lastSeq: number;
+  /** Team id batting in innings 1 of the current cycle (alternates each cycle on the demo loop). */
+  battingFirst: string;
   config: { maxOvers: number; maxWickets: number };
   teams: { a: TeamRow; b: TeamRow };
   innings: InningsView[];
@@ -73,6 +75,7 @@ export async function buildMatchViews(db: Db, where = '', params: unknown[] = []
       startsAt: m.starts_at?.toISOString() ?? null,
       cycle: m.cycle,
       lastSeq: m.last_seq,
+      battingFirst: first,
       config: base,
       teams: { a: teams.get(m.team_a)!, b: teams.get(m.team_b)! },
       innings,

@@ -24,7 +24,7 @@ export function BallChip({ value, size = 'md', highlight, className }: { value: 
         highlight && 'ring-2 ring-lime/60 ring-offset-2 ring-offset-bg',
         className,
       )}
-      aria-label={v === 'W' ? 'wicket' : typeof v === 'number' ? `${v} runs` : String(v)}
+      aria-label={v === 'W' ? 'wicket' : typeof v === 'number' ? (v === 1 ? '1 run' : `${v} runs`) : String(v)}
     >
       {v === 0 ? '•' : v}
     </span>

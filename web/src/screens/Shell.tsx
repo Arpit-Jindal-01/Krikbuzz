@@ -1,21 +1,26 @@
 import { useEffect, type ReactNode } from 'react';
 import { ConnectionBanner, ToastHost } from '../components/ui/Feedback';
 import { TabBar } from '../components/ui/Nav';
-import { useLiveFeed } from '../lib/useLiveFeed';
+import { Celebrations } from '../components/Celebrations';
+import { useMatchFeed } from '../lib/matchFeed';
+import { useMatch } from '../store/match';
+import { LiveScreen } from './live/LiveScreen';
 import { useLive } from '../store/live';
 import { useNav, type Tab } from '../store/ui';
-import { AskStub, FansStub, HomeStub, LiveStub, PredictStub } from './Stubs';
+import { AskStub, FansStub, HomeStub, PredictStub } from './Stubs';
 
 const ROOTS: Record<Tab, () => ReactNode> = {
   home: HomeStub,
-  live: LiveStub,
+  live: LiveScreen,
   predict: PredictStub,
   fans: FansStub,
   ask: AskStub,
 };
 
 export function Shell() {
-  useLiveFeed('demo');
+  const matchId = useMatch((m) => m.matchId);
+  const attempt = useMatch((m) => m.attempt);
+  useMatchFeed(matchId, attempt);
   const { tab, visited, stacks, pop } = useNav();
   const status = useLive((s) => s.status);
   const recovered = useLive((s) => s.justRecovered);
@@ -47,6 +52,7 @@ export function Shell() {
         })}
       </div>
       <TabBar />
+      <Celebrations />
       <ToastHost />
     </>
   );

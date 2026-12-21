@@ -48,3 +48,8 @@ No real teams/photos; no win-probability (use grounded "Need X from Y balls · R
 - Prediction window: the next unstarted over accepts predictions from the moment the current over starts until its first ball (so ~15s + the 12s break).
 - Without DATABASE_URL the server stays up (health only); other /api routes return 503 `db_unavailable`.
 - Railway: app listens on $PORT (8080); domain target port must be 8080.
+- Match store (web) keeps only the CURRENT cycle's balls. Hydrate = `GET /api/matches/:id` + `balls?since=lastSeq-600` filtered by cycle, then the WS resumes from the last seq held. A ball with a higher `cycle` restarts the scoreboard (seq continues). `MatchView.battingFirst` is exposed so the UI knows who bats in each innings.
+- "Live vs replayed" = the realtime client's catch-up flag (not `ts` age: client clocks can be minutes off and would silence celebrations). Replayed balls update the store silently and feed the recap card only.
+- Celebrations: one at a time, max 2 queued, skipped when Lite / prefers-reduced-motion / tab hidden. Vibration follows the Settings toggle.
+- Until block 6 sends commentary, the UI shows a deterministic data-only line (`describeBall`). The EN/हिं/Hinglish toggle only appears once any ball has hi/hinglish text.
+- Debug aid: `window.__krik.outage(ms)` drops the socket for `ms` to demo reconnect + recap.

@@ -1,0 +1,67 @@
+import { useEffect } from 'react';
+import { useFx, vibrateFor } from '../store/fx';
+import { useLive } from '../store/live';
+import { useMatch } from '../store/match';
+import { celebrationOf } from './derive';
+import { LiveClient } from './realtime';
+
+/**
+ * One match at a time: REST snapshot first, then the WebSocket resumes from the last seq we hold.
+ * Order inside every ball handler is: update store → then (live balls only) celebrate.
+ */
+export function useMatchFeed(matchId: string, attempt = 0) {
+  useEffect(() => {
+    const m = useMatch.getState();
+    m.open(matchId);
+    let client: LiveClient | null = null;
+    let off: (() => void) | null = null;
+    let cancelled = false;
+
+    (async () => {
+      const lastSeq = await useMatch.getState().hydrate();
+      if (cancelled || lastSeq == null) return;
+      client = new LiveClient({ matchId, initialSeq: lastSeq });
+      const live = useLive.getState();
+      off = client.on((e) => {
+        const match = useMatch.getState();
+        if (e.type === 'status') live.setStatus(e.status);
+        else if (e.type === 'ball') {
+          const fresh = match.ingest(e.ball);
+          if (!fresh) return;
+          if (!e.replay) {
+            useMatch.setState({ lastLiveSeq: e.ball.seq });
+            const kind = celebrationOf(e.ball);
+            if (kind) {
+              useFx.getState().enqueue(kind);
+              vibrateFor(kind);
+            }
+          }
+        } else if (e.type === 'synced') {
+          if (e.resumed && e.missed.length) match.setRecap(e.missed);
+        } else if (e.type === 'message') {
+          const msg = e.msg;
+          if ((msg.type === 'hello' || msg.type === 'presence') && typeof (msg.viewers ?? msg.count) === 'number') {
+            live.setViewers((msg.viewers ?? msg.count) as number);
+          } else if (msg.type === 'commentary' && typeof msg.seq === 'number') {
+            match.setCommentary(msg.seq, {
+              en: String(msg.en ?? ''),
+              hi: msg.hi ? String(msg.hi) : undefined,
+              hinglish: msg.hinglish ? String(msg.hinglish) : undefined,
+              source: msg.source === 'ai' ? 'ai' : 'template',
+            });
+          } else if (msg.type === 'phase') {
+            match.setPhase(msg as never);
+          }
+        }
+      });
+      client.start();
+      (window as unknown as { __krik?: unknown }).__krik = { outage: (ms = 8000) => client?.simulateOutage(ms) };
+    })();
+
+    return () => {
+      cancelled = true;
+      off?.();
+      client?.stop();
+    };
+  }, [matchId, attempt]);
+}
