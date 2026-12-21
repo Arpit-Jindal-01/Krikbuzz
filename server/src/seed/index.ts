@@ -48,7 +48,7 @@ export async function seedAdmin(db: Db, cfg: Pick<Config, 'adminEmail' | 'adminP
   await db.query(
     `INSERT INTO users (email,name,password_hash,role) VALUES ($1,'Admin',$2,'admin')
      ON CONFLICT (email) DO UPDATE SET role='admin', password_hash=EXCLUDED.password_hash`,
-    [cfg.adminEmail, password_hash],
+    [cfg.adminEmail.trim().toLowerCase(), password_hash],
   );
   return true;
 }

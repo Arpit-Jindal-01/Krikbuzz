@@ -10,6 +10,7 @@ interface NavState {
   go: (t: Tab) => void;
   push: (s: SubScreen) => void;
   pop: () => void;
+  reset: () => void;
 }
 
 const emptyStacks = (): Record<Tab, SubScreen[]> => ({ home: [], live: [], predict: [], fans: [], ask: [] });
@@ -21,6 +22,7 @@ export const useNav = create<NavState>((set) => ({
   go: (tab) => set((s) => ({ tab, visited: s.visited.includes(tab) ? s.visited : [...s.visited, tab] })),
   push: (sub) => set((s) => ({ stacks: { ...s.stacks, [s.tab]: [...s.stacks[s.tab], sub] } })),
   pop: () => set((s) => ({ stacks: { ...s.stacks, [s.tab]: s.stacks[s.tab].slice(0, -1) } })),
+  reset: () => set({ tab: 'home', stacks: emptyStacks(), visited: ['home'] }),
 }));
 
 export interface Toast {

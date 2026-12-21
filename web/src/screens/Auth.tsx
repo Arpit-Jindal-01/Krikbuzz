@@ -65,8 +65,8 @@ export function Auth({ initial = 'signin' }: { initial?: 'signin' | 'signup' }) 
     if (Object.values(e).some(Boolean)) return;
     setBusy(true);
     try {
-      if (signupMode) await signup(name.trim(), email.trim(), password);
-      else await login(email.trim(), password);
+      if (signupMode) await signup(name.trim(), email.trim().toLowerCase(), password);
+      else await login(email.trim().toLowerCase(), password);
     } catch (err) {
       const a = err as ApiError;
       if (a.code === 'email_taken') setErrors({ email: 'That email is already registered. Try signing in.' });
@@ -94,7 +94,7 @@ export function Auth({ initial = 'signin' }: { initial?: 'signin' | 'signup' }) 
           {signupMode && (
             <Input label="Full Name" autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} error={errors.name} placeholder="Rahul Sharma" trailing={<UserRound size={18} className="mr-3.5 text-muted" />} />
           )}
-          <Input label="Email Address" type="email" inputMode="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} error={errors.email} placeholder="you@example.com" trailing={<Mail size={18} className="mr-3.5 text-muted" />} />
+          <Input label="Email Address" type="email" inputMode="email" autoComplete="email" autoCapitalize="none" autoCorrect="off" spellCheck={false} value={email} onChange={(e) => setEmail(e.target.value)} error={errors.email} placeholder="you@example.com" trailing={<Mail size={18} className="mr-3.5 text-muted" />} />
           <div>
             <PasswordInput
               label="Password"
