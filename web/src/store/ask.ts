@@ -67,11 +67,16 @@ export const useAsk = create<AskState>((set, get) => ({
 
 async function settle(set: (f: (s: AskState) => Partial<AskState>) => void, get: () => AskState, matchId: string, id: number, question: string) {
   try {
-    const r = await run(matchId, question, get().lastPlayer);
+    // A dropped request (phone switching networks, server restarting) usually works on a second try.
+    const r = await run(matchId, question, get().lastPlayer).catch(async (e: unknown) => {
+      if ((e as ApiError).status !== 0 || navigator.onLine === false) throw e;
+      await new Promise((res) => setTimeout(res, 900));
+      return run(matchId, question, get().lastPlayer);
+    });
     set((s) => ({ busy: false, lastPlayer: r.player ?? s.lastPlayer, items: s.items.map((i) => (i.id === id ? { ...i, status: 'done', answer: r.answer, receipts: r.receipts, refused: r.refused, source: r.source } : i)) }));
   } catch (e) {
     const err = e as ApiError;
-    const msg = err.status === 429 ? 'You are asking quickly. Give it a few seconds and try again.' : err.status === 0 ? "You're offline." : 'The assistant could not answer right now.';
+    const msg = err.status === 429 ? 'You are asking quickly. Give it a few seconds and try again.' : err.status === 0 ? (navigator.onLine === false ? "You're offline. Reconnect and tap retry." : "Couldn't reach the server. Tap retry.") : 'The assistant could not answer right now.';
     set((s) => ({ busy: false, items: s.items.map((i) => (i.id === id ? { ...i, status: 'error', error: msg } : i)) }));
   }
 }
