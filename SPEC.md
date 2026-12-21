@@ -42,3 +42,9 @@ Data first, animation after. transform/opacity only. Score roll 350ms; new ball 
 
 ## §10 Mockup changes
 No real teams/photos; no win-probability (use grounded "Need X from Y balls · RRR"); points "+10 exact · +3 adjacent" not multipliers; no Google/Apple/Forgot-password/predict-next-ball/projected-score/reply notifications. Additions: recap card, crowd bars, Ask receipts, EN/हिं/Hinglish toggle, reactions, admin panel, Lite mode.
+
+## §11 Decisions made during build
+- `over` is 0-based everywhere (ball "17.2" = over 17, ball 2); UI shows "Over 18". `cycle` is stored on balls/predictions (demo loops; seq never resets).
+- Prediction window: the next unstarted over accepts predictions from the moment the current over starts until its first ball (so ~15s + the 12s break).
+- Without DATABASE_URL the server stays up (health only); other /api routes return 503 `db_unavailable`.
+- Railway: app listens on $PORT (8080); domain target port must be 8080.

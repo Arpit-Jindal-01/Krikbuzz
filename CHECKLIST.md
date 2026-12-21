@@ -14,11 +14,11 @@
 - [x] **0.3 Deploy (you do the Railway clicks).** Prompt: `Give me the exact Railway steps for this repo (build/start cmds, Postgres plugin, env vars). Then I'll verify health and wss.` Done when: live URL returns {"status":"ok"} and WS connects.
 
 ## BLOCK 1: Backend core (1:15 + extras)
-- [ ] **1.1 DB.** Prompt: `Postgres via pg + plain SQL migrations run on boot, schema per SPEC §4. Local postgres via docker-compose. Test helper that creates a fresh schema.` Done when: migrations run clean locally and on Railway.
-- [ ] **1.2 Auth.** Prompt: `Auth per SPEC §2: argon2, JWT, signup forces fan, admin seed from env, requireAuth/requireAdmin hooks, GET/PATCH /api/me. Tests: 401/403, duplicate email, bad input.` Done when: tests pass.
-- [ ] **1.3 Scoreboard fn.** Prompt: `In shared/: pure scoreboard(balls, config) per SPEC §5 (runs, wkts, overs legal-only, rr, target, rrr, ballsLeft). Table-driven vitest incl. wides, no-balls, byes, wicket, innings end.` Done when: tests pass.
-- [ ] **1.4 Scorecard fn.** Prompt: `In shared/: batting card (R,B,4s,6s,SR,how out), bowling (O,M,R,W,Econ), partnership, fall of wickets, extras, from balls. Vitest.` Done when: tests pass.
-- [ ] **1.5 Seed data.** Prompt: `Seed fictional teams/players SPEC §7, matches list (demo live, 2 completed generated headlessly by the engine once it exists, 2 upcoming). Stub completed seeding until task 2.2.` Done when: GET /api/matches returns list.
+- [x] **1.1 DB.** Prompt: `Postgres via pg + plain SQL migrations run on boot, schema per SPEC §4. Local postgres via docker-compose. Test helper that creates a fresh schema.` Done when: migrations run clean locally and on Railway.
+- [x] **1.2 Auth.** Prompt: `Auth per SPEC §2: argon2, JWT, signup forces fan, admin seed from env, requireAuth/requireAdmin hooks, GET/PATCH /api/me. Tests: 401/403, duplicate email, bad input.` Done when: tests pass.
+- [x] **1.3 Scoreboard fn.** Prompt: `In shared/: pure scoreboard(balls, config) per SPEC §5 (runs, wkts, overs legal-only, rr, target, rrr, ballsLeft). Table-driven vitest incl. wides, no-balls, byes, wicket, innings end.` Done when: tests pass.
+- [x] **1.4 Scorecard fn.** Prompt: `In shared/: batting card (R,B,4s,6s,SR,how out), bowling (O,M,R,W,Econ), partnership, fall of wickets, extras, from balls. Vitest.` Done when: tests pass.
+- [x] **1.5 Seed data.** Prompt: `Seed fictional teams/players SPEC §7, matches list (demo live, 2 completed generated headlessly by the engine once it exists, 2 upcoming). Stub completed seeding until task 2.2.` Done when: GET /api/matches returns list.
 
 ## BLOCK 2: Realtime (1:30)
 - [ ] **2.1 Ball service.** Prompt: `appendBall(matchId, ball): one txn increments matches.last_seq, inserts ball with scoreboard snapshot, then publishes on a Bus interface (in-memory impl). GET /api/matches/:id/balls?since. Tests incl. concurrent appends keep seq gapless.` Done when: tests pass.
