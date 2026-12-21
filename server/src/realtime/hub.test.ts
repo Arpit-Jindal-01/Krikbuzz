@@ -148,6 +148,15 @@ describe('WebSocket hub', () => {
     expect(b.msgs[0]).toMatchObject({ type: 'error', code: 'invalid_since' });
   });
 
+  it('answers a ping sent the instant the socket opens (no dropped early messages)', async () => {
+    for (let i = 0; i < 10; i++) {
+      const c = connect('matchId=demo');
+      c.ws.on('open', () => c.ws.send(JSON.stringify({ type: 'ping', t: i })));
+      await c.until(() => c.msgs.some((m) => m.type === 'pong'));
+      expect(c.msgs.find((m) => m.type === 'pong')).toMatchObject({ t: i, s: expect.any(Number) });
+    }
+  });
+
   it('answers client ping', async () => {
     const c = connect('matchId=demo');
     await c.until(() => c.msgs.some((m) => m.type === 'hello'));

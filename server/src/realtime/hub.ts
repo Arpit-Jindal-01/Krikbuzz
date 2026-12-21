@@ -109,6 +109,22 @@ export class Hub {
   }
 
   private async onConnect(ws: WebSocket, matchId: string, sinceParam: string | null) {
+    // Attach every socket listener synchronously, BEFORE any await: a client may send (e.g. ping)
+    // the instant the socket opens, and events with no listener are dropped.
+    const client: Client = { ws, lastSeq: 0, ready: false, queue: [], alive: true };
+    let room: Room | null = null;
+    let gone = false;
+    ws.on('pong', () => (client.alive = true));
+    ws.on('message', (data) => this.onClientMessage(client, data.toString()));
+    ws.on('error', () => ws.terminate());
+    ws.on('close', () => {
+      gone = true;
+      if (room) {
+        room.clients.delete(client);
+        this.presenceDirty.add(room.matchId);
+      }
+    });
+
     if (!(await matchExists(this.db, matchId))) {
       ws.send(JSON.stringify({ type: 'error', code: 'match_not_found', error: 'Match not found' }));
       ws.close(4404, 'match not found');
@@ -121,18 +137,12 @@ export class Hub {
       return;
     }
 
-    const room = await this.watch(matchId);
+    room = await this.watch(matchId);
+    if (gone) return;
     // Join FIRST (queueing live messages), then replay, then flush: nothing can fall in the gap.
-    const client: Client = { ws, lastSeq: since ?? 0, ready: false, queue: [], alive: true };
+    client.lastSeq = since ?? 0;
     room.clients.add(client);
     this.presenceDirty.add(matchId);
-    ws.on('pong', () => (client.alive = true));
-    ws.on('message', (data) => this.onClientMessage(client, data.toString()));
-    ws.on('close', () => {
-      room.clients.delete(client);
-      this.presenceDirty.add(matchId);
-    });
-    ws.on('error', () => ws.terminate());
 
     const { rows } = await this.db.query<{ last_seq: number }>('SELECT last_seq FROM matches WHERE id=$1', [matchId]);
     const lastSeq = rows[0]?.last_seq ?? 0;
@@ -213,7 +223,7 @@ export class Hub {
   private onClientMessage(c: Client, text: string) {
     try {
       const m = JSON.parse(text);
-      if (m?.type === 'ping') c.ws.send(JSON.stringify({ type: 'pong', t: m.t ?? null }));
+      if (m?.type === 'ping') c.ws.send(JSON.stringify({ type: 'pong', t: m.t ?? null, s: Date.now() }));
     } catch {
       /* ignore */
     }
