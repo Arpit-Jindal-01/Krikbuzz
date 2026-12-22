@@ -1,8 +1,8 @@
 import type { Db } from '../db/index.js';
 
 /**
- * Real matches, score only. CricketData.org's free plan allows 100 calls a day, so one poll every 16 minutes
- * (90 a day) is the most we can afford, the result is shared through Postgres so every instance serves it, and a
+ * Real matches, score only. CricketData.org's free plan allows 100 calls a day, so one poll every 20 minutes
+ * (72 a day) is the most we can afford, the result is shared through Postgres so every instance serves it, and a
  * restart never spends a call when the stored copy is still fresh.
  */
 export interface RealMatch {
@@ -12,6 +12,7 @@ export interface RealMatch {
   status: string;
   live: boolean;
   ended: boolean;
+  upcoming: boolean;
   venue: string;
   date: string;
   teams: { name: string; short: string; img: string | null; score: { runs: number; wickets: number; overs: number } | null }[];
@@ -38,7 +39,7 @@ export const POLL_MS = 20 * 60_000; // 72 calls a day, leaving room for scorecar
 const CARD_LIVE_MS = 10 * 60_000;
 const CARD_DONE_MS = 6 * 3_600_000;
 const RESERVE = 4; // never spend the last few calls of the day
-const KEY = 'real_matches_v3';
+const KEY = 'real_matches_v4';
 const str = (v: unknown, max = 120) => (typeof v === 'string' ? v.slice(0, max) : '');
 const num = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? v : 0);
 
@@ -54,7 +55,6 @@ export function normalize(payload: unknown): RealMatch[] {
     const name = str(m.name, 140);
     if (!id || !name) continue;
     const started = m.matchStarted === true;
-    if (!started) continue; // upcoming fixtures are not worth a card
     const info = Array.isArray(m.teamInfo) ? (m.teamInfo as Record<string, unknown>[]) : [];
     const names = Array.isArray(m.teams) ? (m.teams as unknown[]).map((t) => str(t, 60)) : [];
     const scores = (Array.isArray(m.score) ? (m.score as Record<string, unknown>[]) : []).slice(0, 4).map((s) => ({
@@ -86,16 +86,20 @@ export function normalize(payload: unknown): RealMatch[] {
       name,
       format: str(m.matchType, 12).toUpperCase(),
       status: str(m.status, 160),
-      live: !ended,
+      live: started && !ended,
       ended,
+      upcoming: !started,
       venue: str(m.venue, 100),
       date: str(m.dateTimeGMT, 30) || str(m.date, 30),
       teams,
       scores,
     });
   }
-  // Live first, then most recently started; a short list keeps the Home screen calm.
-  return out.sort((a, b) => Number(b.live) - Number(a.live) || b.date.localeCompare(a.date)).slice(0, 6);
+  // Live first, then the latest results, then the next fixtures soonest first; short lists keep Home calm.
+  const live = out.filter((x) => x.live).sort((a, b) => b.date.localeCompare(a.date)).slice(0, 6);
+  const recent = out.filter((x) => x.ended).sort((a, b) => b.date.localeCompare(a.date)).slice(0, 6);
+  const next = out.filter((x) => x.upcoming).sort((a, b) => a.date.localeCompare(b.date)).slice(0, 6);
+  return [...live, ...recent, ...next];
 }
 
 const nm = (v: unknown) => (v && typeof v === 'object' ? str((v as { name?: unknown }).name, 60) : str(v, 60));

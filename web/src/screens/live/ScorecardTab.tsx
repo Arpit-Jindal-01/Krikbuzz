@@ -7,7 +7,7 @@ import { cn } from '../../lib/cn';
 import { battingTeamOf, currentInnings, inningsBalls, toRecord } from '../../lib/derive';
 import { scorecard } from '@krik/shared';
 import { useMatch } from '../../store/match';
-import { ClipboardList, Sparkles } from 'lucide-react';
+import { ClipboardList, CircleHelp } from 'lucide-react';
 import { useAsk } from '../../store/ask';
 import { useNav } from '../../store/ui';
 
@@ -133,7 +133,7 @@ export function ScorecardTab() {
         <div className="flex flex-wrap gap-2">
           {['Who is the top scorer?', 'What was the last wicket?', 'How many extras?', 'Who has taken the most wickets?'].map((q) => (
             <button key={q} onClick={() => { useAsk.getState().askAbout(q); useNav.getState().go('ask'); }} className="inline-flex items-center gap-1.5 rounded-full border border-[#d9d4ec] bg-surface px-3.5 py-2 text-[13px] font-medium active:scale-95">
-              <Sparkles size={13} className="text-brand" /> {q}
+              <CircleHelp size={13} className="text-brand" /> {q}
             </button>
           ))}
         </div>

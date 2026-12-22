@@ -1,4 +1,4 @@
-import { ArrowUp, CircleSlash, ListChecks, Mic, RotateCcw, Sparkles, Square } from 'lucide-react';
+import { ArrowUp, CircleSlash, ListChecks, Mic, RotateCcw, CircleHelp, Square } from 'lucide-react';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Sheet } from '../../components/ui/Feedback';
 import { TopBar } from '../../components/ui/Nav';
@@ -25,7 +25,7 @@ function Thinking() {
   return (
     <div className="flex items-center gap-1.5 px-1 py-1" role="status" aria-label="Thinking">
       {[0, 1, 2].map((i) => (
-        <span key={i} className="ai-mesh size-2 animate-pulse rounded-full" style={{ animationDelay: `${i * 160}ms` }} />
+        <span key={i} className="size-2 animate-pulse rounded-full bg-brand" style={{ animationDelay: `${i * 160}ms` }} />
       ))}
     </div>
   );
@@ -34,7 +34,7 @@ function Thinking() {
 function AiBadge() {
   return (
     <span className="mb-1.5 inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-brand">
-      <span className="ai-halo grid size-4 place-items-center"><Sparkles size={12} /></span> Krikbuzz AI
+      <CircleHelp size={13} /> Krikbuzz
     </span>
   );
 }
@@ -50,7 +50,7 @@ function Card({ it, onReceipts, onRetry }: { it: AskItem; onReceipts: (seqs: num
         )}
       >
         {it.status === 'thinking' ? (
-          <div className="ai-mesh -m-[13px] rounded-[18px] p-[1.5px]"><div className="rounded-2xl bg-surface px-4 py-3"><Thinking /></div></div>
+          <Thinking />
         ) : it.status === 'error' ? (
           <>
             <p className="text-[14px] text-wicket">{it.error}</p>
@@ -135,7 +135,7 @@ export function AskScreen() {
   return (
     <>
       <TopBar
-        title={<span className="inline-flex items-center gap-2"><Sparkles size={20} className="text-lime" /> Ask the Match</span>}
+        title={<span className="inline-flex items-center gap-2"><CircleHelp size={20} className="text-lime" /> Ask the Match</span>}
         subtitle="Answers come straight from the ball data"
       />
       <div className="scroll-y flex flex-1 flex-col gap-4 px-4 pb-3 pt-4">

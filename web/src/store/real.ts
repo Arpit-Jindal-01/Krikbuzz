@@ -13,6 +13,7 @@ export interface RealMatch {
   status: string;
   live: boolean;
   ended: boolean;
+  upcoming?: boolean;
   venue: string;
   date: string;
   teams: RealTeam[];

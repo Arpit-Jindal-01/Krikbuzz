@@ -18,16 +18,6 @@ import { ago } from '../../lib/time';
 import { TeamFlag } from '../../components/ui/TeamFlag';
 import { useReal, type RealMatch } from '../../store/real';
 
-function ScoreSide({ team, score, align }: { team: MatchMeta['teams']['a']; score: string | null; align: 'left' | 'right' }) {
-  return (
-    <div className={align === 'right' ? 'flex flex-col items-end gap-1' : 'flex flex-col items-start gap-1'}>
-      <TeamCrest short={team.short} color={team.color} size={44} />
-      <div className="text-[12px] font-semibold tracking-wide text-white/70">{team.short}</div>
-      {score ? <div className="font-mono text-[26px] font-bold leading-none">{score}</div> : <div className="text-[13px] font-medium leading-[26px] text-white/45">Yet to bat</div>}
-    </div>
-  );
-}
-
 function Featured() {
   const { meta, balls, error, retry } = useMatch();
   const go = useNav((s) => s.go);
@@ -38,43 +28,44 @@ function Featured() {
     const first = inningsBalls(balls, 1);
     const second = inningsBalls(balls, 2);
     const last = balls[balls.length - 1];
-    const fmt = (b: (typeof balls)[number] | undefined) => (b ? `${b.score.runs}/${b.score.wkts}` : null);
+    const fmt = (b: (typeof balls)[number] | undefined) => (b ? { runs: b.score.runs, wkts: b.score.wkts, overs: b.score.overs } : null);
     const battingFirstA = meta.battingFirst === meta.teams.a.id;
     const f = fmt(first[first.length - 1]);
-    const s = fmt(second[second.length - 1]);
+    const s2 = fmt(second[second.length - 1]);
     return {
-      scoreA: battingFirstA ? f : s,
-      scoreB: battingFirstA ? s : f,
-      overs: last?.score.overs,
+      scoreA: battingFirstA ? f : s2,
+      scoreB: battingFirstA ? s2 : f,
       status: last ? (resultOf(meta, last) ?? (last.score.target != null && !last.score.complete ? `Need ${last.score.runsNeeded} from ${last.score.ballsLeft} balls · RRR ${last.score.rrr?.toFixed(2)}` : 'First innings in progress')) : 'Starting soon',
       last6: balls.slice(-6),
     };
   }, [meta, balls]);
 
   if (error && !meta) return <Card className="overflow-hidden"><ErrorState message={error} onRetry={retry} /></Card>;
-  if (!meta || !view) return <Skeleton className="h-52 w-full" />;
+  if (!meta || !view) return <Skeleton className="h-48 w-full" />;
   return (
-    <button onClick={() => go('live')} className="block w-full text-left active:scale-[0.99]" aria-label={`Open live match ${meta.title}`}>
-      <Card key={fxKey} tone="dark" className={cn('relative overflow-hidden p-4', fxKind && `bloom-${fxKind}`)}>
-        <div className="pointer-events-none absolute -right-10 -top-10 size-40 rounded-full bg-brand/40 blur-3xl" />
-        <div className="relative flex items-center justify-between">
-          <span className="inline-flex items-center rounded-md bg-white/15 px-2 py-[2px] font-heading text-[10px] font-bold tracking-[0.14em] text-white">DEMO</span>
-          <span className="truncate pl-3 text-[11px] text-white/60">{meta.title}</span>
+    <button onClick={() => go('live')} className="block w-full text-left active:scale-[0.99]" aria-label={`Open practice match ${meta.title}`}>
+      <Card key={fxKey} className={cn('relative overflow-hidden p-4', fxKind && `bloom-${fxKind}`)}>
+        <div className="flex items-center justify-between gap-2">
+          <span className="truncate text-[12px] text-muted">{meta.title}</span>
+          <span className="shrink-0 rounded-full bg-brand/12 px-2 py-0.5 text-[10px] font-bold tracking-wider text-brand">PRACTICE</span>
         </div>
-        <div className="relative mt-4 flex items-end justify-between">
-          <ScoreSide team={meta.teams.a} score={view.scoreA} align="left" />
-          <div className="pb-1 text-center text-[11px] text-white/50">
-            vs
-            {view.overs && <div className="mt-1 font-mono text-xs text-white/70">{view.overs} ov</div>}
-          </div>
-          <ScoreSide team={meta.teams.b} score={view.scoreB} align="right" />
+        <div className="mt-3 space-y-2">
+          {([[meta.teams.a, view.scoreA], [meta.teams.b, view.scoreB]] as const).map(([t, sc]) => (
+            <div key={t.id} className="flex items-center justify-between gap-3">
+              <div className="flex min-w-0 items-center gap-2.5">
+                <TeamCrest short={t.short} color={t.color} size={30} />
+                <span className="truncate text-[15px] font-semibold">{t.name}</span>
+              </div>
+              <span className="num shrink-0 text-[16px] font-bold">{sc ? `${sc.runs}/${sc.wkts}` : '–'}{sc && <span className="ml-1 text-[11px] font-normal text-muted">({sc.overs})</span>}</span>
+            </div>
+          ))}
         </div>
-        <div className="relative mt-3 text-center text-[13px] font-medium text-lime">{view.status}</div>
-        <div className="relative mt-3 flex items-center justify-between gap-2">
+        <div className="mt-3 text-[13px] font-medium text-brand">{view.status}</div>
+        <div className="mt-3 flex items-center justify-between gap-2 border-t border-line pt-3">
           <div className="flex gap-1.5" aria-label="Last six balls">
             {view.last6.map((b) => <BallChip key={b.seq} value={chipOf(b)} size="sm" />)}
           </div>
-          <span className="inline-flex items-center gap-0.5 text-xs font-semibold text-white/80">Watch demo <ChevronRight size={14} /></span>
+          <span className="inline-flex items-center gap-0.5 text-xs font-semibold text-brand">Ball by ball <ChevronRight size={14} /></span>
         </div>
       </Card>
     </button>
@@ -93,10 +84,49 @@ function Tile({ icon, title, sub, className, onClick }: { icon: React.ReactNode;
   );
 }
 
-/** Real matches from a public cricket API: score only, refreshed every ~16 minutes on the server. Hidden when not configured. */
+type Group = 'live' | 'recent' | 'upcoming';
+const GROUPS: { id: Group; label: string }[] = [{ id: 'live', label: 'Live' }, { id: 'recent', label: 'Recent' }, { id: 'upcoming', label: 'Upcoming' }];
+const groupOf = (m: RealMatch): Group => (m.upcoming ? 'upcoming' : m.live ? 'live' : 'recent');
+const startsText = (iso: string) => {
+  const d = new Date(/Z|[+-]\d\d:?\d\d$/.test(iso) ? iso : `${iso}Z`);
+  return Number.isNaN(d.getTime()) ? 'Starts soon' : `Starts ${d.toLocaleString([], { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })}`;
+};
+
+function MatchRow({ m }: { m: RealMatch }) {
+  const push = useNav((n) => n.push);
+  const g = groupOf(m);
+  const open = () => { if (g === 'upcoming') return; useReal.getState().select(m); push('realMatch'); };
+  return (
+    <Card role={g === 'upcoming' ? undefined : 'button'} tabIndex={g === 'upcoming' ? undefined : 0} onClick={open} onKeyDown={(e) => { if (e.key === 'Enter') open(); }} className={cn('p-4', g !== 'upcoming' && 'cursor-pointer active:scale-[0.99]')}>
+      <div className="flex items-center justify-between gap-2">
+        <span className="truncate text-[12px] text-muted">{m.format && <b className="mr-1.5 font-semibold text-ink/70">{m.format}</b>}{m.name.replace(/,.*$/, '')}</span>
+        {g === 'live' && <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-wicket/12 px-2 py-0.5 text-[10px] font-bold tracking-wider text-wicket"><span className="size-1.5 animate-pulse-live rounded-full bg-wicket" />LIVE</span>}
+      </div>
+      <div className="mt-3 space-y-2">
+        {m.teams.map((t) => (
+          <div key={t.name} className="flex items-center justify-between gap-3">
+            <div className="flex min-w-0 items-center gap-2.5">
+              <TeamFlag img={t.img} short={t.short} size={30} />
+              <span className="truncate text-[15px] font-semibold">{t.name}</span>
+            </div>
+            <span className="num shrink-0 text-[16px] font-bold">{t.score ? `${t.score.runs}/${t.score.wickets}` : '–'}{t.score && <span className="ml-1 text-[11px] font-normal text-muted">({t.score.overs})</span>}</span>
+          </div>
+        ))}
+      </div>
+      <div className={cn('mt-3 line-clamp-2 text-[13px] font-medium leading-snug', g === 'live' ? 'text-wicket' : 'text-brand')}>{g === 'upcoming' ? startsText(m.date) : m.status}</div>
+      {g !== 'upcoming' && (
+        <div className="mt-3 flex items-center justify-between border-t border-line pt-3 text-[12px] font-semibold text-brand">
+          <span>Scorecard</span><ChevronRight size={15} />
+        </div>
+      )}
+    </Card>
+  );
+}
+
+/** Real matches from a public cricket API: refreshed every ~20 minutes on the server. Hidden when not configured. */
 function RealMatches() {
   const [data, setData] = useState<{ matches: RealMatch[]; updatedAt: number | null } | null>(null);
-  const push = useNav((n) => n.push);
+  const [tab, setTab] = useState<Group | null>(null);
   useEffect(() => {
     let off = false;
     const load = () => api<{ enabled: boolean; matches: RealMatch[]; updatedAt: number | null }>('/api/real-matches')
@@ -107,37 +137,23 @@ function RealMatches() {
     return () => { off = true; clearInterval(t); };
   }, []);
   if (!data?.matches.length) return null;
+  const counts: Record<Group, number> = { live: 0, recent: 0, upcoming: 0 };
+  data.matches.forEach((m) => { counts[groupOf(m)] += 1; });
+  const current: Group = tab ?? (counts.live ? 'live' : counts.recent ? 'recent' : 'upcoming');
+  const list = data.matches.filter((m) => groupOf(m) === current);
   return (
     <div>
-      <SectionTitle>Real matches</SectionTitle>
-      <div className="no-scrollbar -mx-4 flex gap-3 overflow-x-auto px-4 pb-1">
-        {data.matches.map((m) => (
-          <Card key={m.id} role="button" tabIndex={0} onClick={() => { useReal.getState().select(m); push('realMatch'); }} onKeyDown={(e) => { if (e.key === 'Enter') { useReal.getState().select(m); push('realMatch'); } }} className="w-[78%] shrink-0 cursor-pointer p-4 active:scale-[0.99]">
-            <div className="mb-2 flex items-center gap-2">
-              <span className={cn('rounded-full px-2 py-0.5 text-[10px] font-bold tracking-wider', m.live ? 'bg-wicket/15 text-wicket' : 'bg-elevated text-muted')}>{m.live ? 'LIVE' : 'RESULT'}</span>
-              {m.format && <span className="text-[10px] font-semibold tracking-wider text-muted">{m.format}</span>}
-            </div>
-            <div className="truncate text-[12px] text-muted">{m.name}</div>
-            <div className="mt-2 space-y-1.5">
-              {m.teams.map((t) => {
-                const sc = t.score;
-                return (
-                  <div key={t.name} className="flex items-center justify-between gap-3">
-                    <div className="flex min-w-0 items-center gap-2">
-                      <TeamFlag img={t.img} short={t.short} size={28} />
-                      <span className="truncate text-[14px] font-medium">{t.name}</span>
-                    </div>
-                    <span className="num shrink-0 text-[15px] font-bold">{sc ? `${sc.runs}/${sc.wickets}` : '–'}{sc && <span className="ml-1 text-[11px] font-normal text-muted">({sc.overs})</span>}</span>
-                  </div>
-                );
-              })}
-            </div>
-            <div className="mt-2.5 line-clamp-2 text-[12px] leading-snug text-brand">{m.status}</div>
-            <div className="mt-2 flex items-center gap-1 text-[11px] font-semibold text-muted">Full scorecard <ChevronRight size={13} /></div>
-          </Card>
+      <div role="tablist" aria-label="Matches" className="flex gap-2">
+        {GROUPS.map((g) => (
+          <button key={g.id} role="tab" aria-selected={current === g.id} onClick={() => setTab(g.id)} className={cn('rounded-full px-4 py-2 text-[13px] font-semibold transition-colors active:scale-95', current === g.id ? 'bg-brand text-white' : 'bg-surface text-muted ring-1 ring-line')}>
+            {g.label}{counts[g.id] > 0 && <span className="ml-1.5 opacity-70">{counts[g.id]}</span>}
+          </button>
         ))}
       </div>
-      {data.updatedAt && <p className="mt-1.5 text-[11px] text-muted">Real scores, updated {ago(data.updatedAt)}.</p>}
+      <div className="mt-3 space-y-3">
+        {list.length ? list.map((m) => <MatchRow key={m.id} m={m} />) : <Card className="p-5 text-center text-[13px] text-muted">{current === 'live' ? 'No live matches right now.' : current === 'upcoming' ? 'No upcoming matches listed.' : 'No recent results yet.'}</Card>}
+      </div>
+      {data.updatedAt && <p className="mt-2 text-[11px] text-muted">Scores updated {ago(data.updatedAt)}.</p>}
     </div>
   );
 }
@@ -213,9 +229,9 @@ export function HomeScreen() {
         <RealMatches />
 
         <div>
-          <SectionTitle>Demo match · simulated</SectionTitle>
+          <SectionTitle>Practice match</SectionTitle>
           <Featured />
-          <p className="mt-1.5 text-[11px] text-muted">A simulated match that never stops, for trying predictions, chat and Ask. Real matches are above.</p>
+          <p className="mt-1.5 text-[11px] text-muted">A practice match that never stops, so you can predict, chat and ask questions any time.</p>
         </div>
 
         <div>

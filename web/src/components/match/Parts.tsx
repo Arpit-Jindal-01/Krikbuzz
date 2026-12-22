@@ -1,5 +1,5 @@
 import { PlayerPhoto } from '../ui/Player';
-import { Sparkles, X } from 'lucide-react';
+import { Radio, X } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { cn } from '../../lib/cn';
 import { chipOf, type LiveView, type Recap } from '../../lib/derive';
@@ -96,11 +96,11 @@ export function BowlerCard({ bowler }: { bowler: LiveView['bowler'] }) {
 }
 
 /** Every number here is computed from ball data; the sentence is the latest commentary line. */
-export function InsightCard({ line, source, facts }: { line: string | null; source: 'ai' | 'template' | null; facts: string[] }) {
+export function InsightCard({ line, source, facts }: { line: string | null; source?: 'ai' | 'template' | null; facts: string[] }) {
   return (
     <Card tone="brand" className="p-4">
       <div className="mb-2 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-brand">
-        <Sparkles size={13} /> {source === 'ai' ? 'AI insight' : 'Match insight'}
+        <Radio size={13} /> Latest ball
       </div>
       <p className="text-[15px] leading-snug">{line ?? 'Waiting for the next ball…'}</p>
       {facts.length > 0 && (

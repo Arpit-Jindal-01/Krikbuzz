@@ -23,7 +23,7 @@ function ScoreArt() {
         ))}
       </div>
       <p className="mt-3 rounded-lg bg-elevated px-3 py-2 text-[12px] text-muted">
-        <span className="text-brand">AI</span> · Tucked away through mid-wicket for two.
+        <span className="text-brand">4</span> · Tucked away through mid-wicket for two.
       </p>
     </div>
   );
@@ -89,8 +89,8 @@ const SLIDES: { title: ReactNode; body: string; art: ReactNode }[] = [
     art: <PredictArt />,
   },
   {
-    title: <>Chat with <span className="text-lime">fans</span>, ask the AI</>,
-    body: 'Join the live fan chat and ask the match AI anything. Every answer comes straight from the ball data.',
+    title: <>Chat with <span className="text-lime">fans</span>, ask anything</>,
+    body: 'Join the live fan chat and ask about any player or stat. Every answer comes straight from the ball data.',
     art: <FansArt />,
   },
 ];

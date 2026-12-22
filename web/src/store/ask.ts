@@ -48,7 +48,7 @@ export const useAsk = create<AskState>((set, get) => ({
 
   async ask(matchId, question) {
     if (get().busy) return false;
-    if (!useAuth.getState().requireAuth('Sign in to ask the AI about this match.')) return false;
+    if (!useAuth.getState().requireAuth('Sign in to ask a question about this match.')) return false;
     const id = nextId++;
     set((s) => ({ busy: true, items: [...s.items, { id, question, status: 'thinking' }] }));
     await settle(set, get, matchId, id, question);

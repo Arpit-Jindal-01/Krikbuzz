@@ -23,7 +23,9 @@ describe('normalize', () => {
   });
   it('keeps started matches, live first, with short codes and clean innings labels', () => {
     const m = normalize(payload);
-    expect(m.map((x) => x.id)).toEqual(['a1', 'b2']);
+    expect(m.map((x) => x.id)).toEqual(['a1', 'b2', 'c3']);
+    expect(m.find((x) => x.id === 'c3')?.upcoming).toBe(true);
+    expect(m.find((x) => x.id === 'a1')?.upcoming).toBe(false);
     expect(m[0]).toMatchObject({ live: true, format: 'T20', teams: [{ short: 'IND' }, { short: 'AUS' }] });
     expect(m[0].scores[1]).toEqual({ label: 'India', runs: 141, wickets: 4, overs: 17.2 });
     expect(m[0].teams[0].score).toEqual({ runs: 141, wickets: 4, overs: 17.2 });
@@ -66,7 +68,7 @@ describe('RealMatchService', () => {
     const app = await buildApp({ db, realMatches: svc });
     const r = (await app.inject({ url: '/api/real-matches' })).json();
     expect(r.enabled).toBe(true);
-    expect(r.matches).toHaveLength(2);
+    expect(r.matches).toHaveLength(3);
     await app.close();
   });
 
@@ -76,10 +78,10 @@ describe('RealMatchService', () => {
     const svc = new RealMatchService(db, 'test-key', bad, () => t);
     t += POLL_MS * 2;
     expect(await svc.refresh()).toBe(false);
-    expect((await svc.get())?.matches).toHaveLength(2);
+    expect((await svc.get())?.matches).toHaveLength(3);
     const quota = (async () => new Response(JSON.stringify({ status: 'failure', reason: 'hits limit' }))) as typeof fetch;
     expect(await new RealMatchService(db, 'k', quota, () => t).refresh(true)).toBe(false);
-    expect((await svc.get())?.matches).toHaveLength(2);
+    expect((await svc.get())?.matches).toHaveLength(3);
   });
 });
 

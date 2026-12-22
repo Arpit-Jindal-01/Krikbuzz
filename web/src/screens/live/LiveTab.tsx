@@ -7,7 +7,7 @@ import { battingTeamOf, currentInnings, describeBall, inningsBalls, liveView, re
 import { useFx } from '../../store/fx';
 import { useMatch } from '../../store/match';
 import { cn } from '../../lib/cn';
-import { Clock, MessageCircle, Sparkles, Target } from 'lucide-react';
+import { CircleHelp, Clock, MessageCircle, Target } from 'lucide-react';
 import { NextSteps } from '../../components/match/MiniPlayer';
 import { useLive } from '../../store/live';
 import { useNav } from '../../store/ui';
@@ -24,8 +24,7 @@ function SummaryCard({ cycle }: { cycle: number }) {
         <Card key={s.innings} tone="brand" className="animate-fade-up p-4">
           <div className="flex items-center justify-between">
             <div className="text-[11px] font-bold uppercase tracking-[0.12em] text-brand">Innings {s.innings} summary</div>
-            {s.highlights.some((h) => h.source === 'ai') && <span className="rounded-full bg-brand/15 px-2 py-0.5 text-[10px] font-semibold text-brand">AI wording</span>}
-          </div>
+                      </div>
           <p className="mt-1.5 text-[15px] font-semibold leading-snug">{s.headline}</p>
           <ul className="mt-3 space-y-2.5">
             {s.highlights.map((h) => (
@@ -99,7 +98,7 @@ export function LiveTab() {
             </div>
           </div>
           {!s.complete && (
-            <span className="flex items-center gap-1.5 rounded-full bg-[#e5384b] px-2.5 py-1 text-[11px] font-bold tracking-wider text-white"><span className="size-1.5 animate-pulse-live rounded-full bg-white" /> DEMO</span>
+            <span className="flex items-center gap-1.5 rounded-full bg-[#e5384b] px-2.5 py-1 text-[11px] font-bold tracking-wider text-white"><span className="size-1.5 animate-pulse-live rounded-full bg-white" /> PRACTICE</span>
           )}
         </div>
         <div className="mt-4 flex items-end justify-between">
@@ -132,7 +131,7 @@ export function LiveTab() {
       <NextSteps items={[
         { icon: <Target size={16} />, label: 'Predict the over', hint: '+10 exact · +3 close', onClick: () => goTab('predict') },
         { icon: <MessageCircle size={16} />, label: 'Fan Zone', hint: viewers > 1 ? `${viewers} fans here` : 'Chat live', onClick: () => goTab('fans') },
-        { icon: <Sparkles size={16} />, label: 'Ask the match', hint: 'Grounded answers', onClick: () => goTab('ask') },
+        { icon: <CircleHelp size={16} />, label: 'Ask the match', hint: 'Stats and players', onClick: () => goTab('ask') },
       ]} />
 
       <SummaryCard cycle={meta.cycle} />

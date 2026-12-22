@@ -154,7 +154,7 @@ export function SettingsScreen() {
           <p className="flex items-start gap-2"><ShieldCheck size={18} className="mt-0.5 shrink-0 text-brand" /> We store your name, email and a hashed password, plus your predictions and chat messages.</p>
           <p>Your name and chat messages are visible to other fans. Your email is never shown.</p>
           <p>Notifications and settings are kept only on this device.</p>
-          <p>Questions you ask the AI are used only to produce your answer.</p>
+          <p>Questions you ask about a match are used only to produce your answer.</p>
         </div>
       </Sheet>
       <Sheet open={sheet === 'help'} onClose={() => setSheet(null)} title="Help & rules">

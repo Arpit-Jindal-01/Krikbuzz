@@ -1,4 +1,4 @@
-import { ChevronLeft, House, Radio, Sparkles, Target, Users } from 'lucide-react';
+import { ChevronLeft, House, CircleHelp, Radio, Target, Users } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { cn } from '../../lib/cn';
 import { useNav, type Tab } from '../../store/ui';
@@ -8,7 +8,7 @@ const TABS: { id: Tab; label: string; Icon: typeof House }[] = [
   { id: 'live', label: 'Live', Icon: Radio },
   { id: 'predict', label: 'Predict', Icon: Target },
   { id: 'fans', label: 'Fans', Icon: Users },
-  { id: 'ask', label: 'Ask AI', Icon: Sparkles },
+  { id: 'ask', label: 'Ask', Icon: CircleHelp },
 ];
 
 export function TabBar() {
