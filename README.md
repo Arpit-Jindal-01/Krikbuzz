@@ -56,7 +56,7 @@ Without `DATABASE_URL` only `/api/health` works (the process stays up and says s
 
 ## Android app
 
-`android/` is a small Android project that opens the live site full screen in Chrome (a Trusted Web Activity), so push alerts, voice Ask and the offline cache behave exactly as in the browser. The built debug APK is served by the app itself at `/krikbuzz-live.apk` (Settings shows an install row on Android phones).
+The web app is an installable PWA (manifest, icons, service worker). `android/` wraps it in a small self-contained WebView app (about 60 KB, no Chrome dependency, Android 5+), with microphone permission for voice Ask and an offline retry screen. The built debug APK is served at `/krikbuzz-live.apk`.
 
 ```bash
 cd android
@@ -64,7 +64,7 @@ JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home" ANDROID_
 cp app/build/outputs/apk/debug/app-debug.apk ../web/public/krikbuzz-live.apk
 ```
 
-Install: open `https://<your-app>/krikbuzz-live.apk` on the phone, allow "install unknown apps" for the browser, then open Krikbuzz Live. Requires Android 7 or newer with Chrome. `web/public/.well-known/assetlinks.json` ties the app to the debug signing key so Chrome hides the address bar; a Play Store release would need its own signing key and fingerprint there.
+Install: open `https://<your-app>/krikbuzz-live.apk` on the phone, allow "install unknown apps" for the browser, then open Krikbuzz Live. To use the PWA instead, open the site in Chrome and choose Add to Home screen. Web push alerts work in the PWA; the WebView app does not show them.
 
 ## Tests
 
