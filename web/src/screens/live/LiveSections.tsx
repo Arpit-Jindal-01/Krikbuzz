@@ -154,7 +154,7 @@ export function LiveTables({ batters, bowler }: { batters: LiveView['batters']; 
             {['O', 'M', 'R', 'W', 'ECO'].map((h) => <th key={h} className={cn(th, 'text-right', h === 'ECO' ? 'w-[46px]' : 'w-[34px]')}>{h}</th>)}
           </tr></thead>
           <tbody><tr className="border-b border-line/60">
-            <td className="py-2.5 pr-2 font-semibold"><span className="flex items-center gap-2"><PlayerAvatar name={bowler.name} size="xs" /><span className="truncate">{bowler.name}<span aria-label="current bowler" className="ml-1 text-lime">●</span></span></span></td>
+            <td className="py-2.5 pr-2 font-semibold"><span className="flex items-center gap-2"><PlayerAvatar name={bowler.name} size="xs" className="rounded-full ring-2 ring-lime/70" /><span className="truncate" title="Current bowler">{bowler.name}</span></span></td>
             <td className="num text-right">{bowler.overs}</td>
             <td className="num text-right text-muted">{bowler.maidens}</td>
             <td className="num text-right text-muted">{bowler.runs}</td>
