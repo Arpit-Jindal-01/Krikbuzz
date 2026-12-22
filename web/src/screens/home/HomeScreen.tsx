@@ -321,7 +321,7 @@ function Featured() {
 
 const BUCKETS: { id: Bucket; label: string }[] = [{ id: '0-5', label: '0–5 runs' }, { id: '6-10', label: '6–10 runs' }, { id: '11+', label: '11+ runs' }];
 
-function PredictionPreview() {
+export function PredictionPreview() {
   const { open, mine, skew, submitting, submit } = usePredict();
   const { balls, meta } = useMatch();
   const { go, setIntent } = useNav();

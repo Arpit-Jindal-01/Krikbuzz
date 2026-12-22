@@ -8,7 +8,7 @@ interface NavState {
   stacks: Record<Tab, SubScreen[]>;
   visited: Tab[];
   /** One-shot hint for the next screen to open: a Live sub-tab or a Predict tab. */
-  intent: { liveSub?: 'info' | 'live' | 'scorecard' | 'squads' | 'overs' | 'commentary'; predictTab?: 'arena' | 'board' };
+  intent: { liveSub?: 'info' | 'live' | 'scorecard' | 'squads' | 'overs' | 'graphs' | 'highlights' | 'commentary'; predictTab?: 'arena' | 'board' };
   setIntent: (i: NavState['intent']) => void;
   go: (t: Tab) => void;
   push: (s: SubScreen) => void;

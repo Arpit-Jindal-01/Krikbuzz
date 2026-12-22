@@ -12,7 +12,7 @@ export function BallChip({ value, size = 'md', highlight, className }: { value: 
       : v === 6
         ? 'bg-brand text-bg border-brand'
         : v === 4
-          ? 'bg-brand/20 text-brand border-brand/60'
+          ? 'bg-[#4da3ff]/20 text-[#7cbcff] border-[#4da3ff]/60'
           : typeof v === 'string'
             ? 'bg-gold/10 text-gold border-gold/40'
             : 'bg-elevated text-ink border-line';

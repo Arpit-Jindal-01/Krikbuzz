@@ -1,14 +1,16 @@
 import { useMemo } from 'react';
-import { BallRow, BattersCard, BowlerCard, InsightCard, Stat } from '../../components/match/Parts';
+import { BallRow, BattersCard, BowlerCard } from '../../components/match/Parts';
 import { RollingNumber, TeamCrest } from '../../components/ui/Cricket';
 import { EmptyState, Skeleton } from '../../components/ui/Feedback';
 import { Card } from '../../components/ui/Surface';
-import { battingTeamOf, currentInnings, describeBall, inningsBalls, liveView, resultOf } from '../../lib/derive';
+import { battingTeamOf, currentInnings, describeBall, groupOvers, inningsBalls, liveView, resultOf } from '../../lib/derive';
 import { useFx } from '../../store/fx';
 import { useMatch } from '../../store/match';
 import { cn } from '../../lib/cn';
-import { CircleHelp, Clock, MessageCircle, Target } from 'lucide-react';
-import { NextSteps } from '../../components/match/MiniPlayer';
+import { Clock, MessageCircle, Sparkles } from 'lucide-react';
+import { PredictionPreview } from '../home/HomeScreen';
+import { isHighlight } from './HighlightsTab';
+import { CommentaryItem, KeyStats, OverSummary, SectionHead, commentText } from './LiveSections';
 import { useLive } from '../../store/live';
 import { useNav } from '../../store/ui';
 
@@ -41,7 +43,7 @@ function SummaryCard({ cycle }: { cycle: number }) {
   );
 }
 
-export function LiveTab() {
+export function LiveTab({ setSub }: { setSub?: (s: 'commentary' | 'highlights') => void }) {
   const goTab = useNav((n) => n.go);
   const viewers = useLive((l) => l.viewers);
   const { meta, balls, commentary, lastLiveSeq } = useMatch();
@@ -49,6 +51,9 @@ export function LiveTab() {
   const innings = currentInnings(balls);
   const inn = useMemo(() => inningsBalls(balls, innings), [balls, innings]);
   const last = balls[balls.length - 1];
+  const groups = useMemo(() => groupOvers(inn), [inn]);
+  const recent = useMemo(() => balls.slice(-6).reverse(), [balls]);
+  const hl = useMemo(() => balls.filter(isHighlight).slice(-3).reverse(), [balls]);
   const view = useMemo(
     () => (meta ? liveView(inn, { ...meta.config, target: last?.score.target ?? null }) : null),
     [inn, meta, last],
@@ -77,14 +82,6 @@ export function LiveTab() {
       : s.complete
         ? 'Innings complete'
         : null);
-  const line = commentary[last.seq]?.en ?? describeBall(last);
-  const source = commentary[last.seq]?.source ?? null;
-
-  const facts: string[] = [];
-  if (view.lastOver) facts.push(`Over ${view.lastOver.over + 1}: ${view.lastOver.runs} run${view.lastOver.runs === 1 ? '' : 's'}${view.lastOver.wickets ? `, ${view.lastOver.wickets} wkt` : ''}`);
-  if (view.card.currentPartnership) facts.push(`Partnership ${view.card.currentPartnership.runs} (${view.card.currentPartnership.balls})`);
-  const top = [...view.card.batting].sort((a, b) => b.runs - a.runs)[0];
-  if (top && top.runs > 0) facts.push(`Top: ${top.name} ${top.runs}`);
 
   return (
     <div className="space-y-3 px-4 pb-6">
@@ -98,7 +95,7 @@ export function LiveTab() {
             </div>
           </div>
           <div className="shrink-0 text-right">
-            <div className="flex items-baseline justify-end text-[36px] font-bold leading-none">
+            <div className="flex items-baseline justify-end text-[52px] font-bold leading-none">
               <RollingNumber value={s.runs} />
               <span className="mx-0.5 text-muted">/</span>
               <RollingNumber value={s.wkts} />
@@ -127,15 +124,43 @@ export function LiveTab() {
         <BallRow balls={view.last6} newestSeq={lastLiveSeq} label="Last 6 balls" />
       </Card>
 
-      <NextSteps items={[
-        { icon: <Target size={16} />, label: 'Predict the over', hint: '+10 exact · +3 close', onClick: () => goTab('predict') },
-        { icon: <MessageCircle size={16} />, label: 'Fan Zone', hint: viewers > 1 ? `${viewers} fans here` : 'Chat live', onClick: () => goTab('fans') },
-        { icon: <CircleHelp size={16} />, label: 'Ask the match', hint: 'Stats and players', onClick: () => goTab('ask') },
-      ]} />
+      <SectionHead title="Commentary" right={<button onClick={() => setSub?.('commentary')} className="text-[12px] font-semibold text-lime">Full commentary</button>} />
+      <Card className="px-4">
+        <ul>{recent.map((b) => <CommentaryItem key={b.seq} b={b} text={commentText(b, commentary[b.seq])} fresh={b.seq === lastLiveSeq} />)}</ul>
+        {commentary[last.seq]?.source !== 'ai' && <p className="pb-3 text-[11px] text-muted">Showing data-based commentary. AI commentary appears when available.</p>}
+      </Card>
+
+      <SectionHead title="Over summary" />
+      <OverSummary inn={inn} />
+
+      <SectionHead title="Key stats" />
+      <KeyStats card={view.card} groups={groups} />
+
+      <SectionHead title="Predict the next over" />
+      <PredictionPreview />
+
+      <div className="grid grid-cols-2 gap-3">
+        <button onClick={() => goTab('ask')} className="rounded-2xl border border-lime/20 bg-surface p-3.5 text-left active:scale-[0.98]">
+          <Sparkles size={18} className="text-lime" />
+          <div className="mt-2 text-[13px] font-semibold">Ask anything about this match</div>
+          <div className="mt-0.5 text-[11px] text-muted">Answers use stored ball data only</div>
+        </button>
+        <button onClick={() => goTab('fans')} className="rounded-2xl border border-line bg-surface p-3.5 text-left active:scale-[0.98]">
+          <MessageCircle size={18} className="text-lime" />
+          <div className="mt-2 text-[13px] font-semibold">Fan Zone</div>
+          <div className="mt-0.5 text-[11px] text-muted">{viewers > 1 ? `${viewers} fans chatting` : 'Join the live chat'}</div>
+        </button>
+      </div>
+
+      {hl.length > 0 && (
+        <>
+          <SectionHead title="Match highlights" right={<button onClick={() => setSub?.('highlights')} className="text-[12px] font-semibold text-lime">See all</button>} />
+          <Card className="px-4"><ul>{hl.map((b) => <CommentaryItem key={b.seq} b={b} text={commentText(b, commentary[b.seq])} />)}</ul></Card>
+        </>
+      )}
 
       <SummaryCard cycle={meta.cycle} />
 
-      <InsightCard line={line} source={source} facts={facts} />
     </div>
   );
 }

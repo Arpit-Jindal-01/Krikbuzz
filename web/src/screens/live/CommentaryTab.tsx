@@ -1,12 +1,12 @@
 import { ArrowUp, MessageSquareText } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { BallChip } from '../../components/ui/Cricket';
 import { EmptyState, Skeleton } from '../../components/ui/Feedback';
 import { Chip } from '../../components/ui/Surface';
 import { cn } from '../../lib/cn';
-import { ballLabel, chipOf, describeBall, groupOvers } from '../../lib/derive';
+import { describeBall, groupOvers } from '../../lib/derive';
 import type { BallMsg } from '../../lib/realtime';
 import { useMatch, type CommentaryI18n } from '../../store/match';
+import { CommentaryItem } from './LiveSections';
 import { useSettings, type Lang } from '../../store/ui';
 
 type Filter = 'all' | 'wickets' | 'boundaries';
@@ -74,23 +74,7 @@ export function CommentaryTab() {
               <div className="num text-xs text-muted">{o.runs} runs{o.wickets ? ` · ${o.wickets} wkt` : ''} · {o.score}</div>
             </div>
             <ul>
-              {[...o.balls].reverse().map((b) => {
-                const tag = b.wicket ? 'WICKET' : b.runsBat === 6 ? 'SIX' : b.runsBat === 4 ? 'FOUR' : null;
-                return (
-                  <li key={b.seq} className={cn('flex gap-3 border-b border-line/50 py-3', b.seq === lastLiveSeq && 'animate-fade-up')}>
-                    <div className="flex w-10 shrink-0 flex-col items-center gap-1.5">
-                      <span className="num text-[11px] text-muted">{ballLabel(b)}</span>
-                      <BallChip value={chipOf(b)} size="sm" />
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      {tag && (
-                        <span className={cn('mb-1 inline-block rounded px-1.5 py-0.5 text-[10px] font-bold tracking-wider', b.wicket ? 'bg-wicket/20 text-wicket' : 'bg-brand/20 text-brand')}>{tag}</span>
-                      )}
-                      <p className="text-[14px] leading-snug">{textFor(b, commentary[b.seq], lang)}</p>
-                    </div>
-                  </li>
-                );
-              })}
+              {[...o.balls].reverse().map((b) => <CommentaryItem key={b.seq} b={b} text={textFor(b, commentary[b.seq], lang)} fresh={b.seq === lastLiveSeq} />)}
             </ul>
           </section>
         ))}
