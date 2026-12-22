@@ -12,6 +12,7 @@ import { ReactionAggregator } from './services/chat.js';
 import { SlidingWindow } from './services/limiter.js';
 import { askRoutes } from './routes/ask.js';
 import { chatRoutes } from './routes/chat.js';
+import { fanzoneRoutes } from './routes/fanzone.js';
 import { pushRoutes } from './routes/push.js';
 import { realRoutes } from './routes/real.js';
 import { RealMatchService } from './services/realMatches.js';
@@ -76,6 +77,7 @@ export async function buildApp(opts: AppOptions = {}): Promise<FastifyInstance> 
     await app.register(matchRoutes);
     await app.register(predictionRoutes);
     await app.register(chatRoutes);
+    await app.register(fanzoneRoutes);
     await app.register(pushRoutes);
     await app.register(realRoutes);
     await app.register(askRoutes);

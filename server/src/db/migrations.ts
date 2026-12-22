@@ -130,4 +130,20 @@ CREATE TABLE kv (
 );
 `,
   },
+  {
+    id: '005_fanzone',
+    sql: `
+ALTER TABLE users ADD COLUMN fav_team text REFERENCES teams(id);
+ALTER TABLE chat_messages ADD COLUMN reply_to bigint REFERENCES chat_messages(id);
+CREATE INDEX chat_reply_idx ON chat_messages (reply_to);
+CREATE TABLE chat_reactions (
+  message_id bigint NOT NULL REFERENCES chat_messages(id) ON DELETE CASCADE,
+  user_id uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  kind text NOT NULL CHECK (kind IN ('like','fire','wow')),
+  created_at timestamptz NOT NULL DEFAULT now(),
+  PRIMARY KEY (message_id, user_id, kind)
+);
+CREATE INDEX chat_reactions_user_idx ON chat_reactions (user_id);
+`,
+  },
 ];

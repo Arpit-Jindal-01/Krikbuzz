@@ -2,8 +2,10 @@ import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
 import { badRequest, notFound } from '../errors.js';
 import { matchExists } from '../services/balls.js';
-import { REACTION_KINDS, RateLimited, listChat, postChat } from '../services/chat.js';
+import { MSG_REACTIONS, REACTION_KINDS, RateLimited, listChat, listReplies, postChat, toggleReaction } from '../services/chat.js';
 import { SlidingWindow } from '../services/limiter.js';
+import { topicsFor } from '../services/fanzone.js';
+import { resolveUser } from '../auth/guard.js';
 
 const react = z.object({ kind: z.enum(REACTION_KINDS), n: z.number().int().min(1).max(20).default(1) });
 
@@ -24,6 +26,7 @@ export async function chatRoutes(app: FastifyInstance) {
         req.params.id,
         { id: req.user!.id, name: req.user!.name },
         text,
+        (req.body as { replyTo?: unknown } | undefined)?.replyTo,
       );
       return reply.status(201).send({ message });
     } catch (e) {
@@ -37,14 +40,37 @@ export async function chatRoutes(app: FastifyInstance) {
     }
   });
 
-  app.get<{ Params: { id: string }; Querystring: { before?: string; limit?: string } }>('/api/matches/:id/chat', async (req) => {
+  app.get<{ Params: { id: string }; Querystring: { before?: string; limit?: string; topic?: string } }>('/api/matches/:id/chat', async (req) => {
     await need(req.params.id);
     const before = req.query.before === undefined ? undefined : Number(req.query.before);
     const limit = req.query.limit === undefined ? undefined : Number(req.query.limit);
     if ((before !== undefined && !Number.isInteger(before)) || (limit !== undefined && !Number.isInteger(limit))) {
       throw badRequest('before and limit must be integers', 'validation_error');
     }
-    return { messages: await listChat(app.db, req.params.id, { before, limit }) };
+    let topic: string | undefined;
+    if (req.query.topic) {
+      topic = (await topicsFor(app.db, req.params.id)).find((t) => t.id === req.query.topic)?.pattern;
+      if (!topic) throw badRequest('Unknown topic', 'unknown_topic');
+    }
+    const viewer = (await resolveUser(app, req))?.id ?? null;
+    return { messages: await listChat(app.db, req.params.id, { before, limit, topic, viewer }) };
+  });
+
+  app.get<{ Params: { id: string; mid: string } }>('/api/matches/:id/chat/:mid/replies', async (req) => {
+    await need(req.params.id);
+    const mid = Number(req.params.mid);
+    if (!Number.isInteger(mid)) throw badRequest('Invalid message id', 'validation_error');
+    const viewer = (await resolveUser(app, req))?.id ?? null;
+    return { messages: await listReplies(app.db, req.params.id, mid, viewer) };
+  });
+
+  app.post<{ Params: { id: string; mid: string } }>('/api/matches/:id/chat/:mid/reactions', { preHandler: app.authenticate }, async (req, reply) => {
+    await need(req.params.id);
+    const parsed = z.object({ kind: z.enum(MSG_REACTIONS) }).safeParse(req.body);
+    const mid = Number(req.params.mid);
+    if (!parsed.success || !Number.isInteger(mid)) throw badRequest('Body must be {kind: "like"|"fire"|"wow"}', 'validation_error');
+    if (reactLimiter.hit(req.user!.id) > 0) return reply.status(429).send({ error: 'Slow down', code: 'rate_limited' });
+    return toggleReaction({ db: app.db, bus: app.bus }, req.params.id, req.user!.id, mid, parsed.data.kind);
   });
 
   app.post<{ Params: { id: string } }>('/api/matches/:id/react', { preHandler: app.authenticate }, async (req, reply) => {

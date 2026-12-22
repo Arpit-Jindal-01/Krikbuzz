@@ -33,6 +33,7 @@
   --animate-fade-up: fade-up 300ms var(--ease-out-expo) both;
   --animate-fade-in: fade-in 200ms ease-out both;
   --animate-pop: pop 250ms var(--ease-out-expo) both;
+  --animate-msg-in: msg-in 280ms var(--ease-out-expo) both;
   --animate-shimmer: shimmer 1.4s linear infinite;
   --animate-pulse-live: pulse-live 1.8s ease-out infinite;
   --animate-logo: logo-reveal 900ms var(--ease-out-expo) both;
@@ -52,6 +53,10 @@
 @keyframes fade-up {
   from { opacity: 0; transform: translateY(10px); }
   to { opacity: 1; transform: none; }
+}
+@keyframes msg-in {
+  from { opacity: 0; transform: translateY(8px); background: rgb(199 243 107 / 0.08); }
+  to { opacity: 1; transform: none; background: transparent; }
 }
 @keyframes fade-in {
   from { opacity: 0; }

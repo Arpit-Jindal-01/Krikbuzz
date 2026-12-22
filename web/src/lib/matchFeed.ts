@@ -75,8 +75,8 @@ export function useMatchFeed(matchId: string, attempt = 0) {
             usePredict.getState().onPhase(msg as never);
           } else if (msg.type === 'chat' && typeof msg.id === 'number') {
             useChat.getState().onChat(msg as never, (msg as { userId?: string }).userId === useAuth.getState().user?.id);
-          } else if (msg.type === 'reactions') {
-            if (!useSettings.getState().lite) useChat.getState().onReactions(msg as never);
+          } else if (msg.type === 'chat_reaction' && typeof msg.messageId === 'number') {
+            useChat.getState().onMessageReaction(msg.messageId, msg.reactions as never);
           } else if (msg.type === 'prediction_scored') {
             usePredict.getState().onScored(msg as never);
             if (msg.userId === useAuth.getState().user?.id) {
