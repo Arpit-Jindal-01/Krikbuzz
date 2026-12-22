@@ -43,7 +43,7 @@ export class PlayerPhotoService {
 
   async get(name: string): Promise<PlayerPhoto | null> {
     const key = norm(name);
-    const row = await this.db.query<{ value: Cached }>('SELECT value FROM kv WHERE key=$1', [`pphoto2:${key}`]);
+    const row = await this.db.query<{ value: Cached }>('SELECT value FROM kv WHERE key=$1', [`pphoto3:${key}`]);
     const c = row.rows[0]?.value;
     if (c && Date.now() - c.at < (c.photo ? HIT_TTL : MISS_TTL)) return c.photo;
     let p = this.inflight.get(key);
@@ -52,7 +52,7 @@ export class PlayerPhotoService {
         .then(async (photo) => {
           await this.db.query(
             `INSERT INTO kv (key, value) VALUES ($1, $2) ON CONFLICT (key) DO UPDATE SET value=$2, updated_at=now()`,
-            [`pphoto2:${key}`, JSON.stringify({ photo, at: Date.now() } satisfies Cached)],
+            [`pphoto3:${key}`, JSON.stringify({ photo, at: Date.now() } satisfies Cached)],
           );
           return photo;
         })
@@ -73,6 +73,8 @@ export class PlayerPhotoService {
         }
         if (!r.ok) throw new Error(String(r.status));
         const out = await r.json();
+        // MediaWiki reports throttling and faults inside a 200 body: that is a failure to retry later, never a "no photo" answer.
+        if (out?.error) throw new Error(`api_error:${out.error.code ?? 'unknown'}`);
         if (this.gapMs) await new Promise((res) => setTimeout(res, this.gapMs));
         return out;
       }

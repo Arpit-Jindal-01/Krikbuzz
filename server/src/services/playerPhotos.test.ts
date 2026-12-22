@@ -36,6 +36,15 @@ describe('PlayerPhotoService', () => {
     expect(await new PlayerPhotoService(db.db, stub({ search: [hit], claims: { ...good, P106: [] } }).f, 0).get('Not Cricketer')).toBeNull();
     expect(await new PlayerPhotoService(db.db, stub({ search: [hit], claims: good, license: 'All rights reserved' }).f, 0).get('Closed Licence')).toBeNull();
   });
+  it('does not cache API-level errors as "no photo"', async () => {
+    let n = 0;
+    const f = (() => { n++; return resp({ error: { code: 'ratelimited' } }); }) as unknown as typeof fetch;
+    const svc = new PlayerPhotoService(db.db, f, 0);
+    expect(await svc.get('Err Case')).toBeNull();
+    const first = n;
+    expect(await svc.get('Err Case')).toBeNull();
+    expect(n).toBeGreaterThan(first); // asked again, because nothing was cached
+  });
   it('validates names', () => {
     expect(PlayerPhotoService.valid('Virat Kohli')).toBe(true);
     expect(PlayerPhotoService.valid('x; DROP TABLE')).toBe(false);
