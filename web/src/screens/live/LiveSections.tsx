@@ -36,9 +36,8 @@ export function CommentaryItem({ b, text, fresh }: { b: BallMsg; text: string; f
         <BallChip value={chipOf(b)} size="sm" />
       </div>
       <div className="min-w-0 flex-1">
-        <p className="text-[12px] text-muted">{b.bowler} to {b.batter}</p>
-        <p className="mt-0.5 text-[14px] leading-snug">
-          <b className={cn('mr-1.5', tag ? (b.wicket ? 'text-wicket' : b.runsBat === 6 ? 'text-lime' : 'text-[#7cbcff]') : 'text-ink')}>{outcome}{tag ? '' : ','}</b>
+        <p className="text-[14px] leading-snug">
+          {tag && <b className={cn('mr-1.5 text-[12px] tracking-wider', b.wicket ? 'text-wicket' : b.runsBat === 6 ? 'text-lime' : 'text-[#7cbcff]')}>{outcome}</b>}
           {text}
         </p>
       </div>
