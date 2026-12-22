@@ -17,9 +17,9 @@ export function HighlightsTab() {
   return (
     <div className="px-4 pb-6">
       <div className="mb-2 flex gap-2 text-[12px]">
-        <span className="rounded-full bg-lime px-3 py-1 font-bold text-on-brand">{sixes} sixes</span>
-        <span className="rounded-full bg-[#4da3ff]/20 px-3 py-1 font-bold text-[#7cbcff]">{fours} fours</span>
-        <span className="rounded-full bg-wicket/20 px-3 py-1 font-bold text-wicket">{wkts} wickets</span>
+        <span className="rounded-full bg-lime px-3 py-1 font-bold text-on-brand">{sixes} six{sixes === 1 ? '' : 'es'}</span>
+        <span className="rounded-full bg-[#4da3ff]/20 px-3 py-1 font-bold text-[#7cbcff]">{fours} four{fours === 1 ? '' : 's'}</span>
+        <span className="rounded-full bg-wicket/20 px-3 py-1 font-bold text-wicket">{wkts} wicket{wkts === 1 ? '' : 's'}</span>
       </div>
       <ul>{items.map((b) => <CommentaryItem key={b.seq} b={b} text={commentText(b, commentary[b.seq])} fresh={b.seq === lastLiveSeq} />)}</ul>
     </div>

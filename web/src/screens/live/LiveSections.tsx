@@ -57,7 +57,7 @@ export function KeyStats({ card, groups }: { card: Scorecard; groups: OverGroup[
   if (p) rows.push(['Partnership', `${p.runs} (${p.balls})`, p.batters.join(' & ')]);
   if (lastW) rows.push(['Last wicket', lastW.player, `${lastW.runs}/${lastW.wicketNo} at ${lastW.overs} ov`]);
   if (last5.length) rows.push([`Last ${last5.length} over${last5.length === 1 ? '' : 's'}`, `${last5.reduce((n, o) => n + o.runs, 0)} runs`, `${last5.reduce((n, o) => n + o.wickets, 0)} wkt · ${last5.map((o) => o.runs).join(' · ')}`]);
-  rows.push(['Boundaries', `${fours} fours · ${sixes} sixes`]);
+  rows.push(['Boundaries', `${fours} four${fours === 1 ? '' : 's'} · ${sixes} six${sixes === 1 ? '' : 'es'}`]);
   if (card.extras.total) rows.push(['Extras', String(card.extras.total), `${card.extras.wides}w ${card.extras.noBalls}nb ${card.extras.byes}b ${card.extras.legByes}lb`]);
   return (
     <Card className="overflow-hidden">
