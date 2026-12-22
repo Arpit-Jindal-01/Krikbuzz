@@ -31,7 +31,7 @@ describe('player photos API', () => {
     expect((await app.inject({ method: 'GET', url: '/api/players/photo?name=' })).statusCode).toBe(400);
   });
   it('seeded demo squads use real player names', async () => {
-    const r = await app.inject({ method: 'GET', url: '/api/matches/demo/squads' });
+    const r = await app.inject({ method: 'GET', url: '/api/matches/demo' });
     const names = JSON.stringify(r.json());
     expect(names).toContain('Virat Kohli');
     expect(names).not.toContain('Kohlie');
