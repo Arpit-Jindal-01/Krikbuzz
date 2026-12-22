@@ -10,7 +10,7 @@ import { useNav } from '../../store/ui';
 import { TeamCrest } from '../ui/Cricket';
 
 /**
- * Persistent match strip above the tab bar on Predict, Fans and Ask: the score never leaves the screen,
+ * Persistent match strip above the tab bar on Predict and Ask: the score never leaves the screen,
  * one tap returns to the live centre, and the pill shows the one thing worth doing next (call the over).
  */
 export function MiniPlayer() {
@@ -23,7 +23,7 @@ export function MiniPlayer() {
   const { open, mine, skew } = usePredict();
   const viewers = useLive((s) => s.viewers);
   const now = useNow(500);
-  if (!meta || !balls.length || !['predict', 'fans', 'ask'].includes(tab)) return null;
+  if (!meta || !balls.length || !['predict', 'ask'].includes(tab)) return null;
 
   const last = balls[balls.length - 1];
   const bat = last.innings === 1 ? meta.battingFirst : meta.teams.a.id === meta.battingFirst ? meta.teams.b.id : meta.teams.a.id;
