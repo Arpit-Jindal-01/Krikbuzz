@@ -1,5 +1,9 @@
 import { useCallback, useEffect, useState } from 'react';
 import { TeamFlag } from '../../components/ui/TeamFlag';
+import { PhotoCredit, PlayerPhoto } from '../../components/ui/Player';
+
+/** Scorecard names carry markers such as "(c)" or a dagger; the photo lookup wants the bare name. */
+const bare = (n: string) => n.replace(/\(.*?\)|[†*]/g, '').replace(/\s+/g, ' ').trim();
 import { Skeleton } from '../../components/ui/Feedback';
 import { TopBar } from '../../components/ui/Nav';
 import { Card, Chip, SectionTitle } from '../../components/ui/Surface';
@@ -100,9 +104,12 @@ export function RealMatchScreen() {
                 </div>
                 {cur.batting.map((b) => (
                   <div key={b.name} className="grid grid-cols-[1fr_34px_34px_28px_28px_44px] items-center gap-1 border-b border-line/60 px-3 py-2 last:border-0">
-                    <div className="min-w-0">
-                      <div className="truncate text-[13.5px] font-medium">{b.name}</div>
-                      <div className="truncate text-[11px] text-muted">{b.how}</div>
+                    <div className="flex min-w-0 items-center gap-2">
+                      <PlayerPhoto name={bare(b.name)} size={28} />
+                      <div className="min-w-0">
+                        <div className="truncate text-[13.5px] font-medium">{b.name}</div>
+                        <div className="truncate text-[11px] text-muted">{b.how}</div>
+                      </div>
                     </div>
                     <span className="num text-right text-[14px] font-bold">{b.runs}</span>
                     <span className="num text-right text-[12px] text-muted">{b.balls}</span>
@@ -123,7 +130,7 @@ export function RealMatchScreen() {
                   </div>
                   {cur.bowling.map((b) => (
                     <div key={b.name} className="grid grid-cols-[1fr_34px_28px_34px_28px_44px] items-center gap-1 border-b border-line/60 px-3 py-2 last:border-0">
-                      <span className="truncate text-[13.5px] font-medium">{b.name}</span>
+                      <span className="flex min-w-0 items-center gap-2"><PlayerPhoto name={bare(b.name)} size={28} /><span className="truncate text-[13.5px] font-medium">{b.name}</span></span>
                       <span className="num text-right text-[12px] text-muted">{b.overs}</span>
                       <span className="num text-right text-[12px] text-muted">{b.maidens}</span>
                       <span className="num text-right text-[12px] text-muted">{b.runs}</span>
@@ -137,6 +144,7 @@ export function RealMatchScreen() {
           </>
         )}
 
+        {innings && innings.length > 0 && <PhotoCredit />}
         {updatedAt && <p className="text-center text-[11px] text-muted">Scorecard updated {ago(updatedAt)}. The free data feed can leave out batters or innings.</p>}
       </div>
     </>
