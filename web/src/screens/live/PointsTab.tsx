@@ -30,11 +30,11 @@ export function PointsTab() {
         <table className="w-full table-fixed text-[13px]">
           <thead>
             <tr className="text-[10px] uppercase tracking-wider text-muted">
-              <th className="w-6 py-2 pl-4 text-left">#</th>
+              <th className="w-10 py-2 pl-4 text-left">#</th>
               <th className="py-2 text-left">Team</th>
-              {['P', 'W', 'L', 'T'].map((h) => <th key={h} className="w-7 py-2 text-right">{h}</th>)}
-              <th className="w-14 py-2 text-right">NRR</th>
-              <th className="w-10 py-2 pr-4 text-right">Pts</th>
+              {['P', 'W', 'L', 'T'].map((h) => <th key={h} className="w-8 py-2 text-right">{h}</th>)}
+              <th className="w-[68px] py-2 text-right">NRR</th>
+              <th className="w-12 py-2 pr-4 text-right">Pts</th>
             </tr>
           </thead>
           <tbody>
@@ -42,7 +42,7 @@ export function PointsTab() {
               const t = team(r.teamId);
               return (
                 <tr key={r.teamId} className="border-t border-line/60">
-                  <td className="num py-3 pl-4 text-muted">{i + 1}</td>
+                  <td className="num py-3 pl-4 text-left text-muted">{i + 1}</td>
                   <td className="py-3"><span className="flex items-center gap-2"><TeamCrest short={t.short} color={t.color} size={24} /><span className="truncate font-semibold">{t.short}</span></span></td>
                   <td className="num py-3 text-right">{r.played}</td>
                   <td className="num py-3 text-right">{r.won}</td>
