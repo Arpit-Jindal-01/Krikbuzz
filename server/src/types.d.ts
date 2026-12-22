@@ -23,6 +23,7 @@ declare module 'fastify' {
     /** Set when several instances share Redis: only the leader drives the simulator. Null when single-instance. */
     push: import('./services/push.js').PushService;
     realMatches: import('./services/realMatches.js').RealMatchService;
+    news: import('./services/news.js').NewsService;
     isLeader: (() => boolean) | null;
     ai: AiClient;
     bus: Bus | null;

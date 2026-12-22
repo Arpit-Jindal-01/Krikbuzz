@@ -1,4 +1,5 @@
 import { useEffect, type CSSProperties } from 'react';
+import { useFxAllowed } from '../lib/fxScope';
 import { useFx, type Fx } from '../store/fx';
 
 const DURATION = { six: 1300, four: 950, wicket: 1400 } as const;
@@ -93,9 +94,12 @@ function Effect({ fx }: { fx: Fx }) {
 /** Decorative only: the score is already on screen before this mounts. */
 export function Celebrations() {
   const current = useFx((s) => s.current);
+  const allowed = useFxAllowed();
+  // Elsewhere the effect is skipped, not queued, so it never replays later on the wrong screen.
+  useEffect(() => { if (current && !allowed) useFx.getState().next(); }, [current, allowed]);
   return (
     <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-30">
-      {current && <Effect key={current.id} fx={current} />}
+      {current && allowed && <Effect key={current.id} fx={current} />}
     </div>
   );
 }

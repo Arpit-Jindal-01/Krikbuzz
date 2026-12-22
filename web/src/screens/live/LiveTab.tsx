@@ -5,6 +5,7 @@ import { EmptyState, Skeleton } from '../../components/ui/Feedback';
 import { Card } from '../../components/ui/Surface';
 import { battingTeamOf, currentInnings, describeBall, groupOvers, inningsBalls, liveView, resultOf } from '../../lib/derive';
 import { useFx } from '../../store/fx';
+import { useFxAllowed } from '../../lib/fxScope';
 import { useMatch } from '../../store/match';
 import { cn } from '../../lib/cn';
 import { Clock, MessageCircle, Sparkles } from 'lucide-react';
@@ -47,7 +48,8 @@ export function LiveTab({ setSub }: { setSub?: (s: 'commentary' | 'highlights') 
   const goTab = useNav((n) => n.go);
   const viewers = useLive((l) => l.viewers);
   const { meta, balls, commentary, lastLiveSeq } = useMatch();
-  const fxKind = useFx((f) => f.current?.kind);
+  const allowed = useFxAllowed();
+  const fxKind = useFx((f) => (allowed ? f.current?.kind : undefined));
   const innings = currentInnings(balls);
   const inn = useMemo(() => inningsBalls(balls, innings), [balls, innings]);
   const last = balls[balls.length - 1];

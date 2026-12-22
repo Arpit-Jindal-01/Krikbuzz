@@ -1,3 +1,4 @@
+import { computeStandings } from '../services/standings.js';
 import type { FastifyInstance } from 'fastify';
 import { scoreboard, type Scoreboard, type ScoreConfig } from '@krik/shared';
 import type { Db } from '../db/index.js';
@@ -92,6 +93,12 @@ export async function matchRoutes(app: FastifyInstance) {
   app.get<{ Params: { id: string } }>('/api/matches/:id/summary', async (req) => {
     if (!(await matchExists(app.db, req.params.id))) throw notFound('Match not found', 'match_not_found');
     return { summaries: await loadSummaries(app.db, req.params.id) };
+  });
+
+  app.get<{ Params: { id: string } }>('/api/matches/:id/standings', async (req) => {
+    const st = await computeStandings(app.db, req.params.id);
+    if (!st) throw notFound('Match not found', 'match_not_found');
+    return st;
   });
 
   app.get<{ Params: { id: string } }>('/api/matches/:id', async (req) => {

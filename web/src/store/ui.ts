@@ -8,8 +8,11 @@ interface NavState {
   stacks: Record<Tab, SubScreen[]>;
   visited: Tab[];
   /** One-shot hint for the next screen to open: a Live sub-tab or a Predict tab. */
-  intent: { liveSub?: 'info' | 'live' | 'scorecard' | 'squads' | 'overs' | 'graphs' | 'highlights' | 'commentary'; predictTab?: 'arena' | 'board' };
+  intent: { liveSub?: 'info' | 'live' | 'scorecard' | 'squads' | 'overs' | 'graphs' | 'highlights' | 'commentary' | 'points' | 'news'; predictTab?: 'arena' | 'board' };
   setIntent: (i: NavState['intent']) => void;
+  /** The Live Match Centre sub-tab currently shown (celebrations only play on 'live'). */
+  liveSub: string;
+  setLiveSub: (s: string) => void;
   go: (t: Tab) => void;
   push: (s: SubScreen) => void;
   pop: () => void;
@@ -24,6 +27,8 @@ export const useNav = create<NavState>((set) => ({
   visited: ['home'],
   intent: {},
   setIntent: (intent) => set({ intent }),
+  liveSub: 'live',
+  setLiveSub: (liveSub) => set({ liveSub }),
   go: (tab) => set((s) => ({ tab, visited: s.visited.includes(tab) ? s.visited : [...s.visited, tab] })),
   push: (sub) => set((s) => ({ stacks: { ...s.stacks, [s.tab]: [...s.stacks[s.tab], sub] } })),
   pop: () => set((s) => ({ stacks: { ...s.stacks, [s.tab]: s.stacks[s.tab].slice(0, -1) } })),

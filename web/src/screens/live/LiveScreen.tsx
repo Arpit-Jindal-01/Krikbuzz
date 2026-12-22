@@ -10,6 +10,8 @@ import { useMatch } from '../../store/match';
 import { useNav } from '../../store/ui';
 import { CommentaryTab } from './CommentaryTab';
 import { InfoTab } from './InfoTab';
+import { NewsTab } from './NewsTab';
+import { PointsTab } from './PointsTab';
 import { GraphsTab } from './GraphsTab';
 import { HighlightsTab } from './HighlightsTab';
 import { LiveTab } from './LiveTab';
@@ -17,8 +19,8 @@ import { OversTab } from './OversTab';
 import { ScorecardTab } from './ScorecardTab';
 import { SquadsTab } from './SquadsTab';
 
-type Sub = 'info' | 'live' | 'scorecard' | 'squads' | 'overs' | 'graphs' | 'highlights' | 'commentary';
-const SUBS: [Sub, string][] = [['info', 'Info'], ['live', 'Live'], ['scorecard', 'Scorecard'], ['squads', 'Squads'], ['overs', 'Overs'], ['graphs', 'Graphs'], ['highlights', 'Highlights'], ['commentary', 'Commentary']];
+type Sub = 'info' | 'live' | 'scorecard' | 'squads' | 'points' | 'overs' | 'graphs' | 'highlights' | 'commentary' | 'news';
+const SUBS: [Sub, string][] = [['info', 'Info'], ['live', 'Live'], ['scorecard', 'Scorecard'], ['squads', 'Squads'], ['points', 'Points Table'], ['overs', 'Overs'], ['graphs', 'Graphs'], ['highlights', 'Highlights'], ['commentary', 'Commentary'], ['news', 'News']];
 
 function StatusPill({ status, viewers }: { status: string; viewers: number }) {
   if (status === 'live') return <span className="flex shrink-0 items-center gap-1.5 rounded-full bg-wicket/15 px-2.5 py-1 text-[10px] font-bold tracking-wider text-wicket"><span className="size-1.5 animate-pulse-live rounded-full bg-wicket" />LIVE · PRACTICE{viewers > 0 && <span className="font-medium opacity-80">· {viewers}</span>}</span>;
@@ -41,6 +43,7 @@ export function LiveScreen() {
     setSeen((v) => (v.includes(intent.liveSub as Sub) ? v : [...v, intent.liveSub as Sub]));
     useNav.getState().setIntent({});
   }, [intent.liveSub]);
+  useEffect(() => { useNav.getState().setLiveSub(sub); return () => useNav.getState().setLiveSub('live'); }, [sub]);
   const go = (s: Sub) => {
     setSub(s);
     requestAnimationFrame(() => document.querySelector('[role=tab][aria-selected=true]')?.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' }));
@@ -90,7 +93,7 @@ export function LiveScreen() {
             {id === 'commentary' ? (
               <CommentaryTab />
             ) : (
-              <div className="scroll-y min-h-0 flex-1">{id === 'info' ? <InfoTab /> : id === 'live' ? <LiveTab setSub={go} /> : id === 'graphs' ? <GraphsTab /> : id === 'highlights' ? <HighlightsTab /> : id === 'squads' ? <SquadsTab /> : id === 'overs' ? <OversTab /> : <ScorecardTab />}</div>
+              <div className="scroll-y min-h-0 flex-1">{id === 'info' ? <InfoTab /> : id === 'points' ? <PointsTab /> : id === 'news' ? <NewsTab /> : id === 'live' ? <LiveTab setSub={go} /> : id === 'graphs' ? <GraphsTab /> : id === 'highlights' ? <HighlightsTab /> : id === 'squads' ? <SquadsTab /> : id === 'overs' ? <OversTab /> : <ScorecardTab />}</div>
             )}
           </div>
         ))

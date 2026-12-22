@@ -14,7 +14,6 @@ import type { Bucket } from '../../lib/types';
 import { useAsk } from '../../store/ask';
 import { useAuth } from '../../store/auth';
 import { useChat } from '../../store/chat';
-import { useFx } from '../../store/fx';
 import { useLive } from '../../store/live';
 import { useMatch } from '../../store/match';
 import { useNotifs } from '../../store/notifs';
@@ -244,8 +243,8 @@ function QuickAccess() {
 function Featured() {
   const { meta, balls, error, retry, commentary } = useMatch();
   const go = useNav((s) => s.go);
-  const fxKind = useFx((f) => f.current?.kind);
-  const fxKey = useFx((f) => f.current?.id ?? 0);
+  const fxKind: undefined = undefined; // celebrations are limited to the Live and Fan Zone screens
+  const fxKey = 0;
   const view = useMemo(() => {
     if (!meta) return null;
     const last = balls[balls.length - 1];

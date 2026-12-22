@@ -15,6 +15,7 @@ import { chatRoutes } from './routes/chat.js';
 import { pushRoutes } from './routes/push.js';
 import { realRoutes } from './routes/real.js';
 import { RealMatchService } from './services/realMatches.js';
+import { NewsService } from './services/news.js';
 import { PushService } from './services/push.js';
 import { authRoutes } from './routes/auth.js';
 import { matchRoutes } from './routes/matches.js';
@@ -31,6 +32,7 @@ export interface AppOptions {
   isLeader?: () => boolean;
   push?: PushService;
   realMatches?: RealMatchService;
+  news?: NewsService;
   /** Override for tests: chat sliding window. Default 5 messages / 10s per user. */
   chatLimiter?: SlidingWindow;
   webDist?: string;
@@ -61,6 +63,7 @@ export async function buildApp(opts: AppOptions = {}): Promise<FastifyInstance> 
     app.decorate('isLeader', opts.isLeader ?? null);
     app.decorate('push', opts.push ?? new PushService(opts.db, (opts.config ?? loadConfig({ JWT_SECRET: 'x' })).vapid));
     app.decorate('realMatches', opts.realMatches ?? new RealMatchService(opts.db, undefined));
+    app.decorate('news', opts.news ?? new NewsService());
     app.decorate('ai', opts.ai ?? new AiClient([]));
     app.decorate('bus', opts.bus ?? null);
     app.decorate('chatLimiter', opts.chatLimiter ?? new SlidingWindow(5, 10_000));

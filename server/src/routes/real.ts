@@ -9,6 +9,8 @@ export async function realRoutes(app: FastifyInstance) {
     return { enabled: true, matches: snap?.matches ?? [], updatedAt: snap?.fetchedAt ?? null };
   });
 
+  app.get('/api/news', async () => app.news.get());
+
   app.get('/api/real-matches/schedule', async () => {
     if (!app.realMatches.enabled) return { enabled: false, matches: [], updatedAt: null };
     const snap = await app.realMatches.getSchedule();
