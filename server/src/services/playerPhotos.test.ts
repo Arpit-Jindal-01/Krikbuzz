@@ -12,7 +12,7 @@ function stub(opts: { search: unknown[]; claims?: unknown; license?: string }) {
   const f = ((url: string) => {
     calls.push(url);
     if (url.includes('wbsearchentities')) return resp({ search: opts.search });
-    if (url.includes('wbgetentities')) return resp({ entities: { Q1: { claims: opts.claims } } });
+    if (url.includes('wbgetentities')) return resp({ entities: Object.fromEntries((opts.search as { id: string }[]).map((h) => [h.id, { claims: opts.claims }])) });
     return resp({ query: { pages: { 1: { imageinfo: [{ thumburl: 'https://upload.wikimedia.org/x/240px-a.jpg', descriptionurl: 'https://commons.wikimedia.org/wiki/File:a.jpg', extmetadata: { LicenseShortName: { value: opts.license ?? 'CC BY-SA 4.0' }, Artist: { value: '<a href="#">Jane Doe</a>' } } }] } } } });
   }) as unknown as typeof fetch;
   return { f, calls };

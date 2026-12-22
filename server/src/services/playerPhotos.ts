@@ -16,7 +16,9 @@ const MISS_TTL = 7 * 86_400_000;
 const CRICKETER = 'Q12299841';
 const WD = 'https://www.wikidata.org/w/api.php';
 const COMMONS = 'https://commons.wikimedia.org/w/api.php';
-const UA = { 'user-agent': 'KrikbuzzLive/1.0 (cricket fan app)' };
+const UA = { 'user-agent': 'KrikbuzzLive/1.0 (https://krikbuzz-production.up.railway.app; cricket fan app)' };
+/** Wikidata country items for the nations in our squads, used only to tell apart two cricketers with the same name. */
+const COUNTRY: Record<string, string> = { india: 'Q668', australia: 'Q408', england: 'Q21', 'new zealand': 'Q664', 'south africa': 'Q258', pakistan: 'Q843', 'sri lanka': 'Q854', bangladesh: 'Q902', afghanistan: 'Q889' };
 const norm = (n: string) => n.trim().replace(/\s+/g, ' ').toLowerCase();
 const strip = (h: string) => h.replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#039;|&#39;/g, "'").replace(/\s+/g, ' ').trim();
 const OPEN_LICENSE = /^(cc[ -]|cc0|public domain|pd[ -]|godl)/i; // CC family, public domain, India's Government Open Data Licence (attribution)
@@ -26,7 +28,7 @@ export class PlayerPhotoService {
   private inflight = new Map<string, Promise<PlayerPhoto | null>>();
   private queue: Promise<unknown> = Promise.resolve();
   /** Wikimedia asks API clients to go gently: one request at a time, spaced out. */
-  constructor(private readonly db: Db, private readonly f: typeof fetch = fetch, private readonly gapMs = 400) {}
+  constructor(private readonly db: Db, private readonly f: typeof fetch = fetch, private readonly gapMs = 700) {}
 
   /** Resolve a list of names in the background (squads), one at a time, so first visits find them cached. */
   async prewarm(names: string[]): Promise<void> {
@@ -62,11 +64,18 @@ export class PlayerPhotoService {
 
   private json(url: string): Promise<any> {
     const run = async () => {
-      const r = await this.f(url, { headers: UA, signal: AbortSignal.timeout(8000) });
-      if (!r.ok) throw new Error(String(r.status));
-      const out = await r.json();
-      if (this.gapMs) await new Promise((res) => setTimeout(res, this.gapMs));
-      return out;
+      for (let attempt = 0; ; attempt++) {
+        const r = await this.f(url, { headers: UA, signal: AbortSignal.timeout(8000) });
+        if (r.status === 429 && attempt < 2) {
+          const wait = Math.min(20, Number(r.headers.get('retry-after')) || 5 * (attempt + 1));
+          await new Promise((res) => setTimeout(res, this.gapMs ? wait * 1000 : 0));
+          continue;
+        }
+        if (!r.ok) throw new Error(String(r.status));
+        const out = await r.json();
+        if (this.gapMs) await new Promise((res) => setTimeout(res, this.gapMs));
+        return out;
+      }
     };
     const p = this.queue.then(run, run);
     this.queue = p.catch(() => undefined);
@@ -75,15 +84,22 @@ export class PlayerPhotoService {
 
   private async resolve(name: string): Promise<PlayerPhoto | null> {
     const s = await this.json(`${WD}?action=wbsearchentities&search=${encodeURIComponent(name)}&language=en&type=item&limit=10&format=json`);
-    const hits = (s.search ?? []).filter((x: any) => norm(x.label ?? '') === norm(name) && /cricket/i.test(x.description ?? ''));
-    if (hits.length !== 1) return null; // none, or ambiguous
-    const id: string = hits[0].id;
-    const e = await this.json(`${WD}?action=wbgetentities&ids=${id}&props=claims&format=json`);
-    const claims = e.entities?.[id]?.claims ?? {};
-    const isCricketer = (claims.P106 ?? []).some((c: any) => c.mainsnak?.datavalue?.value?.id === CRICKETER);
-    const isHuman = (claims.P31 ?? []).some((c: any) => c.mainsnak?.datavalue?.value?.id === 'Q5');
+    // Candidates are chosen by what they ARE in Wikidata (a human whose occupation is cricketer), never by a description string.
+    const ids: string[] = (s.search ?? []).filter((x: any) => norm(x.label ?? '') === norm(name)).map((x: any) => x.id).slice(0, 6);
+    if (!ids.length) return null;
+    const e = await this.json(`${WD}?action=wbgetentities&ids=${ids.join('|')}&props=claims&format=json`);
+    const has = (claims: any, prop: string, id: string) => (claims?.[prop] ?? []).some((c: any) => c.mainsnak?.datavalue?.value?.id === id);
+    let cands = ids.map((id) => ({ id, claims: e.entities?.[id]?.claims })).filter((c) => has(c.claims, 'P106', CRICKETER) && has(c.claims, 'P31', 'Q5'));
+    if (cands.length > 1) {
+      // Same name, several cricketers: use the squad's country when we know it; otherwise show no photo rather than guess.
+      const team = (await this.db.query<{ name: string }>('SELECT t.name FROM players p JOIN teams t ON t.id = p.team_id WHERE p.name = $1 LIMIT 1', [name])).rows[0]?.name;
+      const q = team ? COUNTRY[team.toLowerCase()] : undefined;
+      cands = q ? cands.filter((c) => has(c.claims, 'P27', q) || has(c.claims, 'P1532', q)) : [];
+    }
+    if (cands.length !== 1) return null;
+    const { id, claims } = cands[0];
     const file: unknown = claims.P18?.[0]?.mainsnak?.datavalue?.value;
-    if (!isCricketer || !isHuman || typeof file !== 'string') return null;
+    if (typeof file !== 'string') return null;
     const c = await this.json(`${COMMONS}?action=query&titles=${encodeURIComponent(`File:${file}`)}&prop=imageinfo&iiprop=url|extmetadata&iiurlwidth=240&format=json`);
     const page = Object.values(c.query?.pages ?? {})[0] as any;
     const ii = page?.imageinfo?.[0];
