@@ -8,6 +8,8 @@ import type { RealMatch } from '../../store/real';
 import { useNav } from '../../store/ui';
 
 const utc = (iso: string) => new Date(/Z|[+-]\d\d:?\d\d$/.test(iso) ? iso : `${iso}Z`);
+const title = (n: string) => n.replace(/^tbc vs tbc,\s*/i, '');
+const known = (v: string) => !!v && !/^tbc\b/i.test(v.trim());
 const dayKey = (d: Date) => d.toDateString();
 const dayLabel = (d: Date) => d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: '2-digit', year: 'numeric' }).replace(/,/g, '').toUpperCase().replace(/^(\w+) (\w+) (\d+) (\d+)$/, '$1, $2 $3 $4');
 
@@ -53,8 +55,8 @@ export function ScheduleScreen() {
                 {d.items.map((m) => (
                   <div key={m.id} className="flex items-start justify-between gap-4 border-b border-line px-4 py-3.5">
                     <div className="min-w-0">
-                      <div className="text-[14px] font-semibold leading-snug">{m.name}</div>
-                      {m.venue && <div className="mt-0.5 truncate text-[12px] text-muted">{m.venue}</div>}
+                      <div className="text-[14px] font-semibold leading-snug">{title(m.name)}</div>
+                      {known(m.venue) && <div className="mt-0.5 truncate text-[12px] text-muted">{m.venue}</div>}
                     </div>
                     <div className="shrink-0 text-right">
                       <div className="text-[14px] font-medium">{utc(m.date).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}{dayKey(d.date) === today && <span className="text-muted"> (Today)</span>}</div>
