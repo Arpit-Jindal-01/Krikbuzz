@@ -1,4 +1,4 @@
-import { Bell, ChevronRight, MessageCircle, Target, Trophy } from 'lucide-react';
+import { Bell, CalendarDays, ChevronRight, MessageCircle, Target, Trophy } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { BallChip, Avatar, TeamCrest } from '../../components/ui/Cricket';
 import { ErrorState, Skeleton } from '../../components/ui/Feedback';
@@ -127,6 +127,7 @@ function MatchRow({ m }: { m: RealMatch }) {
 function RealMatches() {
   const [data, setData] = useState<{ matches: RealMatch[]; updatedAt: number | null } | null>(null);
   const [tab, setTab] = useState<Group | null>(null);
+  const push = useNav((n) => n.push);
   useEffect(() => {
     let off = false;
     const load = () => api<{ enabled: boolean; matches: RealMatch[]; updatedAt: number | null }>('/api/real-matches')
@@ -143,12 +144,15 @@ function RealMatches() {
   const list = data.matches.filter((m) => groupOf(m) === current);
   return (
     <div>
-      <div role="tablist" aria-label="Matches" className="flex gap-2">
+      <div role="tablist" aria-label="Matches" className="flex items-center gap-2 overflow-x-auto">
         {GROUPS.map((g) => (
           <button key={g.id} role="tab" aria-selected={current === g.id} onClick={() => setTab(g.id)} className={cn('rounded-full px-4 py-2 text-[13px] font-semibold transition-colors active:scale-95', current === g.id ? 'bg-brand text-white' : 'bg-surface text-muted ring-1 ring-line')}>
             {g.label}{counts[g.id] > 0 && <span className="ml-1.5 opacity-70">{counts[g.id]}</span>}
           </button>
         ))}
+        <button onClick={() => push('schedule')} className="ml-auto inline-flex items-center gap-1.5 rounded-full bg-surface px-3.5 py-2 text-[13px] font-semibold text-brand ring-1 ring-line active:scale-95">
+          <CalendarDays size={15} /> Schedule
+        </button>
       </div>
       <div className="mt-3 space-y-3">
         {list.length ? list.map((m) => <MatchRow key={m.id} m={m} />) : <Card className="p-5 text-center text-[13px] text-muted">{current === 'live' ? 'No live matches right now.' : current === 'upcoming' ? 'No upcoming matches listed.' : 'No recent results yet.'}</Card>}

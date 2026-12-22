@@ -18,9 +18,10 @@ import { NotificationsScreen } from './me/NotificationsScreen';
 import { ProfileScreen } from './me/ProfileScreen';
 import { SettingsScreen } from './me/SettingsScreen';
 import { RealMatchScreen } from './real/RealMatchScreen';
+import { ScheduleScreen } from './schedule/ScheduleScreen';
 import { PredictScreen } from './predict/PredictScreen';
 
-const SUBS: Partial<Record<SubScreen, () => ReactNode>> = { profile: ProfileScreen, notifications: NotificationsScreen, settings: SettingsScreen, realMatch: RealMatchScreen };
+const SUBS: Partial<Record<SubScreen, () => ReactNode>> = { profile: ProfileScreen, notifications: NotificationsScreen, settings: SettingsScreen, realMatch: RealMatchScreen, schedule: ScheduleScreen };
 
 const ROOTS: Record<Tab, () => ReactNode> = {
   home: HomeScreen,

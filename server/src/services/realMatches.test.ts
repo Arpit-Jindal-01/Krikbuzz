@@ -2,7 +2,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { buildApp } from '../app.js';
 import type { Db } from '../db/index.js';
 import { createTestDb } from '../test/helpers.js';
-import { normalize, normalizeScorecard, POLL_MS, RealMatchService } from './realMatches.js';
+import { normalize, normalizeScorecard, normalizeSchedule, POLL_MS, RealMatchService } from './realMatches.js';
 
 const payload = {
   status: 'success',
@@ -171,5 +171,32 @@ describe('RealMatchService.scorecard', () => {
     expect((await app.inject({ url: '/api/real-matches/a1/scorecard' })).statusCode).toBe(503);
     expect((await app.inject({ url: '/api/real-matches/!!/scorecard' })).statusCode).toBe(404);
     await app.close();
+  });
+});
+
+describe('schedule', () => {
+  const now = Date.parse('2026-12-22T10:00:00Z');
+  const fx = (id: string, date: string, started = false) => ({ id, name: `${id} v Z, 1st T20I`, matchType: 't20i', status: 'Match not started', venue: 'Rajkot', dateTimeGMT: date, teams: [id, 'Z'], teamInfo: [{ name: id, shortname: id.slice(0, 3), img: 'https://x/y.png' }, { name: 'Z', shortname: 'ZZZ' }], matchStarted: started, matchEnded: false });
+  const body = { status: 'success', data: [fx('late', '2026-12-26T13:30:00'), fx('soon', '2026-12-22T13:30:00'), fx('stale', '2026-12-20T13:30:00'), fx('live', '2026-12-22T08:00:00', true), null] };
+
+  it('keeps only future fixtures, soonest first', () => {
+    expect(normalizeSchedule(body, now).map((m) => m.id)).toEqual(['soon', 'late']);
+    expect(normalizeSchedule({}, now)).toEqual([]);
+  });
+
+  it('serves the stored schedule through the endpoint', async () => {
+    const { db, close } = await createTestDb();
+    let calls = 0;
+    const f = (async (url: string) => { calls++; return new Response(JSON.stringify({ ...body, info: { hitsToday: 5, hitsLimit: 100 } })); }) as unknown as typeof fetch;
+    const svc = new RealMatchService(db, 'k', f, () => now);
+    expect(await svc.refreshSchedule()).toBe(true);
+    expect(await svc.refreshSchedule()).toBe(false);
+    expect(calls).toBe(1);
+    const app = await buildApp({ db, realMatches: svc });
+    const r = (await app.inject({ url: '/api/real-matches/schedule' })).json();
+    expect(r.enabled).toBe(true);
+    expect(r.matches.map((m: { id: string }) => m.id)).toEqual(['soon', 'late']);
+    await app.close();
+    await close();
   });
 });

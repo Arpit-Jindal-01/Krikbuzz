@@ -9,6 +9,12 @@ export async function realRoutes(app: FastifyInstance) {
     return { enabled: true, matches: snap?.matches ?? [], updatedAt: snap?.fetchedAt ?? null };
   });
 
+  app.get('/api/real-matches/schedule', async () => {
+    if (!app.realMatches.enabled) return { enabled: false, matches: [], updatedAt: null };
+    const snap = await app.realMatches.getSchedule();
+    return { enabled: true, matches: snap?.matches ?? [], updatedAt: snap?.fetchedAt ?? null };
+  });
+
   app.get<{ Params: { id: string } }>('/api/real-matches/:id/scorecard', async (req) => {
     if (!/^[A-Za-z0-9-]{2,64}$/.test(req.params.id)) throw notFound('Match not found');
     const r = await app.realMatches.scorecard(req.params.id);
