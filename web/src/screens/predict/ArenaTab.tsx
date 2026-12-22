@@ -104,7 +104,7 @@ function CallTheOver() {
   if (!live) {
     return (
       <Card className="py-2">
-        <EmptyState icon={<Target size={24} />} title="No prediction round right now" body="Predictions open when a match is in play. The practice match runs all day, so check back in a moment." />
+        <EmptyState icon={<Target size={24} />} title="No prediction round right now" body="Predictions open when a match is in play. The simulated demo match runs all day, so check back in a moment." />
       </Card>
     );
   }

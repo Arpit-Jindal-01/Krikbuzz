@@ -162,7 +162,7 @@ function Carousel({ real }: { real: ReturnType<typeof useRealMatches> }) {
       out.push({
         key: 'practice',
         status: meta.status === 'live' ? 'live' : meta.status === 'completed' ? 'completed' : 'upcoming',
-        tag: 'PRACTICE',
+        tag: 'DEMO DATA',
         title: meta.title,
         teams: [meta.teams.a, meta.teams.b].map((t, i) => ({ name: t.name, node: <TeamCrest short={t.short} color={t.color} size={30} />, score: sc(i === 0)?.s ?? null, overs: sc(i === 0)?.o ?? null })),
         situation: last ? (resultOf(meta, last) ?? (last.score.target != null && !last.score.complete ? `Need ${last.score.runsNeeded} from ${last.score.ballsLeft} balls · RRR ${last.score.rrr?.toFixed(2)}` : 'First innings in progress')) : 'Starting soon',
@@ -210,7 +210,7 @@ function Carousel({ real }: { real: ReturnType<typeof useRealMatches> }) {
         </div>
       )}
       <p className="mt-2 text-center text-[11px] text-muted">
-        {real === 'error' ? 'Real match scores are unavailable right now.' : updated ? `Real scores updated ${ago(updated)}. The practice match runs all day.` : 'The practice match runs all day.'}
+        {real === 'error' ? 'Real match scores are unavailable right now.' : updated ? `Real scores updated ${ago(updated)}${Date.now() - updated > 90 * 60_000 ? ' · DATA DELAYED' : ''}. The DEMO DATA match is simulated and runs all day.` : 'The DEMO DATA match is simulated and runs all day.'}
       </p>
     </div>
   );
@@ -267,13 +267,13 @@ function Featured() {
 
   if (error && !meta) return <Card className="overflow-hidden"><ErrorState message={error} onRetry={retry} /></Card>;
   if (!meta || !view) return <Skeleton className="h-[300px] w-full" />;
-  if (view.empty) return <Card className="p-5 text-center text-[13px] text-muted">The practice match is about to start. The first ball arrives in a moment.</Card>;
+  if (view.empty) return <Card className="p-5 text-center text-[13px] text-muted">The demo match is about to start. The first ball arrives in a moment.</Card>;
   const { bat, other, last } = view;
   return (
     <Card key={fxKey} className={cn('relative overflow-hidden border-lime/20 bg-gradient-to-br from-elevated via-surface to-surface p-5', fxKind && `bloom-${fxKind}`)}>
       <div className="pointer-events-none absolute -right-12 -top-12 size-44 rounded-full bg-lime/15 blur-3xl" />
       <div className="relative flex items-center justify-between gap-2">
-        <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-wicket/15 px-2.5 py-1 text-[10px] font-bold tracking-wider text-wicket"><Pulse />{last.score.complete ? 'FINISHED' : 'LIVE'} · PRACTICE</span>
+        <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-wicket/15 px-2.5 py-1 text-[10px] font-bold tracking-wider text-wicket"><Pulse />DEMO DATA · SIMULATED</span>
         <span className="truncate text-[11px] text-muted">{meta.title}</span>
       </div>
       <div className="relative mt-4 flex items-center gap-2.5">

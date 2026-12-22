@@ -23,7 +23,7 @@ type Sub = 'info' | 'live' | 'scorecard' | 'squads' | 'points' | 'overs' | 'grap
 const SUBS: [Sub, string][] = [['info', 'Info'], ['live', 'Live'], ['scorecard', 'Scorecard'], ['squads', 'Squads'], ['points', 'Points Table'], ['overs', 'Overs'], ['graphs', 'Graphs'], ['highlights', 'Highlights'], ['commentary', 'Commentary'], ['news', 'News']];
 
 function StatusPill({ status, viewers }: { status: string; viewers: number }) {
-  if (status === 'live') return <span className="flex shrink-0 items-center gap-1.5 rounded-full bg-wicket/15 px-2.5 py-1 text-[10px] font-bold tracking-wider text-wicket"><span className="size-1.5 animate-pulse-live rounded-full bg-wicket" />LIVE · PRACTICE{viewers > 0 && <span className="font-medium opacity-80">· {viewers}</span>}</span>;
+  if (status === 'live') return <span className="flex shrink-0 items-center gap-1.5 rounded-full bg-wicket/15 px-2.5 py-1 text-[10px] font-bold tracking-wider text-wicket"><span className="size-1.5 animate-pulse-live rounded-full bg-wicket" />DEMO DATA · SIMULATED{viewers > 0 && <span className="font-medium opacity-80">· {viewers}</span>}</span>;
   if (status === 'completed') return <span className="rounded-full bg-white/10 px-2.5 py-1 text-[10px] font-bold tracking-wider text-muted">COMPLETED</span>;
   return <span className="rounded-full bg-gold/15 px-2.5 py-1 text-[10px] font-bold tracking-wider text-gold">UPCOMING</span>;
 }

@@ -43,7 +43,7 @@ export function MatchContext() {
     <button onClick={() => go('live')} aria-label="Open the Live Match Centre" className="block w-full rounded-xl bg-white/[0.04] px-4 py-3 text-left active:bg-white/[0.07]">
       <div className="flex items-center justify-between gap-2 text-[11px]">
         <span className={cn('inline-flex items-center gap-1.5 font-bold tracking-wider', live ? 'text-wicket' : 'text-muted')}>
-          {live && <span className="size-1.5 animate-pulse-live rounded-full bg-wicket" />}{live ? 'LIVE' : meta.status === 'completed' ? 'COMPLETED' : 'UPCOMING'}
+          {live && <span className="size-1.5 animate-pulse-live rounded-full bg-wicket" />}{live ? 'DEMO DATA · SIMULATED' : meta.status === 'completed' ? 'COMPLETED' : 'UPCOMING'}
         </span>
         <span className="truncate text-muted">{meta.title}</span>
       </div>
