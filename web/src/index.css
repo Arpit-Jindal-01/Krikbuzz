@@ -4,28 +4,29 @@
 @import 'tailwindcss';
 
 @theme {
-  --color-bg: #f3f1fb;
+  --color-bg: #e9eef0;
   --color-surface: #ffffff;
-  --color-elevated: #efecfa;
-  --color-surface2: #e7e3f6;
-  --color-brand: #6a35f0;
+  --color-elevated: #eef2f3;
+  --color-surface2: #e0e7ea;
+  --color-brand: #0b8f68;
+  --color-on-brand: #ffffff;
   --color-lime: #b9f26a;
   --color-lime-deep: #96dc45;
-  --color-brand-deep: #4521cf;
+  --color-brand-deep: #087352;
   --color-night: #1f1b2e;
-  --color-ink: #17132b;
-  --color-muted: #6b6785;
+  --color-ink: #1b2226;
+  --color-muted: #5f6d75;
   --color-success: #12a56a;
   --color-wicket: #e5384b;
   --color-gold: #b9770e;
-  --color-line: rgb(23 19 43 / 0.09);
+  --color-line: rgb(0 0 0 / 0.08);
 
   --font-heading: 'Space Grotesk Variable', ui-sans-serif, system-ui, sans-serif;
   --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
   --font-mono: 'JetBrains Mono Variable', ui-monospace, SFMono-Regular, monospace;
 
-  --radius-card: 16px;
-  --radius-card-lg: 18px;
+  --radius-card: 10px;
+  --radius-card-lg: 12px;
 
   --ease-out-expo: cubic-bezier(0.15, 1, 0.3, 1);
 
@@ -103,12 +104,13 @@
   h1, h2, h3, h4 { font-family: var(--font-heading); letter-spacing: -0.01em; }
   button { font: inherit; cursor: pointer; }
   :focus-visible { outline: 2px solid var(--color-brand); outline-offset: 2px; border-radius: 10px; }
-  ::selection { background: rgb(108 63 245 / 0.25); }
+  ::selection { background: rgb(11 143 104 / 0.25); }
 }
 
 /* Screens on the purple gradient (splash, onboarding, auth): flip the palette locally. */
 .on-brand {
-  --color-bg: #25106a;
+  --color-bg: #06382b;
+  --color-on-brand: #06261c;
   --color-surface: rgb(255 255 255 / 0.12);
   --color-elevated: rgb(255 255 255 / 0.14);
   --color-surface2: rgb(255 255 255 / 0.2);

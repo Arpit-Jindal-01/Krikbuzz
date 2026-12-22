@@ -21,7 +21,7 @@ interface Props extends ButtonHTMLAttributes<HTMLButtonElement> {
 }
 
 const styles: Record<Variant, string> = {
-  primary: 'bg-gradient-to-r from-lime to-lime-deep text-[#1a1033] shadow-[0_10px_22px_-10px_rgb(150_220_69/0.9)] hover:brightness-105',
+  primary: 'bg-brand text-on-brand hover:brightness-105',
   secondary: 'bg-surface text-ink border border-line shadow-sm hover:bg-surface2',
   ghost: 'bg-transparent text-muted hover:text-ink',
   danger: 'bg-wicket/10 text-wicket border border-wicket/30 hover:bg-wicket/20',
@@ -34,7 +34,7 @@ export function Button({ variant = 'primary', loading, block, size = 'md', icon,
       disabled={disabled || loading}
       aria-busy={loading || undefined}
       className={cn(
-        'inline-flex select-none items-center justify-center gap-2 rounded-2xl font-heading font-semibold transition duration-150 active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-55 disabled:shadow-none disabled:active:scale-100',
+        'inline-flex select-none items-center justify-center gap-2 rounded-xl font-heading font-semibold transition duration-150 active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-55 disabled:shadow-none disabled:active:scale-100',
         size === 'md' ? 'min-h-12 px-5 text-[15px]' : 'min-h-9 rounded-xl px-3.5 text-sm',
         block && 'w-full',
         styles[variant],

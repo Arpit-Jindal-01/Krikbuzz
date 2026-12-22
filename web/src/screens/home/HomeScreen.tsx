@@ -72,13 +72,13 @@ function Featured() {
   );
 }
 
-function Tile({ icon, title, sub, className, onClick }: { icon: React.ReactNode; title: string; sub: string; className: string; onClick: () => void }) {
+function Tile({ icon, title, sub, onClick }: { icon: React.ReactNode; title: string; sub: string; className?: string; onClick: () => void }) {
   return (
-    <button onClick={onClick} className={`flex flex-col items-start gap-2 rounded-2xl p-3.5 text-left text-white shadow-md transition-transform active:scale-[0.97] ${className}`}>
-      <span className="grid size-9 place-items-center rounded-xl bg-white/25">{icon}</span>
+    <button onClick={onClick} className="flex flex-col items-start gap-2 rounded-[10px] border border-line bg-surface p-3.5 text-left shadow-[0_1px_2px_rgb(0_0_0/0.06)] transition-transform active:scale-[0.97]">
+      <span className="grid size-9 place-items-center rounded-full bg-brand/10 text-brand">{icon}</span>
       <span>
         <span className="block font-heading text-[14px] font-semibold leading-tight">{title}</span>
-        <span className="block text-[11px] text-white/80">{sub}</span>
+        <span className="block text-[11px] text-muted">{sub}</span>
       </span>
     </button>
   );
@@ -238,7 +238,7 @@ export function HomeScreen() {
           <SectionTitle>Quick access</SectionTitle>
           <div className="grid grid-cols-3 gap-3">
             <Tile icon={<Target size={18} />} title="Prediction Arena" sub="+10 exact" className="bg-gradient-to-br from-[#ff9a3c] to-[#e8553d]" onClick={() => go('predict')} />
-            <Tile icon={<Trophy size={18} />} title="Leaderboard" sub="Top fans" className="bg-gradient-to-br from-[#8b5cf6] to-[#5a2fdc]" onClick={() => go('predict')} />
+            <Tile icon={<Trophy size={18} />} title="Leaderboard" sub="Top fans" className="bg-gradient-to-br from-[#16b384] to-[#0b8f68]" onClick={() => go('predict')} />
             <Tile icon={<MessageCircle size={18} />} title="Fan Zone" sub="Live chat" className="bg-gradient-to-br from-[#2bb673] to-[#1b8f9a]" onClick={() => go('fans')} />
           </div>
         </div>

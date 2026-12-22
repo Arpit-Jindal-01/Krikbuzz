@@ -25,7 +25,7 @@ export function LiveScreen() {
 
   return (
     <>
-      <div className="mb-3 shrink-0 overflow-hidden rounded-b-[22px] bg-gradient-to-b from-brand to-brand-deep text-white shadow-[0_12px_28px_-16px_rgb(74_33_214/0.8)]">
+      <div className="mb-3 shrink-0 bg-brand text-white">
         <header className="px-4 pb-2" style={{ paddingTop: 'calc(var(--safe-top) + 14px)' }}>
           <div className="flex items-center justify-between gap-2">
             {meta ? (
@@ -45,11 +45,11 @@ export function LiveScreen() {
           {meta && <p className="mt-1 truncate text-xs text-white/70">{meta.title} · {meta.venue}</p>}
         </header>
 
-        <div role="tablist" aria-label="Match views" className="flex px-2">
+        <div role="tablist" aria-label="Match views" className="no-scrollbar flex overflow-x-auto px-2">
           {SUBS.map(([id, label]) => (
-            <button key={id} role="tab" aria-selected={sub === id} onClick={() => go(id)} className={cn('relative h-11 flex-1 text-[13px] font-semibold transition-colors max-[380px]:text-[12px]', sub === id ? 'text-white' : 'text-white/60 hover:text-white')}>
+            <button key={id} role="tab" aria-selected={sub === id} onClick={() => go(id)} className={cn('relative h-12 min-w-[84px] flex-1 whitespace-nowrap px-3 text-[14px] font-semibold transition-colors max-[380px]:text-[12px]', sub === id ? 'text-white' : 'text-white/60 hover:text-white')}>
               {label}
-              {sub === id && <span className="absolute inset-x-3 bottom-0 h-[3px] rounded-full bg-lime" />}
+              {sub === id && <span className="absolute inset-x-0 bottom-0 h-[3px] bg-white" />}
             </button>
           ))}
         </div>

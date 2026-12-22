@@ -18,16 +18,9 @@ export function TabBar() {
   return (
     <nav
       aria-label="Main"
-      className="relative z-20 shrink-0 border-t border-line bg-surface shadow-[0_-8px_24px_-16px_rgb(40_20_120/0.25)]"
+      className="relative z-20 shrink-0 border-t border-line bg-surface shadow-[0_-1px_0_rgb(0_0_0/0.04)]"
       style={{ paddingBottom: 'var(--safe-bottom)' }}
     >
-      <span
-        aria-hidden="true"
-        className="absolute inset-y-0 left-0 w-1/5 p-1 transition-transform duration-200 ease-out"
-        style={{ transform: `translateX(${idx * 100}%)` }}
-      >
-        <span className="block h-full rounded-xl bg-gradient-to-b from-lime to-lime-deep shadow-[0_6px_14px_-6px_rgb(150_220_69/0.9)]" />
-      </span>
       <ul className="grid grid-cols-5">
         {TABS.map(({ id, label, Icon }) => {
           const active = id === tab;
@@ -38,10 +31,10 @@ export function TabBar() {
                 aria-current={active ? 'page' : undefined}
                 className={cn(
                   'relative z-10 flex h-[58px] w-full flex-col items-center justify-center gap-1 text-[11px] font-medium transition-colors active:scale-95',
-                  active ? 'text-[#1a1033]' : 'text-muted hover:text-ink',
+                  active ? 'font-bold text-ink' : 'text-muted hover:text-ink',
                 )}
               >
-                <Icon size={21} strokeWidth={active ? 2.3 : 1.8} />
+                <Icon size={21} strokeWidth={active ? 2.6 : 1.8} fill={active ? 'currentColor' : 'none'} fillOpacity={active ? 0.12 : 0} />
                 {label}
               </button>
             </li>
@@ -55,7 +48,7 @@ export function TabBar() {
 export function TopBar({ title, subtitle, onBack, right, className }: { title: ReactNode; subtitle?: ReactNode; onBack?: () => void; right?: ReactNode; className?: string }) {
   return (
     <header
-      className={cn('flex shrink-0 items-center gap-2 rounded-b-[28px] bg-gradient-to-b from-brand to-brand-deep px-4 pb-5 text-white shadow-[0_12px_28px_-16px_rgb(74_33_214/0.8)]', className)}
+      className={cn('flex shrink-0 items-center gap-2 bg-brand px-4 pb-3 text-white', className)}
       style={{ paddingTop: 'calc(var(--safe-top) + 14px)' }}
     >
       {onBack && (

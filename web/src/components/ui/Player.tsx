@@ -18,7 +18,7 @@ export function PlayerPhoto({ name, size = 36, className }: { name: string; size
     if (!squads || !teams) return null;
     for (const t of [teams.a, teams.b]) if (squads[t.id]?.some((p) => p.name === name)) return t.color;
     return null;
-  }) ?? '#6a35f0';
+  }) ?? '#0b8f68';
   const h = hashOf(name);
   const skin = SKIN[h % SKIN.length];
   const hair = HAIR[(h >> 3) % HAIR.length];

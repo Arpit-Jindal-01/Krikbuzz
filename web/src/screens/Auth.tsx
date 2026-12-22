@@ -15,8 +15,8 @@ const DEMO_PASSWORD = 'demo-fan-2026';
 type Errors = Partial<Record<'name' | 'email' | 'password' | 'terms' | 'form', string>>;
 
 const HEADER: Record<'signin' | 'signup', CSSProperties> = {
-  signin: { background: 'linear-gradient(180deg,#7b3ff2 0%,#5a2fdc 55%,#4426c4 100%)' },
-  signup: { background: 'radial-gradient(70% 90% at 100% 0%,#ff8a2a 0%,rgba(255,138,42,0) 70%),linear-gradient(180deg,#7b3ff2 0%,#5a2fdc 60%,#4426c4 100%)' },
+  signin: { background: 'linear-gradient(180deg,#16b384 0%,#0b8f68 55%,#087352 100%)' },
+  signup: { background: 'radial-gradient(70% 90% at 100% 0%,#ff8a2a 0%,rgba(255,138,42,0) 70%),linear-gradient(180deg,#16b384 0%,#0b8f68 60%,#087352 100%)' },
 };
 
 function Strength({ value }: { value: string }) {
@@ -78,7 +78,7 @@ export function Auth({ initial = 'signin' }: { initial?: 'signin' | 'signup' }) 
   };
 
   return (
-    <div className="relative flex flex-1 flex-col overflow-hidden bg-[#4426c4]">
+    <div className="relative flex flex-1 flex-col overflow-hidden bg-[#087352]">
       <div className="on-brand relative shrink-0 overflow-hidden pb-9" style={{ ...HEADER[mode], paddingTop: 'calc(var(--safe-top) + 30px)' }}>
         <div className="absolute inset-0 opacity-40"><Stadium specks={false} rigs={false} className="!bg-transparent" /></div>
         <Logo size="lg" className="relative" />

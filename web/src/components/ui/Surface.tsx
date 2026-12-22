@@ -6,8 +6,8 @@ export function Card({ className, tone = 'surface', ...rest }: HTMLAttributes<HT
     <div
       {...rest}
       className={cn(
-        'rounded-[16px] border',
-        tone === 'surface' && 'border-line bg-surface shadow-[0_6px_20px_-14px_rgb(40_20_120/0.35)]',
+        'rounded-[10px] border',
+        tone === 'surface' && 'border-line bg-surface shadow-[0_1px_2px_rgb(0_0_0/0.06)]',
         tone === 'elevated' && 'border-line bg-elevated',
         tone === 'brand' && 'border-brand/25 bg-brand/10',
         tone === 'dark' && 'border-transparent bg-night text-white shadow-[0_14px_30px_-14px_rgb(23_19_43/0.7)]',
