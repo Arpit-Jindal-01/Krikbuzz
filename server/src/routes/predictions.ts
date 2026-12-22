@@ -4,7 +4,7 @@ import { BUCKETS } from '@krik/shared';
 import { resolveUser } from '../auth/guard.js';
 import { badRequest, notFound } from '../errors.js';
 import { matchExists } from '../services/balls.js';
-import { crowd, leaderboard, myPredictions, submitPrediction } from '../services/predictions.js';
+import { crowd, leaderboard, myPredictions, myTotals, submitPrediction } from '../services/predictions.js';
 
 const body = z.object({
   innings: z.number().int().min(1).max(2),
@@ -28,18 +28,11 @@ export async function predictionRoutes(app: FastifyInstance) {
     return reply.status(201).send({ prediction: p });
   });
 
-  app.get<{ Params: { id: string } }>('/api/matches/:id/predictions/me', { preHandler: app.authenticate }, async (req) => {
+  app.get<{ Params: { id: string }; Querystring: { limit?: string } }>('/api/matches/:id/predictions/me', { preHandler: app.authenticate }, async (req) => {
     await need(req.params.id);
-    const predictions = await myPredictions(app.db, req.params.id, req.user!.id);
-    const scored = predictions.filter((p) => p.points != null);
-    return {
-      predictions,
-      totals: {
-        points: scored.reduce((n, p) => n + (p.points ?? 0), 0),
-        scored: scored.length,
-        exact: scored.filter((p) => p.points === 10).length,
-      },
-    };
+    const limit = Math.min(200, Math.max(1, Number.parseInt(req.query.limit ?? '30', 10) || 30));
+    const [predictions, totals] = await Promise.all([myPredictions(app.db, req.params.id, req.user!.id, limit), myTotals(app.db, req.params.id, req.user!.id)]);
+    return { predictions, totals };
   });
 
   app.get<{ Params: { id: string } }>('/api/matches/:id/leaderboard', async (req) => {

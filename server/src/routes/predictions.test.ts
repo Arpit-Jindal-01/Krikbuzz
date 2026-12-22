@@ -146,6 +146,9 @@ describe('predictions', () => {
     const mine = (await get('/api/matches/demo/predictions/me', tokens.a)).json();
     expect(mine.predictions[0].actual).not.toBeNull();
     expect(mine.totals.scored).toBe(1);
+    expect(mine.totals).toMatchObject({ total: 1, accuracy: expect.any(Number) });
+    const limited = (await get('/api/matches/demo/predictions/me?limit=1', tokens.a)).json();
+    expect(limited.predictions).toHaveLength(1);
   });
 });
 

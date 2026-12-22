@@ -378,7 +378,7 @@ export function PredictionPreview() {
 
 /* F. Leaderboard preview */
 
-function LeaderboardPreview() {
+export function LeaderboardPreview() {
   const board = usePredict((s) => s.board);
   const loadBoard = usePredict((s) => s.loadBoard);
   const meId = useAuth((s) => s.user?.id);

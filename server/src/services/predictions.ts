@@ -90,7 +90,7 @@ export async function leaderboard(db: Db, matchId: string): Promise<LeaderRow[]>
   return rankRows(rows);
 }
 
-export async function myPredictions(db: Db, matchId: string, userId: string) {
+export async function myPredictions(db: Db, matchId: string, userId: string, limit = 30) {
   const { rows } = await db.query(
     `SELECT p.cycle, p.innings, p.over, p.bucket, p.points, p.created_at AS "createdAt",
             CASE WHEN p.points IS NULL THEN NULL ELSE
@@ -99,8 +99,8 @@ export async function myPredictions(db: Db, matchId: string, userId: string) {
             END AS actual
        FROM predictions p
       WHERE p.match_id=$1 AND p.user_id=$2
-      ORDER BY p.id DESC LIMIT 30`,
-    [matchId, userId],
+      ORDER BY p.id DESC LIMIT $3`,
+    [matchId, userId, limit],
   );
   return rows as { cycle: number; innings: number; over: number; bucket: Bucket; points: number | null; createdAt: string; actual: number | null }[];
 }
@@ -182,3 +182,18 @@ export async function scoreFinished(db: Db, bus: Bus | null, matchId: string, cy
 }
 
 export { notFound };
+
+/** Lifetime totals over EVERY prediction the user made on this match (not just the page returned). */
+export async function myTotals(db: Db, matchId: string, userId: string) {
+  const { rows } = await db.query<{ total: number; scored: number; exact: number; adjacent: number; points: number }>(
+    `SELECT COUNT(*)::int AS total,
+            COUNT(points)::int AS scored,
+            (COUNT(*) FILTER (WHERE points = 10))::int AS exact,
+            (COUNT(*) FILTER (WHERE points = 3))::int AS adjacent,
+            COALESCE(SUM(points),0)::int AS points
+       FROM predictions WHERE match_id=$1 AND user_id=$2`,
+    [matchId, userId],
+  );
+  const t = rows[0];
+  return { ...t, accuracy: t.scored ? Math.round(((t.exact + t.adjacent) / t.scored) * 100) : 0 };
+}

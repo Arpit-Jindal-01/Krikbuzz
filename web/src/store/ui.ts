@@ -8,7 +8,7 @@ interface NavState {
   stacks: Record<Tab, SubScreen[]>;
   visited: Tab[];
   /** One-shot hint for the next screen to open: a Live sub-tab or a Predict tab. */
-  intent: { liveSub?: 'info' | 'live' | 'scorecard' | 'squads' | 'overs' | 'graphs' | 'highlights' | 'commentary' | 'points' | 'news'; predictTab?: 'arena' | 'board' };
+  intent: { liveSub?: 'info' | 'live' | 'scorecard' | 'squads' | 'overs' | 'graphs' | 'highlights' | 'commentary' | 'points' | 'news'; predictTab?: 'arena' | 'board' | 'history' };
   setIntent: (i: NavState['intent']) => void;
   /** The Live Match Centre sub-tab currently shown (celebrations only play on 'live'). */
   liveSub: string;
