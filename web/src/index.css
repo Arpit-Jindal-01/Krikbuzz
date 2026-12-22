@@ -4,22 +4,22 @@
 @import 'tailwindcss';
 
 @theme {
-  --color-bg: #e9eef0;
-  --color-surface: #ffffff;
-  --color-elevated: #eef2f3;
-  --color-surface2: #e0e7ea;
-  --color-brand: #0b8f68;
-  --color-on-brand: #ffffff;
-  --color-lime: #b9f26a;
-  --color-lime-deep: #96dc45;
-  --color-brand-deep: #087352;
-  --color-night: #1b2226;
-  --color-ink: #1b2226;
-  --color-muted: #5f6d75;
-  --color-success: #12a56a;
-  --color-wicket: #e5384b;
-  --color-gold: #b9770e;
-  --color-line: rgb(0 0 0 / 0.08);
+  --color-bg: #090e16;
+  --color-surface: #111a25;
+  --color-elevated: #1b2735;
+  --color-surface2: #243346;
+  --color-brand: #c7f36b;
+  --color-on-brand: #0b1405;
+  --color-lime: #c7f36b;
+  --color-lime-deep: #a9db48;
+  --color-brand-deep: #0e1722;
+  --color-night: #0e1722;
+  --color-ink: #f5f7fa;
+  --color-muted: #91a0b1;
+  --color-success: #35c982;
+  --color-wicket: #f05b66;
+  --color-gold: #f3c969;
+  --color-line: rgb(255 255 255 / 0.08);
 
   --font-heading: 'Space Grotesk Variable', ui-sans-serif, system-ui, sans-serif;
   --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
@@ -109,8 +109,8 @@
 
 /* Screens on the purple gradient (splash, onboarding, auth): flip the palette locally. */
 .on-brand {
-  --color-bg: #06382b;
-  --color-on-brand: #06261c;
+  --color-bg: #090e16;
+  --color-on-brand: #0b1405;
   --color-surface: rgb(255 255 255 / 0.12);
   --color-elevated: rgb(255 255 255 / 0.14);
   --color-surface2: rgb(255 255 255 / 0.2);

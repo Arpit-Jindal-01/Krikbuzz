@@ -64,9 +64,9 @@ export function ToastHost() {
             role={t.kind === 'error' ? 'alert' : 'status'}
             className={cn(
               'pointer-events-auto flex w-full max-w-sm animate-toast items-center gap-2.5 rounded-2xl border px-3.5 py-3 text-sm shadow-[0_12px_30px_-10px_rgb(0_0_0/0.1)]',
-              t.kind === 'error' && 'border-wicket/40 bg-white text-ink',
-              t.kind === 'success' && 'border-success/40 bg-white text-ink',
-              t.kind === 'info' && 'border-line bg-white text-ink',
+              t.kind === 'error' && 'border-wicket/40 bg-elevated text-ink',
+              t.kind === 'success' && 'border-success/40 bg-elevated text-ink',
+              t.kind === 'info' && 'border-line bg-elevated text-ink',
             )}
           >
             {t.kind === 'error' ? <CircleAlert size={18} className="shrink-0 text-wicket" /> : t.kind === 'success' ? <CircleCheck size={18} className="shrink-0 text-success" /> : <Info size={18} className="shrink-0 text-brand" />}

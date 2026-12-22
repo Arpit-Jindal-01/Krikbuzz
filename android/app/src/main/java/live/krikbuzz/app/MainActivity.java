@@ -34,24 +34,24 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle b) {
         super.onCreate(b);
-        getWindow().setStatusBarColor(0xFF0B8F68);
-        getWindow().setNavigationBarColor(0xFF087352);
+        getWindow().setStatusBarColor(0xFF090E16);
+        getWindow().setNavigationBarColor(0xFF090E16);
 
         FrameLayout root = new FrameLayout(this);
-        root.setBackgroundColor(0xFFE9EEF0);
+        root.setBackgroundColor(0xFF090E16);
         web = new WebView(this);
         root.addView(web, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
 
         offline = new LinearLayout(this);
         offline.setOrientation(LinearLayout.VERTICAL);
         offline.setGravity(Gravity.CENTER);
-        offline.setBackgroundColor(0xFFE9EEF0);
+        offline.setBackgroundColor(0xFF090E16);
         offline.setPadding(64, 64, 64, 64);
         TextView t = new TextView(this);
         t.setText("Can't reach Krikbuzz Live.\nCheck your connection and try again.");
         t.setTextSize(17);
         t.setGravity(Gravity.CENTER);
-        t.setTextColor(0xFF1E1B33);
+        t.setTextColor(0xFFF5F7FA);
         Button retry = new Button(this);
         retry.setText("Retry");
         retry.setOnClickListener(v -> { offline.setVisibility(View.GONE); web.reload(); });

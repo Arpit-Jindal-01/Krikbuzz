@@ -1,36 +1,46 @@
-import { TeamCrest } from '../../components/ui/Cricket';
+import { useState } from 'react';
 import { Skeleton } from '../../components/ui/Feedback';
+import { TeamCrest } from '../../components/ui/Cricket';
 import { PlayerPhoto } from '../../components/ui/Player';
-import { Card } from '../../components/ui/Surface';
+import { cn } from '../../lib/cn';
 import { useMatch } from '../../store/match';
 
-const roleOf = (r: string) => r.replace(/_/g, ' ').replace(/^./, (c) => c.toUpperCase());
+const ROLE: Record<string, string> = { bat: 'Batter', batter: 'Batter', bowl: 'Bowler', bowler: 'Bowler', ar: 'All Rounder', all_rounder: 'All Rounder', allrounder: 'All Rounder', wk: 'Wicketkeeper', wicketkeeper: 'Wicketkeeper' };
+const roleOf = (r: string) => ROLE[r.toLowerCase()] ?? r.replace(/_/g, ' ').replace(/^./, (c) => c.toUpperCase());
+/** "Rohit Sharman" -> "R Sharman". */
+const short = (n: string) => {
+  const p = n.trim().split(/\s+/);
+  return p.length < 2 ? n : `${p[0][0]} ${p.slice(1).join(' ')}`;
+};
 
 export function SquadsTab() {
   const { meta, squads } = useMatch();
-  if (!meta) return <div className="space-y-3 px-4"><Skeleton className="h-14" /><Skeleton className="h-64" /></div>;
-  const a = squads?.[meta.teams.a.id] ?? [];
-  const b = squads?.[meta.teams.b.id] ?? [];
-  const n = Math.max(a.length, b.length);
+  const [teamId, setTeamId] = useState<string | null>(null);
+  if (!meta) return <div className="space-y-3 px-4"><Skeleton className="h-12" /><Skeleton className="h-64" /></div>;
+  const teams = [meta.teams.a, meta.teams.b];
+  const cur = teams.find((t) => t.id === teamId) ?? teams[0];
+  const players = squads?.[cur.id] ?? [];
   return (
-    <div className="space-y-3 px-4 pb-6">
-      <Card className="overflow-hidden">
-        <div className="flex items-center justify-between bg-brand/10 px-4 py-2.5">
-          <span className="flex items-center gap-2 font-heading text-[14px] font-bold"><TeamCrest short={meta.teams.a.short} color={meta.teams.a.color} size={24} />{meta.teams.a.short}</span>
-          <span className="flex items-center gap-2 font-heading text-[14px] font-bold">{meta.teams.b.short}<TeamCrest short={meta.teams.b.short} color={meta.teams.b.color} size={24} /></span>
-        </div>
-        <div className="py-2 text-center font-heading text-[15px] font-semibold">Squad</div>
-        {Array.from({ length: n }, (_, i) => (
-          <div key={i} className="grid grid-cols-2 border-t border-line">
-            <div className="flex min-w-0 items-center gap-2.5 border-r border-line px-3 py-2.5">
-              {a[i] && <><PlayerPhoto name={a[i].name} size={36} /><span className="min-w-0"><span className="block truncate text-[13px] font-semibold">{a[i].name}</span><span className="block text-[11px] text-muted">{roleOf(a[i].role)}</span></span></>}
-            </div>
-            <div className="flex min-w-0 flex-row-reverse items-center gap-2.5 px-3 py-2.5 text-right">
-              {b[i] && <><PlayerPhoto name={b[i].name} size={36} /><span className="min-w-0"><span className="block truncate text-[13px] font-semibold">{b[i].name}</span><span className="block text-[11px] text-muted">{roleOf(b[i].role)}</span></span></>}
-            </div>
-          </div>
+    <div className="px-4 pb-6">
+      <div role="tablist" aria-label="Team" className="mb-4 flex rounded-xl border border-line bg-surface p-1">
+        {teams.map((t) => (
+          <button key={t.id} role="tab" aria-selected={cur.id === t.id} onClick={() => setTeamId(t.id)} className={cn('flex h-10 flex-1 items-center justify-center gap-2 rounded-lg text-[13px] font-semibold transition-colors', cur.id === t.id ? 'bg-lime text-on-brand' : 'text-muted')}>
+            <TeamCrest short={t.short} color={t.color} size={22} />{t.name}
+          </button>
         ))}
-      </Card>
+      </div>
+      <ul className="grid grid-cols-3 gap-x-3 gap-y-5">
+        {players.map((p) => (
+          <li key={p.name} className="flex flex-col items-center text-center">
+            <div className="relative flex h-[92px] w-full items-end justify-center overflow-hidden rounded-2xl" style={{ background: `linear-gradient(180deg, ${cur.color}55, ${cur.color}1a)` }}>
+              <PlayerPhoto name={p.name} size={84} className="mb-[-14px] rounded-none" />
+            </div>
+            <div className="mt-2 w-full truncate text-[13px] font-semibold">{short(p.name)}</div>
+            <div className="text-[11px] text-muted">{roleOf(p.role)}</div>
+          </li>
+        ))}
+      </ul>
+      {!players.length && <p className="py-10 text-center text-[13px] text-muted">Squad not available yet.</p>}
     </div>
   );
 }

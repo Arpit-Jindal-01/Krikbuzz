@@ -98,7 +98,7 @@ export function ProfileScreen() {
                 {stats.achievements.map((a) => (
                   <Card key={a.id} tone={a.unlocked ? 'brand' : 'elevated'} className={a.unlocked ? 'p-3' : 'p-3 opacity-70'}>
                     <div className="flex items-center gap-2">
-                      <span className={`grid size-8 place-items-center rounded-full ${a.unlocked ? 'bg-brand text-white' : 'bg-surface2 text-muted'}`}>{a.unlocked ? <Award size={16} /> : <Lock size={14} />}</span>
+                      <span className={`grid size-8 place-items-center rounded-full ${a.unlocked ? 'bg-brand text-on-brand' : 'bg-surface2 text-muted'}`}>{a.unlocked ? <Award size={16} /> : <Lock size={14} />}</span>
                       <span className="text-[13px] font-semibold leading-tight">{a.title}</span>
                     </div>
                     <p className="mt-1.5 text-[11px] leading-snug text-muted">{a.description}</p>

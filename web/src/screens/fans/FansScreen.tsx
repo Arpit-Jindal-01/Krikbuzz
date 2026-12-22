@@ -26,7 +26,7 @@ function Bubble({ m, mine, showName }: { m: ChatMsg; mine: boolean; showName: bo
         <div
           className={cn(
             'break-words rounded-2xl px-3.5 py-2 text-[14px] leading-snug',
-            mine ? 'rounded-br-md bg-brand text-white' : 'rounded-bl-md border border-line bg-surface',
+            mine ? 'rounded-br-md bg-brand text-on-brand' : 'rounded-bl-md border border-line bg-surface',
             m.pending && 'opacity-60',
           )}
         >
@@ -136,7 +136,7 @@ export function FansScreen() {
         {unseen > 0 && (
           <button
             onClick={() => toBottom()}
-            className="absolute bottom-[132px] left-1/2 inline-flex -translate-x-1/2 animate-fade-up items-center gap-1.5 rounded-full bg-brand px-4 py-2 text-xs font-semibold text-white shadow-lg active:scale-95"
+            className="absolute bottom-[132px] left-1/2 inline-flex -translate-x-1/2 animate-fade-up items-center gap-1.5 rounded-full bg-brand px-4 py-2 text-xs font-semibold text-on-brand shadow-lg active:scale-95"
           >
             <ArrowDown size={14} /> {unseen} new message{unseen === 1 ? '' : 's'}
           </button>

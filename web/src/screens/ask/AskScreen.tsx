@@ -42,7 +42,7 @@ function AiBadge() {
 function Card({ it, onReceipts, onRetry }: { it: AskItem; onReceipts: (seqs: number[]) => void; onRetry: () => void }) {
   return (
     <div className="flex flex-col gap-2.5">
-      <div className="max-w-[85%] self-end animate-fade-up break-words rounded-2xl rounded-br-md bg-brand px-3.5 py-2.5 text-[14px] text-white">{it.question}</div>
+      <div className="max-w-[85%] self-end animate-fade-up break-words rounded-2xl rounded-br-md bg-brand px-3.5 py-2.5 text-[14px] text-on-brand">{it.question}</div>
       <div
         className={cn(
           'max-w-[92%] animate-fade-up self-start rounded-2xl rounded-bl-md border px-4 py-3',
@@ -201,7 +201,7 @@ export function AskScreen() {
             <span role="group" aria-label="Voice language" className="inline-flex overflow-hidden rounded-full border border-[#d9d4ec]">
               {(['en-IN', 'hi-IN'] as const).map((l) => (
                 <button key={l} type="button" disabled={listening} onClick={() => setSpeechLang(l)} aria-pressed={speechLang === l}
-                  className={cn('px-2.5 py-1 text-[11px] font-semibold', speechLang === l ? 'bg-brand text-white' : 'bg-surface text-muted')}>
+                  className={cn('px-2.5 py-1 text-[11px] font-semibold', speechLang === l ? 'bg-brand text-on-brand' : 'bg-surface text-muted')}>
                   {l === 'en-IN' ? 'English' : 'हिन्दी'}
                 </button>
               ))}
