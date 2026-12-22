@@ -46,6 +46,16 @@ describe('match store', () => {
     expect(useMatch.getState().commentary[1]).toMatchObject({ en: 'upgraded', hi: 'हिं', source: 'ai' });
   });
 
+  it('ignores trivial gaps (one or two plain balls) but keeps wickets and sixes', () => {
+    useMatch.getState().setRecap([ball({ runsBat: 1 })]);
+    expect(useMatch.getState().recap).toBeNull();
+    useMatch.getState().setRecap([ball({ runsBat: 1 }), ball({ runsBat: 0 }), ball({ runsBat: 2 })]);
+    expect(useMatch.getState().recap).toMatchObject({ balls: 3 });
+    useMatch.getState().setRecap([ball({ runsBat: 6 })]);
+    expect(useMatch.getState().recap).toMatchObject({ sixes: 1 });
+    useMatch.getState().dismissRecap();
+  });
+
   it('recap covers only the replayed balls', () => {
     useMatch.getState().setRecap([ball({ runsBat: 6 }), ball({ runsBat: 0, wicket: { kind: 'bowled', playerOut: 'A' } })]);
     expect(useMatch.getState().recap).toEqual({ balls: 2, runs: 6, wickets: 1, fours: 0, sixes: 1 });

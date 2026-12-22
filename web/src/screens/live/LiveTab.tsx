@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { BallRow } from '../../components/match/Parts';
+import { BallRow, RecapCard } from '../../components/match/Parts';
 import { RollingNumber, TeamCrest } from '../../components/ui/Cricket';
 import { EmptyState, Skeleton } from '../../components/ui/Feedback';
 import { Card } from '../../components/ui/Surface';
@@ -48,7 +48,7 @@ export function LiveTab({ setSub }: { setSub?: (s: 'commentary' | 'highlights' |
   const goTab = useNav((n) => n.go);
   const push = useNav((n) => n.push);
   const viewers = useLive((l) => l.viewers);
-  const { meta, balls, commentary, lastLiveSeq } = useMatch();
+  const { meta, balls, commentary, lastLiveSeq, recap, recapAt, dismissRecap } = useMatch();
   const allowed = useFxAllowed();
   const fxKind = useFx((f) => (allowed ? f.current?.kind : undefined));
   const innings = currentInnings(balls);
@@ -97,6 +97,7 @@ export function LiveTab({ setSub }: { setSub?: (s: 'commentary' | 'highlights' |
 
   return (
     <div className="px-4 pb-8">
+      {recap && Date.now() - recapAt < 5 * 60_000 && <RecapCard recap={recap} onClose={dismissRecap} onView={() => setSub?.('commentary')} />}
       <section className={cn('-mx-4 px-4 pb-4 pt-1', fxKind && `bloom-${fxKind}`)} aria-label="Score">
         <div className="flex items-end justify-between gap-3">
           <div className="min-w-0">

@@ -30,6 +30,7 @@ interface MatchState {
   /** seq of the newest ball that arrived live (drives the entrance animation). */
   lastLiveSeq: number | null;
   recap: Recap | null;
+  recapAt: number;
   /** Epoch ms of the saved copy being shown while offline; null when the data is live. */
   staleSince: number | null;
   /** Bumped to re-run the hydrate + connect effect after a load error. */
@@ -73,6 +74,7 @@ export const useMatch = create<MatchState>((set, get) => ({
   error: null,
   lastLiveSeq: null,
   recap: null,
+  recapAt: 0,
   staleSince: null,
   attempt: 0,
   retry: () => set((s) => ({ attempt: s.attempt + 1 })),
@@ -136,7 +138,11 @@ export const useMatch = create<MatchState>((set, get) => ({
     set((s) => ({ commentary: { ...s.commentary, [seq]: { ...s.commentary[seq], ...c } } }));
   },
   setPhase: (phase) => set({ phase }),
-  setRecap: (missed) => set({ recap: recapOf(missed) }),
+  // A brief reconnect that cost a ball or two is not worth interrupting for.
+  setRecap: (missed) => {
+    const r = recapOf(missed);
+    set({ recap: r && (r.balls >= 3 || r.wickets > 0 || r.sixes > 0) ? r : null, recapAt: Date.now() });
+  },
   dismissRecap: () => set({ recap: null }),
 
   async loadSummaries() {

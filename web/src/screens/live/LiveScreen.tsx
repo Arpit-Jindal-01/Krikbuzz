@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import { RecapCard } from '../../components/match/Parts';
 import { TeamCrest } from '../../components/ui/Cricket';
 import { ErrorState } from '../../components/ui/Feedback';
 import { cn } from '../../lib/cn';
@@ -31,7 +30,7 @@ function StatusPill({ status, viewers }: { status: string; viewers: number }) {
 export function LiveScreen() {
   const [sub, setSub] = useState<Sub>('live');
   const [seen, setSeen] = useState<Sub[]>(['live']);
-  const { meta, error, retry, recap, dismissRecap, balls } = useMatch();
+  const { meta, error, retry, balls } = useMatch();
   const last = balls[balls.length - 1];
   const when = meta?.startsAt ? new Date(meta.startsAt).toLocaleString([], { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) : null;
   const situation = meta && last ? (resultOf(meta, last) ?? (last.score.target != null && !last.score.complete ? `${battingTeamOf(meta, last.innings).short} need ${last.score.runsNeeded} from ${last.score.ballsLeft} balls` : last.score.complete ? 'Innings break' : `${battingTeamOf(meta, last.innings).name} batting`)) : meta?.status === 'upcoming' ? 'Match not started' : null;
@@ -82,8 +81,6 @@ export function LiveScreen() {
           ))}
         </div>
       </div>
-
-      {recap && <RecapCard recap={recap} onClose={dismissRecap} />}
 
       {error && !meta ? (
         <ErrorState message={error} onRetry={retry} />
