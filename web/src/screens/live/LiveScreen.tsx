@@ -8,10 +8,12 @@ import { useMatch } from '../../store/match';
 import { CommentaryTab } from './CommentaryTab';
 import { InfoTab } from './InfoTab';
 import { LiveTab } from './LiveTab';
+import { OversTab } from './OversTab';
 import { ScorecardTab } from './ScorecardTab';
+import { SquadsTab } from './SquadsTab';
 
-type Sub = 'info' | 'live' | 'scorecard' | 'commentary';
-const SUBS: [Sub, string][] = [['info', 'Info'], ['live', 'Live'], ['scorecard', 'Scorecard'], ['commentary', 'Commentary']];
+type Sub = 'info' | 'live' | 'scorecard' | 'squads' | 'overs' | 'commentary';
+const SUBS: [Sub, string][] = [['info', 'Info'], ['live', 'Live'], ['scorecard', 'Scorecard'], ['squads', 'Squads'], ['overs', 'Overs'], ['commentary', 'Commentary']];
 
 export function LiveScreen() {
   const [sub, setSub] = useState<Sub>('live');
@@ -65,7 +67,7 @@ export function LiveScreen() {
             {id === 'commentary' ? (
               <CommentaryTab />
             ) : (
-              <div className="scroll-y min-h-0 flex-1">{id === 'info' ? <InfoTab /> : id === 'live' ? <LiveTab /> : <ScorecardTab />}</div>
+              <div className="scroll-y min-h-0 flex-1">{id === 'info' ? <InfoTab /> : id === 'live' ? <LiveTab /> : id === 'squads' ? <SquadsTab /> : id === 'overs' ? <OversTab /> : <ScorecardTab />}</div>
             )}
           </div>
         ))
