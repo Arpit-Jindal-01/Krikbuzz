@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { cn } from '../../lib/cn';
-import { FLAGS } from './Flags';
+import { FLAGS, FLAG_H, FLAG_W } from './Flags';
 
 export type BallKind = number | 'W' | 'Wd' | 'Nb' | 'B' | 'Lb';
 
@@ -63,12 +63,16 @@ export function TeamCrest({ short, color, size = 40, className }: { short: strin
   const id = `tc-${short}`;
   const flag = FLAGS[short];
   if (flag) {
+    // The whole flag, true proportions, sitting inside the disc (nothing cropped by the circle).
+    const k = 0.8 * 48 / FLAG_W;
     return (
       <svg width={size} height={size} viewBox="0 0 48 48" role="img" aria-label={`${short} flag`} className={className}>
-        <defs><clipPath id={`${id}-c`}><circle cx="24" cy="24" r="22" /></clipPath></defs>
-        <g clipPath={`url(#${id}-c)`}>{flag}</g>
-        <circle cx="24" cy="24" r="22" fill="none" stroke="#fff" strokeOpacity=".9" strokeWidth="2" />
-        <circle cx="24" cy="24" r="23" fill="none" stroke="#17132b" strokeOpacity=".18" strokeWidth="1" />
+        <defs><clipPath id={`${id}-c`}><rect width={FLAG_W} height={FLAG_H} rx="3" /></clipPath></defs>
+        <circle cx="24" cy="24" r="23" fill="#1b2735" stroke="#fff" strokeOpacity=".22" strokeWidth="1" />
+        <g transform={`translate(${(48 - FLAG_W * k) / 2} ${(48 - FLAG_H * k) / 2}) scale(${k})`}>
+          <g clipPath={`url(#${id}-c)`}>{flag}</g>
+          <rect width={FLAG_W} height={FLAG_H} rx="3" fill="none" stroke="#fff" strokeOpacity=".3" strokeWidth="1.2" />
+        </g>
       </svg>
     );
   }

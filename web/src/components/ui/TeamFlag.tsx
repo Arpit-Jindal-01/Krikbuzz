@@ -12,5 +12,10 @@ export function TeamFlag({ img, short, size = 32, className }: { img: string | n
       </span>
     );
   }
-  return <img src={img} alt="" style={style} loading="lazy" referrerPolicy="no-referrer" onError={() => setBroken(true)} className={cn('shrink-0 rounded-full border border-line bg-white object-cover', className)} />;
+  // Whole flag/logo inside the circle: contained, never cropped or stretched.
+  return (
+    <span style={style} className={cn('grid shrink-0 place-items-center overflow-hidden rounded-full border border-white/20 bg-elevated', className)}>
+      <img src={img} alt="" loading="lazy" decoding="async" referrerPolicy="no-referrer" onError={() => setBroken(true)} style={{ maxWidth: '80%', maxHeight: '80%' }} className="rounded-[2px] object-contain" />
+    </span>
+  );
 }
