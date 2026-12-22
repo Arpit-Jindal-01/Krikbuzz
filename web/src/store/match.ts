@@ -42,7 +42,7 @@ interface MatchState {
   ingest: (b: BallMsg) => boolean;
   setCommentary: (seq: number, c: CommentaryI18n) => void;
   setPhase: (p: PhaseMsg) => void;
-  setRecap: (missed: readonly BallMsg[]) => void;
+  setRecap: (missed: readonly BallMsg[], newMatch?: boolean) => void;
   dismissRecap: () => void;
   refreshMeta: () => Promise<void>;
   loadSummaries: () => Promise<void>;
@@ -139,9 +139,10 @@ export const useMatch = create<MatchState>((set, get) => ({
   },
   setPhase: (phase) => set({ phase }),
   // A brief reconnect that cost a ball or two is not worth interrupting for.
-  setRecap: (missed) => {
+  setRecap: (missed, newMatch = false) => {
     const r = recapOf(missed);
-    set({ recap: r && (r.balls >= 3 || r.wickets > 0 || r.sixes > 0) ? r : null, recapAt: Date.now() });
+    if (r && (newMatch || r.balls >= 3 || r.wickets > 0 || r.sixes > 0)) set({ recap: newMatch ? { ...r, newMatch } : r, recapAt: Date.now() });
+    else set({ recap: null });
   },
   dismissRecap: () => set({ recap: null }),
 

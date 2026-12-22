@@ -73,7 +73,7 @@ export class MatchEngine {
   private maxWickets = 10;
 
   constructor(private readonly d: EngineDeps) {
-    this.ballMs = d.ballMs ?? 2500;
+    this.ballMs = d.ballMs ?? 5000;
     this.rng = d.rng ?? mulberry32(Date.now() & 0xffffffff);
   }
 
@@ -174,13 +174,14 @@ export class MatchEngine {
 
   private async tick() {
     if (this.status !== 'running') return;
+    const started = Date.now();
     try {
       await this.locked(() => this.emitBall());
     } catch (e) {
       console.error(`[engine:${this.d.matchId}] tick failed`, e);
     }
-    this.nextAt += this.ballMs;
-    if (this.nextAt < Date.now() - this.ballMs * 3) this.nextAt = Date.now() + this.ballMs;
+    // Paced from this ball, not from an ideal clock: a slow tick must not make the next gap shorter.
+    this.nextAt = started + this.ballMs;
     this.schedule();
   }
 

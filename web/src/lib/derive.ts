@@ -88,7 +88,7 @@ export function liveView(inn: readonly BallMsg[], cfg: { maxOvers: number; maxWi
   return { card, batters, bowler, thisOver, last6, lastOver };
 }
 
-export interface Recap { balls: number; runs: number; wickets: number; fours: number; sixes: number }
+export interface Recap { balls: number; runs: number; wickets: number; fours: number; sixes: number; /** The match being watched ended and another began. */ newMatch?: boolean }
 
 /** Summary of ONLY the replayed balls (never the whole match). */
 export function recapOf(missed: readonly BallMsg[]): Recap | null {

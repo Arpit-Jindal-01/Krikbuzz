@@ -54,7 +54,7 @@ if (config.databaseUrl) {
   console.log(`[push] ${push.enabled ? 'web push enabled' : 'disabled (set VAPID_PUBLIC_KEY / VAPID_PRIVATE_KEY)'}`);
   const upgrade = makeUpgrader({ db, bus: mem, ai, viewers: (id) => hub!.viewers(id) });
   const demo = new MatchEngine({ db, bus: mem, matchId: 'demo',
-    ballMs: Number(process.env.SIM_BALL_MS ?? 2500),
+    ballMs: Number(process.env.SIM_BALL_MS ?? 5000),
     onBall: (b) => {
       upgrade(b);
       void push.notifyWicket(b);

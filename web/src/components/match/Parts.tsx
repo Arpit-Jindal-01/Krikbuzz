@@ -117,7 +117,7 @@ export function InsightCard({ line, source, facts }: { line: string | null; sour
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
 /** "While you were away": what changed, only the non-zero parts, auto-dismisses, one tap to the commentary. */
-export function RecapCard({ recap, onClose, onView }: { recap: Recap; onClose: () => void; onView?: () => void }) {
+export function RecapCard({ recap, now, onClose, onView }: { recap: Recap; now?: string | null; onClose: () => void; onView?: () => void }) {
   useEffect(() => {
     const t = setTimeout(onClose, 20_000);
     return () => clearTimeout(t);
@@ -128,14 +128,14 @@ export function RecapCard({ recap, onClose, onView }: { recap: Recap; onClose: (
     recap.fours ? plural(recap.fours, 'four') : '',
   ].filter(Boolean);
   return (
-    <div role="status" aria-live="polite" className="mb-4 animate-fade-up border-l-2 border-lime pl-3">
+    <div role="status" aria-live="polite" className="animate-fade-up border-l-2 border-lime pl-3">
       <div className="flex items-start gap-2">
         <div className="min-w-0 flex-1">
           <div className="text-[10.5px] font-bold uppercase tracking-[0.14em] text-lime">While you were away</div>
           <p className="mt-1 text-[15px] font-semibold leading-snug">
-            {plural(recap.balls, 'ball')} bowled, <span className="num">{recap.runs}</span> {recap.runs === 1 ? 'run' : 'runs'} scored
+            {recap.newMatch ? 'A new match has started' : <>{plural(recap.balls, 'ball')} bowled, <span className="num">{recap.runs}</span> {recap.runs === 1 ? 'run' : 'runs'} scored</>}
           </p>
-          {bits.length > 0 && <p className="mt-0.5 text-[13px] text-muted">{bits.join(' · ')}</p>}
+          {(bits.length > 0 || now) && <p className="mt-0.5 text-[13px] text-muted">{[...bits, now ? `now ${now}` : ''].filter(Boolean).join(' · ')}</p>}
           {onView && <button onClick={() => { onView(); onClose(); }} className="mt-1.5 h-9 text-[13px] font-semibold text-lime active:opacity-60">See what happened</button>}
         </div>
         <button onClick={onClose} aria-label="Dismiss recap" className="-mr-1 -mt-1 grid size-10 place-items-center rounded-full text-muted active:bg-white/10">

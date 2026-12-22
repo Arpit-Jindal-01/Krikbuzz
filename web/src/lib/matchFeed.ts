@@ -52,7 +52,7 @@ export function useMatchFeed(matchId: string, attempt = 0) {
             }
           }
         } else if (e.type === 'synced') {
-          if (e.resumed && e.missed.length) match.setRecap(e.missed);
+          live.setSynced(true);
           if (e.resumed) void useChat.getState().load();
           if (e.resumed) void usePredict.getState().loadAll(); // scoring may have happened while away
         } else if (e.type === 'message') {
@@ -101,6 +101,7 @@ export function useMatchFeed(matchId: string, attempt = 0) {
 
     return () => {
       cancelled = true;
+      useLive.getState().setSynced(false);
       off?.();
       client?.stop();
     };

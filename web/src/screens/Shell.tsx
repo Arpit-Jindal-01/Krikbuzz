@@ -5,7 +5,9 @@ import { Announcer } from '../components/Announcer';
 import { Celebrations } from '../components/Celebrations';
 import { GuestScreen, SignInPrompt } from '../components/GuestGate';
 import { useAuth } from '../store/auth';
+import { AwayRecap } from '../components/match/AwayRecap';
 import { MiniPlayer } from '../components/match/MiniPlayer';
+import { startAwayTracker } from '../lib/away';
 import { useMatchFeed } from '../lib/matchFeed';
 import { useMatch } from '../store/match';
 import { LiveScreen } from './live/LiveScreen';
@@ -37,6 +39,7 @@ export function Shell() {
   const matchId = useMatch((m) => m.matchId);
   const attempt = useMatch((m) => m.attempt);
   useMatchFeed(matchId, attempt);
+  useEffect(() => startAwayTracker(), []);
   const { tab, visited, stacks, pop } = useNav();
   const guest = useAuth((a) => a.status === 'guest');
   const status = useLive((s) => s.status);
@@ -71,6 +74,7 @@ export function Shell() {
           );
         })}
       </div>
+      <AwayRecap place="dock" className="shrink-0 border-t border-line bg-surface px-4 py-3" />
       <MiniPlayer />
       <TabBar />
       <Announcer />

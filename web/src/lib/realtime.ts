@@ -187,7 +187,15 @@ export class LiveClient {
   /** Force a reconnect attempt now (network came back / tab became visible). */
   private reconnectNow() {
     if (this.stopped) return;
-    if (this.ws && this.ws.readyState === 1) return;
+    if (this.ws && this.ws.readyState === 1) {
+      if (this.now() - this.lastActivity <= STALE_PING_MS) return;
+      // Looks open but has been silent (app was suspended): replace it now instead of waiting for the watchdog.
+      const dead = this.ws;
+      this.ws = null;
+      this.catching = false;
+      dead.close();
+      this.setStatus('reconnecting');
+    }
     if (this.reconnectTimer) {
       this.clearTimer(this.reconnectTimer);
       this.reconnectTimer = null;
