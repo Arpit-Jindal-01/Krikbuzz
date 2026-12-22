@@ -190,7 +190,7 @@ function Carousel({ real }: { real: ReturnType<typeof useRealMatches> }) {
   const updated = real && real !== 'error' && real.updatedAt ? real.updatedAt : null;
   return (
     <div>
-      <div ref={scroller} className="no-scrollbar -mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-px-4 px-4 pb-1">
+      <div ref={scroller} style={{ overflowAnchor: 'none' }} className="no-scrollbar -mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-px-4 px-4 pb-1">
         {cards.map((c) => <MatchCard key={c.key} c={c} />)}
       </div>
       {cards.length > 1 && (
