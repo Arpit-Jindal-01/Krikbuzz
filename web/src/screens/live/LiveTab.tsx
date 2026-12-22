@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { BallRow, BattersCard, BowlerCard } from '../../components/match/Parts';
+import { BallRow } from '../../components/match/Parts';
 import { RollingNumber, TeamCrest } from '../../components/ui/Cricket';
 import { EmptyState, Skeleton } from '../../components/ui/Feedback';
 import { Card } from '../../components/ui/Surface';
@@ -8,10 +8,10 @@ import { useFx } from '../../store/fx';
 import { useFxAllowed } from '../../lib/fxScope';
 import { useMatch } from '../../store/match';
 import { cn } from '../../lib/cn';
-import { Clock, MessageCircle, Sparkles } from 'lucide-react';
+import { BarChart3, CalendarDays, ChevronRight, Clock, ListOrdered, MessageCircle, Sparkles, Table2 } from 'lucide-react';
 import { PredictionPreview } from '../home/HomeScreen';
 import { isHighlight } from './HighlightsTab';
-import { CommentaryItem, KeyStats, OverSummary, SectionHead, commentText } from './LiveSections';
+import { CommentaryItem, KeyStats, LiveTables, OverSummary, SectionHead, WinProbability, commentText, winProbability } from './LiveSections';
 import { useLive } from '../../store/live';
 import { useNav } from '../../store/ui';
 
@@ -44,8 +44,9 @@ function SummaryCard({ cycle }: { cycle: number }) {
   );
 }
 
-export function LiveTab({ setSub }: { setSub?: (s: 'commentary' | 'highlights') => void }) {
+export function LiveTab({ setSub }: { setSub?: (s: 'commentary' | 'highlights' | 'graphs' | 'scorecard' | 'points') => void }) {
   const goTab = useNav((n) => n.go);
+  const push = useNav((n) => n.push);
   const viewers = useLive((l) => l.viewers);
   const { meta, balls, commentary, lastLiveSeq } = useMatch();
   const allowed = useFxAllowed();
@@ -85,84 +86,76 @@ export function LiveTab({ setSub }: { setSub?: (s: 'commentary' | 'highlights') 
         ? 'Innings complete'
         : null);
 
+  const pa = winProbability(s, meta.config.maxOvers, meta.config.maxWickets);
+  const other = meta.teams.a.id === team.id ? meta.teams.b : meta.teams.a;
+  const NAV: [string, React.ReactNode, () => void][] = [
+    ['Graphs', <BarChart3 size={20} />, () => setSub?.('graphs')],
+    ['Scorecard', <ListOrdered size={20} />, () => setSub?.('scorecard')],
+    ['Table', <Table2 size={20} />, () => setSub?.('points')],
+    ['Schedule', <CalendarDays size={20} />, () => push('schedule')],
+  ];
+
   return (
-    <div className="space-y-3 px-4 pb-6">
-      <Card className={cn('p-4', fxKind && `bloom-${fxKind}`)}>
-        <div className="flex items-center justify-between gap-3">
-          <div className="flex min-w-0 items-center gap-2.5">
-            <TeamCrest short={team.short} color={team.color} size={40} />
-            <div className="min-w-0">
-              <div className="truncate font-heading text-[16px] font-semibold leading-tight">{team.name}</div>
-              <div className="text-[11px] text-muted">{innings === 1 ? '1st innings' : '2nd innings'}{!s.complete && ' · Practice match'}</div>
+    <div className="px-4 pb-8">
+      <section className={cn('-mx-4 px-4 pb-4 pt-1', fxKind && `bloom-${fxKind}`)} aria-label="Score">
+        <div className="flex items-end justify-between gap-3">
+          <div className="min-w-0">
+            <div className="flex items-center gap-2"><TeamCrest short={team.short} color={team.color} size={22} /><span className="font-heading text-[15px] font-bold tracking-wide">{team.short}</span><span className="text-[11px] text-muted">{innings === 1 ? '1st inns' : '2nd inns'}</span></div>
+            <div className="mt-1 flex items-baseline leading-none">
+              <span className="num flex items-baseline text-[56px] font-bold"><RollingNumber value={s.runs} /><span className="mx-0.5 text-muted">/</span><RollingNumber value={s.wkts} /></span>
+              <span className="num ml-2 text-[18px] text-muted">({s.overs})</span>
             </div>
           </div>
-          <div className="shrink-0 text-right">
-            <div className="flex items-baseline justify-end text-[52px] font-bold leading-none">
-              <RollingNumber value={s.runs} />
-              <span className="mx-0.5 text-muted">/</span>
-              <RollingNumber value={s.wkts} />
-            </div>
-            <div className="num mt-1 text-[12px] text-muted">{s.overs} ov</div>
-          </div>
+          <dl className="num shrink-0 space-y-1 pb-1 text-right text-[12px]">
+            <div><dt className="inline text-muted">CRR </dt><dd className="inline text-[14px] font-bold">{s.rr.toFixed(2)}</dd></div>
+            {chase ? <div><dt className="inline text-muted">RRR </dt><dd className="inline text-[14px] font-bold text-gold">{s.rrr != null ? s.rrr.toFixed(2) : '–'}</dd></div> : <div><dt className="inline text-muted">Balls left </dt><dd className="inline text-[14px] font-bold">{Math.max(0, maxBalls - s.legalBalls)}</dd></div>}
+          </dl>
         </div>
-        <div className="mt-3 flex flex-wrap gap-x-5 gap-y-1 border-t border-line pt-3 text-[12px] text-muted">
-          <span>CRR <b className="num text-ink">{s.rr.toFixed(2)}</b></span>
-          {chase ? (
-            <>
-              <span>Target <b className="num text-ink">{s.target}</b></span>
-              <span>RRR <b className="num text-ink">{s.rrr != null ? s.rrr.toFixed(2) : '–'}</b></span>
-            </>
-          ) : (
-            <span>Balls left <b className="num text-ink">{Math.max(0, maxBalls - s.legalBalls)}</b></span>
-          )}
-        </div>
-        {status && <p className="mt-2 text-[14px] font-semibold text-brand" aria-live="polite">{status}</p>}
-      </Card>
+        {status && <p className="mt-2 text-[14px] font-semibold text-lime" aria-live="polite">{status}</p>}
+        {chase && <p className="mt-0.5 text-[12px] text-muted">Target {s.target} · {other.name} set it</p>}
+      </section>
 
-      <BattersCard batters={view.batters} />
-      <BowlerCard bowler={view.bowler} />
+      <LiveTables batters={view.batters} bowler={view.bowler} />
 
-      <Card className="p-4">
-        <BallRow balls={view.last6} newestSeq={lastLiveSeq} label="Last 6 balls" />
-      </Card>
+      <SectionHead title="Key stats" />
+      <KeyStats card={view.card} groups={groups} />
+      <p className="mt-1 text-[11px] text-muted">Toss details are not available for practice matches.</p>
+
+      <div className="mt-6 border-t border-line pt-4">
+        <BallRow balls={view.last6} newestSeq={lastLiveSeq} label="Recent" />
+        <div className="mt-4"><WinProbability a={team.short} b={other.short} pa={pa} /></div>
+      </div>
+
+      <nav aria-label="Match sections" className="mt-6 grid grid-cols-4 border-y border-line">
+        {NAV.map(([label, icon, fn]) => (
+          <button key={label} onClick={fn} className="flex h-16 flex-col items-center justify-center gap-1 text-[11.5px] font-semibold text-ink active:bg-white/5 [&>svg]:text-lime">{icon}{label}</button>
+        ))}
+      </nav>
 
       <SectionHead title="Commentary" right={<button onClick={() => setSub?.('commentary')} className="text-[12px] font-semibold text-lime">Full commentary</button>} />
-      <Card className="px-4">
-        <ul>{recent.map((b) => <CommentaryItem key={b.seq} b={b} text={commentText(b, commentary[b.seq])} fresh={b.seq === lastLiveSeq} />)}</ul>
-        {commentary[last.seq]?.source !== 'ai' && <p className="pb-3 text-[11px] text-muted">Showing data-based commentary. AI commentary appears when available.</p>}
-      </Card>
+      <ul>{recent.map((b) => <CommentaryItem key={b.seq} b={b} text={commentText(b, commentary[b.seq])} fresh={b.seq === lastLiveSeq} />)}</ul>
+      {commentary[last.seq]?.source !== 'ai' && <p className="pb-1 text-[11px] text-muted">Showing data-based commentary. AI commentary appears when available.</p>}
 
       <SectionHead title="Over summary" />
       <OverSummary inn={inn} />
 
-      <SectionHead title="Key stats" />
-      <KeyStats card={view.card} groups={groups} />
-
       <SectionHead title="Predict the next over" />
       <PredictionPreview />
 
-      <div className="grid grid-cols-2 gap-3">
-        <button onClick={() => goTab('ask')} className="rounded-2xl border border-lime/20 bg-surface p-3.5 text-left active:scale-[0.98]">
-          <Sparkles size={18} className="text-lime" />
-          <div className="mt-2 text-[13px] font-semibold">Ask anything about this match</div>
-          <div className="mt-0.5 text-[11px] text-muted">Answers use stored ball data only</div>
-        </button>
-        <button onClick={() => goTab('fans')} className="rounded-2xl border border-line bg-surface p-3.5 text-left active:scale-[0.98]">
-          <MessageCircle size={18} className="text-lime" />
-          <div className="mt-2 text-[13px] font-semibold">Fan Zone</div>
-          <div className="mt-0.5 text-[11px] text-muted">{viewers > 1 ? `${viewers} fans chatting` : 'Join the live chat'}</div>
-        </button>
-      </div>
+      <SectionHead title="More" />
+      <ul className="divide-y divide-line/60">
+        <li><button onClick={() => goTab('ask')} className="flex min-h-[52px] w-full items-center gap-3 text-left active:opacity-60"><Sparkles size={18} className="text-lime" /><span className="flex-1"><span className="block text-[14px] font-semibold">Ask anything about this match</span><span className="block text-[11.5px] text-muted">Answers use stored ball data only</span></span><ChevronRight size={16} className="text-muted" /></button></li>
+        <li><button onClick={() => goTab('fans')} className="flex min-h-[52px] w-full items-center gap-3 text-left active:opacity-60"><MessageCircle size={18} className="text-lime" /><span className="flex-1"><span className="block text-[14px] font-semibold">Fan Zone</span><span className="block text-[11.5px] text-muted">{viewers > 1 ? `${viewers} fans chatting` : 'Join the live chat'}</span></span><ChevronRight size={16} className="text-muted" /></button></li>
+      </ul>
 
       {hl.length > 0 && (
         <>
           <SectionHead title="Match highlights" right={<button onClick={() => setSub?.('highlights')} className="text-[12px] font-semibold text-lime">See all</button>} />
-          <Card className="px-4"><ul>{hl.map((b) => <CommentaryItem key={b.seq} b={b} text={commentText(b, commentary[b.seq])} />)}</ul></Card>
+          <ul>{hl.map((b) => <CommentaryItem key={b.seq} b={b} text={commentText(b, commentary[b.seq])} />)}</ul>
         </>
       )}
 
       <SummaryCard cycle={meta.cycle} />
-
     </div>
   );
 }

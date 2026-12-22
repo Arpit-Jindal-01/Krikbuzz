@@ -9,8 +9,8 @@ import { useChat, type ChatMsg, type MsgReaction, type SupporterTeam } from '../
 export function SupporterBadge({ team, className }: { team: SupporterTeam | null; className?: string }) {
   if (!team) return null;
   return (
-    <span className={cn('inline-flex max-w-full shrink-0 items-center gap-1 rounded-full border border-white/10 bg-white/[0.06] py-px pl-0.5 pr-1.5 text-[8.5px] font-bold uppercase tracking-wider text-ink/80', className)}>
-      <TeamCrest short={team.short} color={team.color} size={12} />
+    <span className={cn('inline-flex max-w-full shrink-0 items-center gap-1 text-[9px] font-bold uppercase tracking-wider text-muted', className)}>
+      <TeamCrest short={team.short} color={team.color} size={13} />
       <span className="truncate">{team.name} supporter</span>
     </span>
   );
@@ -42,7 +42,7 @@ function MessageImpl({ m, mine, fresh, nested, onReply, onProfile }: MsgProps) {
   const pending = !!m.pending;
 
   return (
-    <li className={cn('py-3', fresh && 'animate-msg-in', pending && 'opacity-60')}>
+    <li className={cn('py-3.5', fresh && 'animate-msg-in', pending && 'opacity-60')}>
       <div className="flex gap-2.5">
         <button onClick={() => onProfile(m.userId)} aria-label={`View ${m.name}'s profile`} className="shrink-0 self-start rounded-full active:scale-95"><Avatar name={m.name} size={nested ? 28 : 34} /></button>
         <div className="min-w-0 flex-1">
@@ -59,12 +59,12 @@ function MessageImpl({ m, mine, fresh, nested, onReply, onProfile }: MsgProps) {
                 const n = m.reactions[r.kind];
                 return (
                   <button key={r.kind} onClick={() => void toggle(m.id, r.kind)} aria-label={`${r.label}${n ? `, ${n}` : ''}`} aria-pressed={on}
-                    className={cn('inline-flex h-7 items-center gap-1 rounded-full border px-2 text-[11.5px] font-semibold transition-all duration-200 active:scale-90', on ? 'border-lime/50 bg-lime/15 text-lime' : 'border-line text-muted')}>
+                    className={cn('inline-flex h-8 items-center gap-1 rounded-full px-2 text-[12px] font-semibold transition-all duration-200 active:scale-90', on ? 'bg-lime/15 text-lime' : 'text-muted')}>
                     {r.icon}{n > 0 && <span className="num">{n}</span>}
                   </button>
                 );
               })}
-              <button onClick={() => onReply(m)} className="inline-flex h-7 items-center gap-1 rounded-full px-2 text-[11.5px] font-semibold text-muted active:bg-white/10"><CornerDownRight size={13} />Reply</button>
+              <button onClick={() => onReply(m)} className="inline-flex h-8 items-center gap-1 rounded-full px-2 text-[12px] font-semibold text-muted active:bg-white/10"><CornerDownRight size={13} />Reply</button>
               {!nested && m.replies > 0 && (
                 <button onClick={showThread} aria-expanded={open} className="inline-flex h-7 items-center gap-1 rounded-full px-2 text-[11.5px] font-semibold text-lime active:bg-white/10"><MessageCircle size={13} />{open ? 'Hide' : m.replies} {open ? 'replies' : m.replies === 1 ? 'reply' : 'replies'}</button>
               )}

@@ -243,7 +243,7 @@ function QuickAccess() {
 function Featured() {
   const { meta, balls, error, retry, commentary } = useMatch();
   const go = useNav((s) => s.go);
-  const fxKind: undefined = undefined; // celebrations are limited to the Live and Fan Zone screens
+  const fxKind: undefined = undefined; // celebrations are limited to the Live view of the Live tab
   const fxKey = 0;
   const view = useMemo(() => {
     if (!meta) return null;
