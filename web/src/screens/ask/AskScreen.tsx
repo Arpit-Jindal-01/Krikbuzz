@@ -46,7 +46,7 @@ function Card({ it, onReceipts, onRetry }: { it: AskItem; onReceipts: (seqs: num
       <div
         className={cn(
           'max-w-[92%] animate-fade-up self-start rounded-2xl rounded-bl-md border px-4 py-3',
-          it.refused ? 'border-dashed border-[#d9d4ec] bg-elevated' : it.status === 'error' ? 'border-wicket/30 bg-wicket/5' : 'border-line bg-surface shadow-[0_6px_18px_-12px_rgb(31_27_46/0.35)]',
+          it.refused ? 'border-dashed border-[rgb(255_255_255/0.14)] bg-elevated' : it.status === 'error' ? 'border-wicket/30 bg-wicket/5' : 'border-line bg-surface shadow-[0_6px_18px_-12px_rgb(31_27_46/0.35)]',
         )}
       >
         {it.status === 'thinking' ? (
@@ -158,7 +158,7 @@ export function AskScreen() {
               key={c}
               onClick={() => void go(c)}
               disabled={busy}
-              className="shrink-0 rounded-full border border-[#d9d4ec] bg-surface px-3.5 py-2 text-[13px] font-medium text-ink transition-transform active:scale-95 disabled:opacity-50"
+              className="shrink-0 rounded-full border border-[rgb(255_255_255/0.14)] bg-surface px-3.5 py-2 text-[13px] font-medium text-ink transition-transform active:scale-95 disabled:opacity-50"
             >
               {c}
             </button>
@@ -172,7 +172,7 @@ export function AskScreen() {
             aria-label="Your question"
             enterKeyHint="send"
             autoComplete="off"
-            className="h-12 min-w-0 flex-1 rounded-full border border-[#d9d4ec] bg-surface px-4 text-[15px] outline-none transition-colors focus:border-brand focus:ring-2 focus:ring-brand/20"
+            className="h-12 min-w-0 flex-1 rounded-full border border-[rgb(255_255_255/0.14)] bg-surface px-4 text-[15px] outline-none transition-colors focus:border-brand focus:ring-2 focus:ring-brand/20"
           />
           {canSpeak && (
             <button
@@ -180,7 +180,7 @@ export function AskScreen() {
               onClick={toggleMic}
               aria-label={listening ? 'Stop listening' : 'Ask by voice'}
               aria-pressed={listening}
-              className={cn('relative grid size-12 shrink-0 place-items-center rounded-full border transition-transform active:scale-90', listening ? 'border-wicket bg-wicket/10 text-wicket' : 'border-[#d9d4ec] bg-surface text-brand')}
+              className={cn('relative grid size-12 shrink-0 place-items-center rounded-full border transition-transform active:scale-90', listening ? 'border-wicket bg-wicket/10 text-wicket' : 'border-[rgb(255_255_255/0.14)] bg-surface text-brand')}
             >
               {listening && <span className="absolute inset-0 animate-ping rounded-full bg-wicket/20" />}
               {listening ? <Square size={18} fill="currentColor" className="relative" /> : <Mic size={20} />}
@@ -198,7 +198,7 @@ export function AskScreen() {
         {canSpeak ? (
           <div className="mt-2 flex items-center justify-between px-1 text-[12px] text-muted" aria-live="polite">
             <span>{listening ? 'Listening… speak your question' : voiceMsg ?? 'Tap the mic to ask by voice'}</span>
-            <span role="group" aria-label="Voice language" className="inline-flex overflow-hidden rounded-full border border-[#d9d4ec]">
+            <span role="group" aria-label="Voice language" className="inline-flex overflow-hidden rounded-full border border-[rgb(255_255_255/0.14)]">
               {(['en-IN', 'hi-IN'] as const).map((l) => (
                 <button key={l} type="button" disabled={listening} onClick={() => setSpeechLang(l)} aria-pressed={speechLang === l}
                   className={cn('px-2.5 py-1 text-[11px] font-semibold', speechLang === l ? 'bg-brand text-on-brand' : 'bg-surface text-muted')}>

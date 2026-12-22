@@ -21,7 +21,7 @@ export function Input({ label, error, hint, trailing, className, id, ...rest }: 
       <div
         className={cn(
           'flex items-center rounded-xl border bg-surface transition-colors focus-within:border-brand focus-within:ring-2 focus-within:ring-brand/20',
-          error ? 'border-wicket/70' : 'border-[#d9d4ec]',
+          error ? 'border-wicket/70' : 'border-[rgb(255_255_255/0.14)]',
         )}
       >
         <input
@@ -98,7 +98,7 @@ export function Checkbox({ checked, onChange, children, error }: { checked: bool
           aria-hidden="true"
           className={cn(
             'mt-0.5 grid size-5 shrink-0 place-items-center rounded-md border transition peer-focus-visible:outline-2 peer-focus-visible:outline-brand',
-            checked ? 'border-brand bg-brand text-bg' : error ? 'border-wicket' : 'border-[#b6b0d3] bg-surface',
+            checked ? 'border-brand bg-brand text-bg' : error ? 'border-wicket' : 'border-[rgb(255_255_255/0.3)] bg-surface',
           )}
         >
           {checked && (

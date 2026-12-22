@@ -164,7 +164,7 @@ export function FansScreen() {
               aria-label="Message"
               enterKeyHint="send"
               autoComplete="off"
-              className="h-12 min-w-0 flex-1 rounded-full border border-[#d9d4ec] bg-surface px-4 text-[15px] outline-none transition-colors focus:border-brand focus:ring-2 focus:ring-brand/20"
+              className="h-12 min-w-0 flex-1 rounded-full border border-[rgb(255_255_255/0.14)] bg-surface px-4 text-[15px] outline-none transition-colors focus:border-brand focus:ring-2 focus:ring-brand/20"
             />
             <button
               type="submit"

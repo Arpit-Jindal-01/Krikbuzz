@@ -110,7 +110,7 @@ export function ProfileScreen() {
             <div>
               <SectionTitle>Recent predictions</SectionTitle>
               {stats.history.length === 0 ? (
-                <p className="rounded-2xl border border-dashed border-[#d9d4ec] p-4 text-center text-sm text-muted">No scored predictions yet. Call an over in the Prediction Arena.</p>
+                <p className="rounded-2xl border border-dashed border-[rgb(255_255_255/0.14)] p-4 text-center text-sm text-muted">No scored predictions yet. Call an over in the Prediction Arena.</p>
               ) : (
                 <Card className="divide-y divide-line">
                   {stats.history.map((h, i) => (

@@ -16,7 +16,7 @@ type Errors = Partial<Record<'name' | 'email' | 'password' | 'terms' | 'form', s
 
 const HEADER: Record<'signin' | 'signup', CSSProperties> = {
   signin: { background: 'linear-gradient(180deg,#1b2735 0%,#111a25 55%,#090e16 100%)' },
-  signup: { background: 'radial-gradient(70% 90% at 100% 0%,#ff8a2a 0%,rgba(255,138,42,0) 70%),linear-gradient(180deg,#1b2735 0%,#111a25 60%,#090e16 100%)' },
+  signup: { background: 'radial-gradient(70% 90% at 100% 0%,rgba(199,243,107,0.22) 0%,rgba(199,243,107,0) 70%),linear-gradient(180deg,#1b2735 0%,#111a25 60%,#090e16 100%)' },
 };
 
 function Strength({ value }: { value: string }) {
@@ -28,7 +28,7 @@ function Strength({ value }: { value: string }) {
       <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-elevated">
         <div className={cn('h-full origin-left rounded-full transition-transform duration-300', color)} style={{ transform: `scaleX(${s.score / 3})`, width: '100%' }} />
       </div>
-      <span className={cn('text-[11px] font-bold tracking-wider', s.score === 1 ? 'text-wicket' : s.score === 2 ? 'text-[#b9770e]' : 'text-success')}>{s.label}</span>
+      <span className={cn('text-[11px] font-bold tracking-wider', s.score === 1 ? 'text-wicket' : s.score === 2 ? 'text-gold' : 'text-success')}>{s.label}</span>
     </div>
   );
 }
@@ -84,7 +84,7 @@ export function Auth({ initial = 'signin' }: { initial?: 'signin' | 'signup' }) 
         <Logo size="lg" className="relative" />
       </div>
 
-      <form key={mode} onSubmit={submit} noValidate className="scroll-y relative -mt-5 flex flex-1 animate-fade-up flex-col rounded-t-[28px] bg-surface px-6 pt-7 text-ink">
+      <form key={mode} onSubmit={submit} noValidate className="scroll-y relative -mt-5 flex flex-1 animate-fade-up flex-col rounded-t-[28px] border-t border-line bg-surface px-6 pt-7 text-ink">
         <h1 className="text-center font-heading text-[26px] font-bold">{signupMode ? 'Create Account' : 'Welcome Back'}</h1>
         <p className="mb-6 mt-1 text-center text-[13px] text-muted">
           {signupMode ? 'Join the live cricket community' : 'Sign in to join the live cricket arena'}
@@ -134,7 +134,7 @@ export function Auth({ initial = 'signin' }: { initial?: 'signin' | 'signup' }) 
           </button>
         )}
 
-        <button type="button" onClick={continueAsGuest} className="mt-4 h-11 rounded-full border border-[#d9d4ec] text-[14px] font-semibold text-ink active:scale-[0.98]">
+        <button type="button" onClick={continueAsGuest} className="mt-4 h-11 rounded-full border border-[rgb(255_255_255/0.14)] text-[14px] font-semibold text-ink active:scale-[0.98]">
           Just want the score? Continue as guest
         </button>
 

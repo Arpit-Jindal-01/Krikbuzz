@@ -132,7 +132,7 @@ export function ScorecardTab() {
         <SectionTitle>Ask about this match</SectionTitle>
         <div className="flex flex-wrap gap-2">
           {['Who is the top scorer?', 'What was the last wicket?', 'How many extras?', 'Who has taken the most wickets?'].map((q) => (
-            <button key={q} onClick={() => { useAsk.getState().askAbout(q); useNav.getState().go('ask'); }} className="inline-flex items-center gap-1.5 rounded-full border border-[#d9d4ec] bg-surface px-3.5 py-2 text-[13px] font-medium active:scale-95">
+            <button key={q} onClick={() => { useAsk.getState().askAbout(q); useNav.getState().go('ask'); }} className="inline-flex items-center gap-1.5 rounded-full border border-[rgb(255_255_255/0.14)] bg-surface px-3.5 py-2 text-[13px] font-medium active:scale-95">
               <CircleHelp size={13} className="text-brand" /> {q}
             </button>
           ))}
