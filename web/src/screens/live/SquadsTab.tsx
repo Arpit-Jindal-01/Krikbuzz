@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Skeleton } from '../../components/ui/Feedback';
 import { TeamCrest } from '../../components/ui/Cricket';
-import { PlayerPhoto } from '../../components/ui/Player';
+import { PhotoCredit, PlayerPhoto } from '../../components/ui/Player';
 import { cn } from '../../lib/cn';
 import { useMatch } from '../../store/match';
 
@@ -33,13 +33,14 @@ export function SquadsTab() {
         {players.map((p) => (
           <li key={p.name} className="flex flex-col items-center text-center">
             <div className="relative flex h-[92px] w-full items-end justify-center overflow-hidden rounded-2xl" style={{ background: `linear-gradient(180deg, ${cur.color}55, ${cur.color}1a)` }}>
-              <PlayerPhoto name={p.name} size={84} className="mb-[-14px] rounded-none" />
+              <PlayerPhoto name={p.name} size={72} className="mb-2" />
             </div>
             <div className="mt-2 w-full truncate text-[13px] font-semibold">{short(p.name)}</div>
             <div className="text-[11px] text-muted">{roleOf(p.role)}</div>
           </li>
         ))}
       </ul>
+      {players.length > 0 && <PhotoCredit />}
       {!players.length && <p className="py-10 text-center text-[13px] text-muted">Squad not available yet.</p>}
     </div>
   );

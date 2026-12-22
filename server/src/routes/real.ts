@@ -1,7 +1,21 @@
 import type { FastifyInstance } from 'fastify';
 import { HttpError, notFound } from '../errors.js';
 
+import { PlayerPhotoService } from '../services/playerPhotos.js';
+import { SlidingWindow } from '../services/limiter.js';
+
 export async function realRoutes(app: FastifyInstance) {
+  const photoLimit = new SlidingWindow(90, 60_000);
+  setInterval(() => photoLimit.sweep(), 60_000).unref();
+  // A real, openly licensed photo of the named cricketer, or null (the app then shows initials).
+  app.get<{ Querystring: { name?: string } }>('/api/players/photo', async (req, reply) => {
+    const name = (req.query.name ?? '').trim();
+    if (!PlayerPhotoService.valid(name)) throw new HttpError(400, 'bad_name', 'Invalid player name');
+    if (photoLimit.hit(req.ip)) throw new HttpError(429, 'rate_limited', 'Slow down');
+    reply.header('cache-control', 'public, max-age=86400');
+    return { photo: await app.playerPhotos.get(name) };
+  });
+
   // Public and read-only: guests can see real scores too.
   app.get('/api/real-matches', async () => {
     if (!app.realMatches.enabled) return { enabled: false, matches: [], updatedAt: null };

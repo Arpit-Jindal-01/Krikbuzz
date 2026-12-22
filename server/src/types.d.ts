@@ -24,6 +24,7 @@ declare module 'fastify' {
     push: import('./services/push.js').PushService;
     realMatches: import('./services/realMatches.js').RealMatchService;
     news: import('./services/news.js').NewsService;
+    playerPhotos: import('./services/playerPhotos.js').PlayerPhotoService;
     isLeader: (() => boolean) | null;
     ai: AiClient;
     bus: Bus | null;
