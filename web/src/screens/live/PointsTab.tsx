@@ -56,7 +56,7 @@ export function PointsTab() {
           </tbody>
         </table>
       </Card>
-      <p className="mt-3 px-1 text-[11px] leading-relaxed text-muted">Based on {data.matches} finished simulated demo match{data.matches === 1 ? '' : 'es'}. A win is 2 points and a tie is 1. NRR counts a full quota of overs when a team is bowled out.</p>
+      <p className="mt-3 px-1 text-[11px] leading-relaxed text-muted">Based on {data.matches} finished match{data.matches === 1 ? '' : 'es'}. A win is 2 points and a tie is 1. NRR counts a full quota of overs when a team is bowled out.</p>
     </div>
   );
 }

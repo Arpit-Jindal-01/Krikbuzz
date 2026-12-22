@@ -37,3 +37,22 @@ describe('player photos API', () => {
     expect(names).not.toContain('Kohlie');
   });
 });
+
+describe('player search and profile', () => {
+  it('searches by any words in name or team', async () => {
+    const r = (await app.inject({ method: 'GET', url: '/api/players/search?q=kohli' })).json().players;
+    expect(r[0]).toMatchObject({ name: 'Virat Kohli', team: { short: 'IND' } });
+    expect((await app.inject({ method: 'GET', url: '/api/players/search?q=' + encodeURIComponent('virat k') })).json().players[0].name).toBe('Virat Kohli');
+    const byTeam = (await app.inject({ method: 'GET', url: '/api/players/search?q=' + encodeURIComponent('australia cummins') })).json().players;
+    expect(byTeam.map((p: { name: string }) => p.name)).toEqual(['Pat Cummins']);
+    expect((await app.inject({ method: 'GET', url: '/api/players/search?q=k' })).json().players).toEqual([]);
+    expect((await app.inject({ method: 'GET', url: '/api/players/search?q=' + encodeURIComponent('%%') })).json().players).toEqual([]);
+  });
+  it('returns a profile with stats and 404s for unknown ids', async () => {
+    const id = (await app.inject({ method: 'GET', url: '/api/players/search?q=kohli' })).json().players[0].id;
+    const p = (await app.inject({ method: 'GET', url: `/api/players/${id}` })).json();
+    expect(p).toMatchObject({ name: 'Virat Kohli', batting: { innings: expect.any(Number) }, bowling: { innings: expect.any(Number) } });
+    expect((await app.inject({ method: 'GET', url: '/api/players/999999' })).statusCode).toBe(404);
+    expect((await app.inject({ method: 'GET', url: '/api/players/abc' })).statusCode).toBe(400);
+  });
+});

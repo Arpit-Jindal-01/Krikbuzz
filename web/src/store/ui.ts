@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 
 export type Tab = 'home' | 'live' | 'predict' | 'fans' | 'ask';
-export type SubScreen = 'profile' | 'notifications' | 'settings' | 'scorecard' | 'commentary' | 'leaderboard' | 'realMatch' | 'schedule';
+export type SubScreen = 'profile' | 'notifications' | 'settings' | 'scorecard' | 'commentary' | 'leaderboard' | 'realMatch' | 'schedule' | 'player' | 'search';
 
 interface NavState {
   tab: Tab;
@@ -13,6 +13,9 @@ interface NavState {
   /** The Live Match Centre sub-tab currently shown (celebrations only play on 'live'). */
   liveSub: string;
   setLiveSub: (s: string) => void;
+  /** The player whose profile is open (set by openPlayer). */
+  playerId: number | null;
+  openPlayer: (id: number) => void;
   go: (t: Tab) => void;
   push: (s: SubScreen) => void;
   pop: () => void;
@@ -29,6 +32,8 @@ export const useNav = create<NavState>((set) => ({
   setIntent: (intent) => set({ intent }),
   liveSub: 'live',
   setLiveSub: (liveSub) => set({ liveSub }),
+  playerId: null,
+  openPlayer: (id) => set((s) => ({ playerId: id, stacks: { ...s.stacks, [s.tab]: [...s.stacks[s.tab], 'player'] } })),
   go: (tab) => set((s) => ({ tab, visited: s.visited.includes(tab) ? s.visited : [...s.visited, tab] })),
   push: (sub) => set((s) => ({ stacks: { ...s.stacks, [s.tab]: [...s.stacks[s.tab], sub] } })),
   pop: () => set((s) => ({ stacks: { ...s.stacks, [s.tab]: s.stacks[s.tab].slice(0, -1) } })),

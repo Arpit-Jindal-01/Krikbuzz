@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Skeleton } from '../../components/ui/Feedback';
 import { TeamCrest } from '../../components/ui/Cricket';
 import { PhotoCredit, PlayerPhoto } from '../../components/ui/Player';
+import { openPlayerByName } from '../../lib/playerNav';
 import { cn } from '../../lib/cn';
 import { useMatch } from '../../store/match';
 
@@ -31,13 +32,13 @@ export function SquadsTab() {
       </div>
       <ul className="grid grid-cols-3 gap-x-3 gap-y-5">
         {players.map((p) => (
-          <li key={p.name} className="flex flex-col items-center text-center">
+          <li key={p.name}><button onClick={() => void openPlayerByName(p.name)} className="flex w-full flex-col items-center text-center active:opacity-60" aria-label={`${p.name}, open profile`}>
             <div className="relative flex h-[92px] w-full items-end justify-center overflow-hidden rounded-2xl" style={{ background: `linear-gradient(180deg, ${cur.color}55, ${cur.color}1a)` }}>
               <PlayerPhoto name={p.name} size={72} className="mb-2" />
             </div>
             <div className="mt-2 w-full truncate text-[13px] font-semibold">{short(p.name)}</div>
             <div className="text-[11px] text-muted">{roleOf(p.role)}</div>
-          </li>
+          </button></li>
         ))}
       </ul>
       {players.length > 0 && <PhotoCredit />}

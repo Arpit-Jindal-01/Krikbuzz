@@ -10,6 +10,7 @@ import { useMatch } from '../../store/match';
 import { ClipboardList, CircleHelp } from 'lucide-react';
 import { useAsk } from '../../store/ask';
 import { useNav } from '../../store/ui';
+import { openPlayerByName } from '../../lib/playerNav';
 
 const th = 'py-1.5 text-[10px] font-semibold uppercase tracking-wider text-muted';
 
@@ -58,13 +59,13 @@ export function ScorecardTab() {
                 {card.batting.map((b) => (
                   <tr key={b.name} className="border-t border-line/60 align-top">
                     <td className="py-2 pr-2">
-                      <div className="flex items-center gap-2">
+                      <button onClick={() => void openPlayerByName(b.name)} className="flex w-full items-center gap-2 text-left active:opacity-60">
                         <PlayerPhoto name={b.name} size={30} />
                         <div className="min-w-0">
                           <div className={cn('truncate font-medium', !b.out && 'text-brand')}>{b.name}{!b.out && '*'}</div>
                           <div className="truncate text-[11px] text-muted">{b.out ? b.howOut : 'not out'}</div>
                         </div>
-                      </div>
+                      </button>
                     </td>
                     <td className="num py-2 text-right font-bold">{b.runs}</td>
                     <td className="num py-2 text-right text-muted">{b.balls}</td>

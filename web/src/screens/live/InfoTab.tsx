@@ -28,7 +28,7 @@ export function InfoTab() {
         <Row k="Venue" v={meta.venue} />
         <Row k="Format" v={`${meta.config.maxOvers} overs a side · ${meta.config.maxWickets} wickets`} />
         <Row k="Status" v={status} />
-        <Row k="Type" v="DEMO DATA: a simulated match with real team names, so you can predict, chat and ask any time. Not a real fixture." />
+        <Row k="Type" v="Practice match, always on, so you can predict, chat and ask any time" />
       </Card>
       <Card className="overflow-hidden">
         <div className="bg-brand/10 px-4 py-2 text-[12px] font-bold uppercase tracking-wider text-brand">Teams</div>

@@ -49,7 +49,7 @@ function Header() {
         <span className="font-heading text-[19px] font-bold tracking-tight">Krikbuzz <span className="text-lime">Live</span></span>
       </div>
       <div className="flex items-center gap-0.5">
-        <button onClick={() => go('ask')} aria-label="Search and ask about a match" className="grid size-11 place-items-center rounded-full text-ink active:scale-95 active:bg-white/10"><Search size={21} /></button>
+        <button onClick={() => push('search')} aria-label="Search players and teams" className="grid size-11 place-items-center rounded-full text-ink active:scale-95 active:bg-white/10"><Search size={21} /></button>
         <button onClick={() => push('notifications')} aria-label={unread ? `Notifications, ${unread} unread` : 'Notifications'} className="relative grid size-11 place-items-center rounded-full text-ink active:scale-95 active:bg-white/10">
           <Bell size={21} />
           {unread > 0 && <span className="absolute right-2.5 top-2.5 size-2.5 rounded-full bg-lime ring-2 ring-bg" />}
@@ -162,7 +162,6 @@ function Carousel({ real }: { real: ReturnType<typeof useRealMatches> }) {
       out.push({
         key: 'practice',
         status: meta.status === 'live' ? 'live' : meta.status === 'completed' ? 'completed' : 'upcoming',
-        tag: 'DEMO DATA',
         title: meta.title,
         teams: [meta.teams.a, meta.teams.b].map((t, i) => ({ name: t.name, node: <TeamCrest short={t.short} color={t.color} size={30} />, score: sc(i === 0)?.s ?? null, overs: sc(i === 0)?.o ?? null })),
         situation: last ? (resultOf(meta, last) ?? (last.score.target != null && !last.score.complete ? `Need ${last.score.runsNeeded} from ${last.score.ballsLeft} balls · RRR ${last.score.rrr?.toFixed(2)}` : 'First innings in progress')) : 'Starting soon',
@@ -210,7 +209,7 @@ function Carousel({ real }: { real: ReturnType<typeof useRealMatches> }) {
         </div>
       )}
       <p className="mt-2 text-center text-[11px] text-muted">
-        {real === 'error' ? 'Real match scores are unavailable right now.' : updated ? `Real scores updated ${ago(updated)}${Date.now() - updated > 90 * 60_000 ? ' · DATA DELAYED' : ''}. The DEMO DATA match is simulated and runs all day.` : 'The DEMO DATA match is simulated and runs all day.'}
+        {real === 'error' ? 'Real match scores are unavailable right now.' : updated ? `Real scores updated ${ago(updated)}${Date.now() - updated > 90 * 60_000 ? ' · DATA DELAYED' : ''}. The match below runs all day.` : 'The match below runs all day.'}
       </p>
     </div>
   );
@@ -267,13 +266,13 @@ function Featured() {
 
   if (error && !meta) return <Card className="overflow-hidden"><ErrorState message={error} onRetry={retry} /></Card>;
   if (!meta || !view) return <Skeleton className="h-[300px] w-full" />;
-  if (view.empty) return <Card className="p-5 text-center text-[13px] text-muted">The demo match is about to start. The first ball arrives in a moment.</Card>;
+  if (view.empty) return <Card className="p-5 text-center text-[13px] text-muted">The match is about to start. The first ball arrives in a moment.</Card>;
   const { bat, other, last } = view;
   return (
     <Card key={fxKey} className={cn('relative overflow-hidden border-lime/20 bg-gradient-to-br from-elevated via-surface to-surface p-5', fxKind && `bloom-${fxKind}`)}>
       <div className="pointer-events-none absolute -right-12 -top-12 size-44 rounded-full bg-lime/15 blur-3xl" />
       <div className="relative flex items-center justify-between gap-2">
-        <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-wicket/15 px-2.5 py-1 text-[10px] font-bold tracking-wider text-wicket"><Pulse />DEMO DATA · SIMULATED</span>
+        <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-wicket/15 px-2.5 py-1 text-[10px] font-bold tracking-wider text-wicket"><Pulse />{last.score.complete ? 'FINISHED' : 'LIVE'}</span>
         <span className="truncate text-[11px] text-muted">{meta.title}</span>
       </div>
       <div className="relative mt-4 flex items-center gap-2.5">

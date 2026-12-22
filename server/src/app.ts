@@ -15,6 +15,7 @@ import { chatRoutes } from './routes/chat.js';
 import { fanzoneRoutes } from './routes/fanzone.js';
 import { pushRoutes } from './routes/push.js';
 import { realRoutes } from './routes/real.js';
+import { playerRoutes } from './routes/players.js';
 import { RealMatchService } from './services/realMatches.js';
 import { NewsService } from './services/news.js';
 import { PlayerPhotoService } from './services/playerPhotos.js';
@@ -83,6 +84,7 @@ export async function buildApp(opts: AppOptions = {}): Promise<FastifyInstance> 
     await app.register(fanzoneRoutes);
     await app.register(pushRoutes);
     await app.register(realRoutes);
+    await app.register(playerRoutes);
     await app.register(askRoutes);
     await app.register(simulateRoutes);
   } else {

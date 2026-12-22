@@ -119,7 +119,7 @@ export function LiveTab({ setSub }: { setSub?: (s: 'commentary' | 'highlights' |
 
       <SectionHead title="Key stats" />
       <KeyStats card={view.card} groups={groups} />
-      <p className="mt-1 text-[11px] text-muted">Toss details are not available for this demo match.</p>
+      <p className="mt-1 text-[11px] text-muted">Toss details are not available for this match.</p>
 
       <div className="mt-6 border-t border-line pt-4">
         <BallRow balls={view.last6} newestSeq={lastLiveSeq} label="Recent" />

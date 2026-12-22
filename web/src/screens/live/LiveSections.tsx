@@ -2,6 +2,7 @@ import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { BallChip } from '../../components/ui/Cricket';
 import { PlayerAvatar } from '../../components/ui/Player';
+import { openPlayerByName } from '../../lib/playerNav';
 import { cn } from '../../lib/cn';
 import { ballLabel, chipOf, describeBall, groupOvers, totalOf, type OverGroup } from '../../lib/derive';
 import type { BallMsg } from '../../lib/realtime';
@@ -137,7 +138,7 @@ export function LiveTables({ batters, bowler }: { batters: LiveView['batters']; 
           {batters.length === 0 && <tr><td colSpan={6} className="py-3 text-muted">Next batter walking in…</td></tr>}
           {batters.map((b) => (
             <tr key={b.name} className="border-b border-line/60">
-              <td className="py-2.5 pr-2 font-semibold"><span className="flex items-center gap-2"><PlayerAvatar name={b.name} size="xs" /><span className="truncate">{b.name}{b.onStrike && <span aria-label="on strike" className="ml-1 text-lime">*</span>}</span></span></td>
+              <td className="py-2.5 pr-2 font-semibold"><button onClick={() => void openPlayerByName(b.name)} className="flex max-w-full items-center gap-2 text-left active:opacity-60"><PlayerAvatar name={b.name} size="xs" /><span className="truncate">{b.name}{b.onStrike && <span aria-label="on strike" className="ml-1 text-lime">*</span>}</span></button></td>
               <td className="num text-right font-bold">{b.runs}</td>
               <td className="num text-right text-muted">{b.balls}</td>
               <td className="num text-right text-muted">{b.fours}</td>
@@ -154,7 +155,7 @@ export function LiveTables({ batters, bowler }: { batters: LiveView['batters']; 
             {['O', 'M', 'R', 'W', 'ECO'].map((h) => <th key={h} className={cn(th, 'text-right', h === 'ECO' ? 'w-[46px]' : 'w-[34px]')}>{h}</th>)}
           </tr></thead>
           <tbody><tr className="border-b border-line/60">
-            <td className="py-2.5 pr-2 font-semibold"><span className="flex items-center gap-2"><PlayerAvatar name={bowler.name} size="xs" className="rounded-full ring-2 ring-lime/70" /><span className="truncate" title="Current bowler">{bowler.name}</span></span></td>
+            <td className="py-2.5 pr-2 font-semibold"><button onClick={() => void openPlayerByName(bowler.name)} className="flex max-w-full items-center gap-2 text-left active:opacity-60"><PlayerAvatar name={bowler.name} size="xs" className="rounded-full ring-2 ring-lime/70" /><span className="truncate" title="Current bowler">{bowler.name}</span></button></td>
             <td className="num text-right">{bowler.overs}</td>
             <td className="num text-right text-muted">{bowler.maidens}</td>
             <td className="num text-right text-muted">{bowler.runs}</td>
