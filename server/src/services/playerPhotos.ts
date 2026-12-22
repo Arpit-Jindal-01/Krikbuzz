@@ -28,6 +28,13 @@ export class PlayerPhotoService {
   /** Wikimedia asks API clients to go gently: one request at a time, spaced out. */
   constructor(private readonly db: Db, private readonly f: typeof fetch = fetch, private readonly gapMs = 400) {}
 
+  /** Resolve a list of names in the background (squads), one at a time, so first visits find them cached. */
+  async prewarm(names: string[]): Promise<void> {
+    for (const n of names) {
+      if (PlayerPhotoService.valid(n)) await this.get(n).catch(() => undefined);
+    }
+  }
+
   static valid(name: string): boolean {
     return /^[\p{L}][\p{L} .'’-]{1,58}$/u.test(name.trim());
   }

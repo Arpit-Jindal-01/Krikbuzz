@@ -66,22 +66,22 @@ describe('natural questions (no AI)', () => {
   });
 
   it('finds players despite typos, nicknames and spelling variants, even before they bat', async () => {
-    expect(await route('how is Kohli doing')).toMatchObject({ tool: 'player_summary', args: { player: 'Virat Kohlie' } });
-    expect(await route('Bumrah economy')).toMatchObject({ tool: 'economy', args: { player: 'Jaspreet Bumra' } });
-    expect(await route('what is warner strike rate')).toMatchObject({ args: { player: 'David Warnor' } });
-    expect(await route('Maxwell runs')).toMatchObject({ args: { player: 'Glen Maxwel' } });
-    const a = await text('how many runs did Rohit Sharman score');
+    expect(await route('how is Kohli doing')).toMatchObject({ tool: 'player_summary', args: { player: 'Virat Kohli' } });
+    expect(await route('Bumrah economy')).toMatchObject({ tool: 'economy', args: { player: 'Jasprit Bumrah' } });
+    expect(await route('what is warner strike rate')).toMatchObject({ args: { player: 'David Warner' } });
+    expect(await route('Maxwell runs')).toMatchObject({ args: { player: 'Glenn Maxwell' } });
+    const a = await text('how many runs did Rohit Sharma score');
     expect(a.refused).toBe(false);
-    expect(a.answer).toContain('Rohit Sharman');
+    expect(a.answer).toContain('Rohit Sharma');
   });
 
   it('answers with grounded text and receipts, and resolves "his" from the previous answer', async () => {
     const batters = await text("who's batting?");
     expect(batters.answer).toMatch(/at the crease|Innings .* is over|walking in/);
-    const first = await text('how is Rohit Sharman doing');
-    expect(first.player).toBe('Rohit Sharman');
+    const first = await text('how is Rohit Sharma doing');
+    expect(first.player).toBe('Rohit Sharma');
     const follow = await text('and his strike rate?', { player: first.player });
-    expect(follow.answer).toContain('Rohit Sharman');
+    expect(follow.answer).toContain('Rohit Sharma');
     const last = await text('last wicket');
     expect(last.answer.length).toBeGreaterThan(10);
     expect((await text('how many extras')).answer).toMatch(/Extras in innings \d/);

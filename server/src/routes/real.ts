@@ -23,6 +23,16 @@ export async function realRoutes(app: FastifyInstance) {
     return { enabled: true, matches: snap?.matches ?? [], updatedAt: snap?.fetchedAt ?? null };
   });
 
+  // Batch form for screens that list many players: names separated by "|" (max 30). One player, one record, everywhere.
+  app.get<{ Querystring: { names?: string } }>('/api/players/photos', async (req, reply) => {
+    const names = [...new Set((req.query.names ?? '').split('|').map((n) => n.trim()).filter(Boolean))].slice(0, 30);
+    if (!names.length || names.some((n) => !PlayerPhotoService.valid(n))) throw new HttpError(400, 'bad_name', 'Invalid player names');
+    if (photoLimit.hit(req.ip)) throw new HttpError(429, 'rate_limited', 'Slow down');
+    reply.header('cache-control', 'public, max-age=3600');
+    const entries = await Promise.all(names.map(async (n) => [n, await app.playerPhotos.get(n)] as const));
+    return { photos: Object.fromEntries(entries) };
+  });
+
   app.get('/api/news', async () => app.news.get());
 
   app.get('/api/real-matches/schedule', async () => {

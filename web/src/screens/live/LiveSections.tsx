@@ -1,6 +1,7 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { BallChip } from '../../components/ui/Cricket';
+import { PlayerAvatar } from '../../components/ui/Player';
 import { cn } from '../../lib/cn';
 import { ballLabel, chipOf, describeBall, groupOvers, totalOf, type OverGroup } from '../../lib/derive';
 import type { BallMsg } from '../../lib/realtime';
@@ -36,6 +37,7 @@ export function CommentaryItem({ b, text, fresh }: { b: BallMsg; text: string; f
         <BallChip value={chipOf(b)} size="sm" />
       </div>
       <div className="min-w-0 flex-1">
+        {b.wicket && <div className="mb-1 flex items-center gap-1.5 text-[12px] text-muted"><PlayerAvatar name={b.wicket.playerOut ?? b.batter} size="xs" />{b.wicket.playerOut ?? b.batter} is out</div>}
         <p className="text-[14px] leading-snug">
           {tag && <b className={cn('mr-1.5 text-[12px] tracking-wider', b.wicket ? 'text-wicket' : b.runsBat === 6 ? 'text-lime' : 'text-[#7cbcff]')}>{outcome}</b>}
           {text}
@@ -135,7 +137,7 @@ export function LiveTables({ batters, bowler }: { batters: LiveView['batters']; 
           {batters.length === 0 && <tr><td colSpan={6} className="py-3 text-muted">Next batter walking in…</td></tr>}
           {batters.map((b) => (
             <tr key={b.name} className="border-b border-line/60">
-              <td className="py-2.5 pr-2 font-semibold"><span className="block truncate">{b.name}{b.onStrike && <span aria-label="on strike" className="ml-1 text-lime">*</span>}</span></td>
+              <td className="py-2.5 pr-2 font-semibold"><span className="flex items-center gap-2"><PlayerAvatar name={b.name} size="xs" /><span className="truncate">{b.name}{b.onStrike && <span aria-label="on strike" className="ml-1 text-lime">*</span>}</span></span></td>
               <td className="num text-right font-bold">{b.runs}</td>
               <td className="num text-right text-muted">{b.balls}</td>
               <td className="num text-right text-muted">{b.fours}</td>
@@ -152,7 +154,7 @@ export function LiveTables({ batters, bowler }: { batters: LiveView['batters']; 
             {['O', 'M', 'R', 'W', 'ECO'].map((h) => <th key={h} className={cn(th, 'text-right', h === 'ECO' ? 'w-[46px]' : 'w-[34px]')}>{h}</th>)}
           </tr></thead>
           <tbody><tr className="border-b border-line/60">
-            <td className="py-2.5 pr-2 font-semibold"><span className="block truncate"><span aria-label="current bowler" className="mr-1 text-lime">●</span>{bowler.name}</span></td>
+            <td className="py-2.5 pr-2 font-semibold"><span className="flex items-center gap-2"><PlayerAvatar name={bowler.name} size="xs" /><span className="truncate">{bowler.name}<span aria-label="current bowler" className="ml-1 text-lime">●</span></span></span></td>
             <td className="num text-right">{bowler.overs}</td>
             <td className="num text-right text-muted">{bowler.maidens}</td>
             <td className="num text-right text-muted">{bowler.runs}</td>

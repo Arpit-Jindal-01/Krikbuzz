@@ -84,6 +84,8 @@ realSvc.start(() => (leader ? leader.isLeader : true));
 const app = await buildApp({ db, config, engines, ai, push: pushSvc, realMatches: realSvc, bus: bus ?? null, isLeader: leader ? () => leader!.isLeader : undefined, logger: true });
 if (hub) attachWs(app.server, hub);
 await app.listen({ port: config.port, host: '0.0.0.0' });
+// Warm the photo cache for every squad player so the first visitor already sees photos (background, gentle).
+void db?.query<{ name: string }>('SELECT DISTINCT name FROM players').then((r) => app.playerPhotos.prewarm(r.rows.map((x) => x.name))).catch(() => undefined);
 
 const shutdown = async () => {
   realSvc.stop();

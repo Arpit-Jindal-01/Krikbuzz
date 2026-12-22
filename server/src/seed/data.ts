@@ -8,48 +8,48 @@ export interface SeedTeam {
 }
 
 /**
- * Teams use real national colours and flags so fans recognise them at a glance. Player names are playful
- * respellings of well-known stars (never the exact names) and every score here is simulated. Ids are internal and stable.
+ * Teams and players are real names and national colours. The match itself is a SIMULATION, labelled DEMO DATA in the app:
+ * every ball, score and commentary line is generated and none of it is a real event. Ids are internal and stable.
  */
 export const TEAMS: SeedTeam[] = [
   {
     id: 'mum', name: 'India', short: 'IND', color: '#1E6BFF', city: 'India',
     players: [
-      ['Rohit Sharman', 'bat'], ['Shubhman Gil', 'bat'], ['Virat Kohlie', 'bat'],
-      ['Rishab Punt', 'wk'], ['Hardik Pandey', 'ar', 'Right-arm fast-medium'], ['Suryakumar Yadhav', 'bat'],
-      ['Ravindra Jadhav', 'ar', 'Left-arm orthodox'], ['Kuldeep Yadhu', 'bowl', 'Left-arm wrist-spin'],
-      ['Mohd. Shamee', 'bowl', 'Right-arm fast'], ['Jaspreet Bumra', 'bowl', 'Right-arm fast'],
-      ['Mohd. Sirraj', 'bowl', 'Right-arm fast-medium'],
+      ['Rohit Sharma', 'bat'], ['Shubman Gill', 'bat'], ['Virat Kohli', 'bat'],
+      ['Rishabh Pant', 'wk'], ['Hardik Pandya', 'ar', 'Right-arm fast-medium'], ['Suryakumar Yadav', 'bat'],
+      ['Ravindra Jadeja', 'ar', 'Left-arm orthodox'], ['Kuldeep Yadav', 'bowl', 'Left-arm wrist-spin'],
+      ['Mohammed Shami', 'bowl', 'Right-arm fast'], ['Jasprit Bumrah', 'bowl', 'Right-arm fast'],
+      ['Mohammed Siraj', 'bowl', 'Right-arm fast-medium'],
     ],
   },
   {
     id: 'che', name: 'Australia', short: 'AUS', color: '#F2B705', city: 'Australia',
     players: [
-      ['David Warnor', 'bat'], ['Travis Heed', 'bat'], ['Mitch Marsch', 'ar', 'Right-arm medium'],
-      ['Steve Smyth', 'bat'], ['Marnus Labushane', 'bat'], ['Glen Maxwel', 'ar', 'Off-spin'],
-      ['Alex Carrey', 'wk'], ['Pat Cummings', 'bowl', 'Right-arm fast'],
-      ['Mitchel Stark', 'bowl', 'Left-arm fast'], ['Adam Zampah', 'bowl', 'Leg-spin'],
-      ['Josh Hazelwood', 'bowl', 'Right-arm fast-medium'],
+      ['David Warner', 'bat'], ['Travis Head', 'bat'], ['Mitchell Marsh', 'ar', 'Right-arm medium'],
+      ['Steve Smith', 'bat'], ['Marnus Labuschagne', 'bat'], ['Glenn Maxwell', 'ar', 'Off-spin'],
+      ['Alex Carey', 'wk'], ['Pat Cummins', 'bowl', 'Right-arm fast'],
+      ['Mitchell Starc', 'bowl', 'Left-arm fast'], ['Adam Zampa', 'bowl', 'Leg-spin'],
+      ['Josh Hazlewood', 'bowl', 'Right-arm fast-medium'],
     ],
   },
   {
     id: 'jai', name: 'England', short: 'ENG', color: '#D7263D', city: 'England',
     players: [
-      ['Jos Butlar', 'wk'], ['Phil Saltt', 'bat'], ['Joe Rute', 'bat'],
-      ['Harry Brooke', 'bat'], ['Ben Stoakes', 'ar', 'Right-arm fast-medium'], ['Moeen Alee', 'ar', 'Off-spin'],
-      ['Liam Livingstoun', 'bat'], ['Sam Curren', 'ar', 'Left-arm fast-medium'],
-      ['Jofra Archar', 'bowl', 'Right-arm fast'], ['Adil Rasheed', 'bowl', 'Leg-spin'],
-      ['Mark Woodd', 'bowl', 'Right-arm fast'],
+      ['Jos Buttler', 'wk'], ['Phil Salt', 'bat'], ['Joe Root', 'bat'],
+      ['Harry Brook', 'bat'], ['Ben Stokes', 'ar', 'Right-arm fast-medium'], ['Moeen Ali', 'ar', 'Off-spin'],
+      ['Liam Livingstone', 'bat'], ['Sam Curran', 'ar', 'Left-arm fast-medium'],
+      ['Jofra Archer', 'bowl', 'Right-arm fast'], ['Adil Rashid', 'bowl', 'Leg-spin'],
+      ['Mark Wood', 'bowl', 'Right-arm fast'],
     ],
   },
   {
     id: 'kol', name: 'New Zealand', short: 'NZL', color: '#1B1B1F', city: 'New Zealand',
     players: [
-      ['Devon Conwai', 'wk'], ['Kane Williamsun', 'bat'], ['Rachin Ravindre', 'bat'],
-      ['Daryl Mitchel', 'bat'], ['Glenn Phillipps', 'bat'], ['Jimmy Neeshum', 'ar', 'Right-arm medium'],
-      ['Mitchell Santnar', 'ar', 'Left-arm orthodox'], ['Tim Southy', 'bowl', 'Right-arm fast-medium'],
-      ['Trent Boalt', 'bowl', 'Left-arm fast'], ['Lockie Fergusen', 'bowl', 'Right-arm fast'],
-      ['Matt Henri', 'bowl', 'Right-arm fast-medium'],
+      ['Devon Conway', 'wk'], ['Kane Williamson', 'bat'], ['Rachin Ravindra', 'bat'],
+      ['Daryl Mitchell', 'bat'], ['Glenn Phillips', 'bat'], ['Jimmy Neesham', 'ar', 'Right-arm medium'],
+      ['Mitchell Santner', 'ar', 'Left-arm orthodox'], ['Tim Southee', 'bowl', 'Right-arm fast-medium'],
+      ['Trent Boult', 'bowl', 'Left-arm fast'], ['Lockie Ferguson', 'bowl', 'Right-arm fast'],
+      ['Matt Henry', 'bowl', 'Right-arm fast-medium'],
     ],
   },
 ];

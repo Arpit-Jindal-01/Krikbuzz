@@ -14,7 +14,7 @@ export interface AskAnswer {
   player?: string;
 }
 
-export const REFUSAL = "I can only answer from this match's ball-by-ball data. Try: \"Who is batting?\", \"How is Virat Kohlie doing?\", \"What was the last wicket?\", \"How many runs in over 5?\" or \"What does India need?\".";
+export const REFUSAL = "I can only answer from this match's ball-by-ball data. Try: \"Who is batting?\", \"How is Virat Kohli doing?\", \"What was the last wicket?\", \"How many runs in over 5?\" or \"What does India need?\".";
 
 export async function loadMatchData(db: Db, matchId: string): Promise<(MatchData & { lastSeq: number }) | null> {
   const { rows: m } = await db.query<{ team_a: string; team_b: string; cycle: number; last_seq: number; config: ScoreConfig & { battingFirst?: string } }>(

@@ -15,7 +15,7 @@ const CHIPS = [
   'What was the last wicket?',
   'Who is bowling?',
   'Who is the top scorer?',
-  'How is Virat Kohlie doing?',
+  'How is Virat Kohli doing?',
   'How many extras?',
   'How many fours and sixes?',
   'What does Australia need?',

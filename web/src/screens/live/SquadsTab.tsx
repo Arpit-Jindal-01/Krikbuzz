@@ -7,7 +7,7 @@ import { useMatch } from '../../store/match';
 
 const ROLE: Record<string, string> = { bat: 'Batter', batter: 'Batter', bowl: 'Bowler', bowler: 'Bowler', ar: 'All Rounder', all_rounder: 'All Rounder', allrounder: 'All Rounder', wk: 'Wicketkeeper', wicketkeeper: 'Wicketkeeper' };
 const roleOf = (r: string) => ROLE[r.toLowerCase()] ?? r.replace(/_/g, ' ').replace(/^./, (c) => c.toUpperCase());
-/** "Rohit Sharman" -> "R Sharman". */
+/** "Rohit Sharma" -> "R Sharma". */
 const short = (n: string) => {
   const p = n.trim().split(/\s+/);
   return p.length < 2 ? n : `${p[0][0]} ${p.slice(1).join(' ')}`;

@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useState } from 'react';
 import { TeamFlag } from '../../components/ui/TeamFlag';
 import { PhotoCredit, PlayerPhoto } from '../../components/ui/Player';
+import { bareName } from '../../lib/playerRepo';
 
-/** Scorecard names carry markers such as "(c)" or a dagger; the photo lookup wants the bare name. */
-const bare = (n: string) => n.replace(/\(.*?\)|[†*]/g, '').replace(/\s+/g, ' ').trim();
+const bare = bareName;
 import { Skeleton } from '../../components/ui/Feedback';
 import { TopBar } from '../../components/ui/Nav';
 import { Card, Chip, SectionTitle } from '../../components/ui/Surface';
