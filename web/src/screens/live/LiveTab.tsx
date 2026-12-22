@@ -88,44 +88,43 @@ export function LiveTab() {
 
   return (
     <div className="space-y-3 px-4 pb-6">
-      <Card tone="dark" className={cn('p-5', fxKind && `bloom-${fxKind}`)}>
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2.5">
-            <TeamCrest short={team.short} color={team.color} size={34} />
-            <div>
-              <div className="font-heading text-[15px] font-semibold leading-tight">{team.name}</div>
-              <div className="text-[11px] text-white/60">{innings === 1 ? '1st innings' : '2nd innings'}</div>
+      <Card className={cn('p-4', fxKind && `bloom-${fxKind}`)}>
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex min-w-0 items-center gap-2.5">
+            <TeamCrest short={team.short} color={team.color} size={40} />
+            <div className="min-w-0">
+              <div className="truncate font-heading text-[16px] font-semibold leading-tight">{team.name}</div>
+              <div className="text-[11px] text-muted">{innings === 1 ? '1st innings' : '2nd innings'}{!s.complete && ' · Practice match'}</div>
             </div>
           </div>
-          {!s.complete && (
-            <span className="flex items-center gap-1.5 rounded-full bg-[#e5384b] px-2.5 py-1 text-[11px] font-bold tracking-wider text-white"><span className="size-1.5 animate-pulse-live rounded-full bg-white" /> PRACTICE</span>
-          )}
-        </div>
-        <div className="mt-4 flex items-end justify-between">
-          <div className="flex items-baseline text-[58px] font-bold leading-none">
-            <RollingNumber value={s.runs} />
-            <span className="mx-1 text-white/35">/</span>
-            <RollingNumber value={s.wkts} />
-          </div>
-          <div className="pb-1 text-right">
-            <div className="num text-xl font-bold">{s.overs}</div>
-            <div className="text-[11px] text-white/60">of {meta.config.maxOvers} overs</div>
+          <div className="shrink-0 text-right">
+            <div className="flex items-baseline justify-end text-[36px] font-bold leading-none">
+              <RollingNumber value={s.runs} />
+              <span className="mx-0.5 text-muted">/</span>
+              <RollingNumber value={s.wkts} />
+            </div>
+            <div className="num mt-1 text-[12px] text-muted">{s.overs} ov</div>
           </div>
         </div>
-        <div className="mt-4 flex gap-2">
-          <Stat dark label="CRR" value={s.rr.toFixed(2)} />
+        <div className="mt-3 flex flex-wrap gap-x-5 gap-y-1 border-t border-line pt-3 text-[12px] text-muted">
+          <span>CRR <b className="num text-ink">{s.rr.toFixed(2)}</b></span>
           {chase ? (
             <>
-              <Stat dark label="Target" value={s.target} />
-              <Stat dark label="RRR" value={s.rrr != null ? s.rrr.toFixed(2) : '–'} tone="gold" />
+              <span>Target <b className="num text-ink">{s.target}</b></span>
+              <span>RRR <b className="num text-ink">{s.rrr != null ? s.rrr.toFixed(2) : '–'}</b></span>
             </>
           ) : (
-            <Stat dark label="Balls left" value={Math.max(0, maxBalls - s.legalBalls)} />
+            <span>Balls left <b className="num text-ink">{Math.max(0, maxBalls - s.legalBalls)}</b></span>
           )}
         </div>
-        {status && (
-          <p className="mt-3 text-[13px] font-medium text-[#ffd479]" aria-live="polite">{status}</p>
-        )}
+        {status && <p className="mt-2 text-[14px] font-semibold text-brand" aria-live="polite">{status}</p>}
+      </Card>
+
+      <BattersCard batters={view.batters} />
+      <BowlerCard bowler={view.bowler} />
+
+      <Card className="p-4">
+        <BallRow balls={view.last6} newestSeq={lastLiveSeq} label="Last 6 balls" />
       </Card>
 
       <NextSteps items={[
@@ -136,12 +135,6 @@ export function LiveTab() {
 
       <SummaryCard cycle={meta.cycle} />
 
-      <Card className="p-4">
-        <BallRow balls={view.last6} newestSeq={lastLiveSeq} label="Last 6 balls" />
-      </Card>
-
-      <BattersCard batters={view.batters} />
-      <BowlerCard bowler={view.bowler} />
       <InsightCard line={line} source={source} facts={facts} />
     </div>
   );
