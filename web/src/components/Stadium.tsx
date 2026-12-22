@@ -4,7 +4,7 @@ import { cn } from '../lib/cn';
 function Rig({ side }: { side: 'left' | 'right' }) {
   return (
     <div className={cn('absolute top-[8%] w-[34%]', side === 'left' ? 'left-[6%] -rotate-6' : 'right-[6%] rotate-6')}>
-      <div className="grid grid-cols-4 gap-1 rounded-lg border border-white/20 bg-[#1b0f5c] p-1.5 shadow-[0_0_40px_rgb(220_240_255/0.35)]">
+      <div className="grid grid-cols-4 gap-1 rounded-lg border border-white/20 bg-[#0a3d2e] p-1.5 shadow-[0_0_40px_rgb(220_240_255/0.35)]">
         {Array.from({ length: 12 }).map((_, i) => (
           <span key={i} className="aspect-square rounded-full bg-[#eaf6ff] shadow-[0_0_8px_#cfe9ff]" />
         ))}
@@ -24,7 +24,7 @@ function Rig({ side }: { side: 'left' | 'right' }) {
 export function Stadium({ className, specks = true, rigs = true }: { className?: string; specks?: boolean; rigs?: boolean }) {
   return (
     <div aria-hidden="true" className={cn('pointer-events-none absolute inset-0 overflow-hidden', className)}>
-      <div className="absolute inset-0 bg-[radial-gradient(120%_70%_at_50%_0%,#8a4dff_0%,#5b30e2_38%,#2a1d86_72%,#120f43_100%)]" />
+      <div className="absolute inset-0 bg-[radial-gradient(120%_70%_at_50%_0%,#22c58f_0%,#0b8f68_38%,#07513b_72%,#04251c_100%)]" />
       {rigs ? (
         <>
           <Rig side="left" />
