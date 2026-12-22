@@ -1,5 +1,5 @@
 import { Bell, CalendarDays, ChevronRight, Lock, MessageCircle, Search, Sparkles, Target, Trophy, Users } from 'lucide-react';
-import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { Avatar, BallChip, RollingNumber, TeamCrest } from '../../components/ui/Cricket';
 import { ErrorState, Skeleton } from '../../components/ui/Feedback';
 import { BallMark } from '../../components/ui/Logo';
@@ -132,6 +132,7 @@ function Carousel({ real }: { real: ReturnType<typeof useRealMatches> }) {
   const { go, push } = useNav();
   const scroller = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState(0);
+  const touched = useRef(false);
 
   const cards = useMemo(() => {
     const out: CardData[] = [];
@@ -174,16 +175,27 @@ function Carousel({ real }: { real: ReturnType<typeof useRealMatches> }) {
     return out;
   }, [real, meta, balls, go, push]);
 
+  // The practice card can arrive after the real ones and land before them: keep the first card in view
+  // unless the user has already started swiping.
+  const firstKey = cards[0]?.key;
+  useLayoutEffect(() => {
+    const el = scroller.current;
+    if (el && !touched.current) el.scrollLeft = 0;
+  }, [firstKey]);
+
   useEffect(() => {
     const el = scroller.current;
     if (!el) return;
+    const mark = () => { touched.current = true; };
+    el.addEventListener('pointerdown', mark, { passive: true });
+    el.addEventListener('wheel', mark, { passive: true });
     const on = () => {
       const first = el.firstElementChild as HTMLElement | null;
       if (!first) return;
       setActive(Math.max(0, Math.min(cards.length - 1, Math.round(el.scrollLeft / (first.offsetWidth + 12)))));
     };
     el.addEventListener('scroll', on, { passive: true });
-    return () => el.removeEventListener('scroll', on);
+    return () => { el.removeEventListener('scroll', on); el.removeEventListener('pointerdown', mark); el.removeEventListener('wheel', mark); };
   }, [cards.length]);
 
   if (!cards.length && !meta) return <div className="flex gap-3"><Skeleton className="h-[170px] w-[84%] shrink-0" /><Skeleton className="h-[170px] w-[40%] shrink-0" /></div>;
