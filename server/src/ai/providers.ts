@@ -26,7 +26,7 @@ export function groqProvider(apiKey: string, model: string, f: Fetch = fetch): L
           ],
         }),
       });
-      if (!res.ok) throw new Error(`groq ${res.status} ${(await res.text().catch(() => '')).slice(0, 160)}`);
+      if (!res.ok) throw new Error(`groq ${res.status} ${(await res.text().catch(() => '')).slice(0, 400)}`);
       const data = (await res.json()) as { choices?: { message?: { content?: string } }[] };
       const out = data.choices?.[0]?.message?.content;
       if (!out) throw new Error('groq empty');
@@ -53,7 +53,7 @@ export function geminiProvider(apiKey: string, model: string, f: Fetch = fetch):
           },
         }),
       });
-      if (!res.ok) throw new Error(`gemini ${res.status} ${(await res.text().catch(() => '')).slice(0, 160)}`);
+      if (!res.ok) throw new Error(`gemini ${res.status} ${(await res.text().catch(() => '')).slice(0, 400)}`);
       const data = (await res.json()) as { candidates?: { content?: { parts?: { text?: string }[] } }[] };
       const out = data.candidates?.[0]?.content?.parts?.map((p) => p.text ?? '').join('');
       if (!out) throw new Error('gemini empty');

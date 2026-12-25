@@ -1,12 +1,94 @@
 # Architecture
 
-```
- simulator ──append (txn)──▶ Postgres ──after commit──▶ Bus ──▶ Hub (rooms) ──▶ WebSockets ──▶ phones
-   (ball every 2.5 s)       balls, seq per match      (in-memory,   ring buffer 600
-                                                       Redis later)  + DB for older
+## System diagram
+
+```mermaid
+flowchart LR
+  Sim["Match simulator<br/>1 ball every 2.5 s"] -->|"append in one transaction"| PG[("Postgres")]
+  PG -->|"after commit"| Bus["Bus<br/>memory, or Redis pub/sub"]
+  Bus --> Hub["WebSocket hub<br/>ring buffer: 600 balls"]
+  Hub -->|"/ws?matchId&since"| Web["React PWA / Android WebView"]
+  Web -->|"REST /api"| API["Fastify API"]
+  API --> PG
+  API -->|"chat, reactions"| Bus
+  API -->|"route, reword, moderate"| LLM["LLM: Groq or Gemini<br/>optional"]
+  Sim -.->|"async commentary rewrite"| LLM
+  LLM -.->|"validated text only"| Bus
+  PG -->|"replay older than the buffer"| Hub
 ```
 
 One Node process serves the REST API, the WebSocket hub, the simulator and the built web app. State that must survive restarts lives in Postgres; everything else (ring buffer, rate-limit windows, answer cache) is a cache that can be lost safely.
+
+## Data model
+
+```mermaid
+erDiagram
+  teams ||--o{ players : has
+  teams ||--o{ matches : "plays in"
+  matches ||--o{ balls : "seq 1..n"
+  matches ||--o{ predictions : receives
+  matches ||--o{ chat_messages : has
+  matches ||--o{ summaries : "one per innings"
+  users ||--o{ predictions : makes
+  users ||--o{ chat_messages : writes
+  users ||--o{ push_subscriptions : registers
+  users ||--o{ chat_reactions : gives
+  chat_messages ||--o{ chat_reactions : gets
+  matches {
+    text id PK
+    int last_seq "row-locked counter"
+    int cycle "demo loop number"
+    jsonb config
+  }
+  balls {
+    text match_id PK
+    int seq PK
+    int cycle
+    smallint innings
+    smallint over
+    boolean legal
+    smallint runs_bat
+    smallint extras
+    text wicket_kind
+    jsonb score "scoreboard after this ball"
+    jsonb commentary "en, hi, hinglish, source"
+  }
+  predictions {
+    text match_id
+    uuid user_id
+    int cycle
+    smallint innings
+    smallint over
+    text bucket "0-5, 6-10, 11+"
+    int points "null until scored"
+  }
+  users {
+    uuid id PK
+    text email UK
+    text password_hash
+    text role "fan or admin"
+  }
+```
+
+The rules that matter are enforced by the database, not only by code:
+
+- `balls` has primary key `(match_id, seq)`, so a sequence number can never repeat within a match.
+- `predictions` is unique on `(match_id, user_id, cycle, innings, over)`, so two simultaneous requests cannot both succeed.
+- `cycle` separates each loop of the demo match. `seq` keeps rising across loops, so replay still works when a new match starts.
+- `kv` (not drawn) is a small cache table for provider data such as real scores and player photos.
+
+## Trade-offs
+
+| Decision | Why | What it costs |
+|---|---|---|
+| One Node process for API, hub and simulator | Simple to run on a free tier, no network hop between a ball and its fan-out | One process is a single point of failure. The Redis bus and leader lock are the way out |
+| Commit first, broadcast second | A fan never sees a ball that is not in the database, so replay always matches | Adds one database write to every ball's latency |
+| Row lock to allocate `seq` | Gapless and ordered even with concurrent writers | Writes to one match are serial. Fine at one ball per 2.5 s |
+| Scoreboard snapshot stored on each ball | Any ball renders without recomputing the innings | Repeated data in every row |
+| Template commentary first, LLM later | The feed never waits for AI | Text can change shortly after the ball appears, and stays a template when the quota is used up |
+| LLM picks a tool, code computes | It cannot invent a number | Only questions covered by the nine tools are answered |
+| In-memory rate limits | Fast, no extra service | Per instance, and reset on restart |
+| Bearer token in a 7-day JWT | Stateless and matches the contract | No server-side revocation before it expires |
 
 ## 1. How does reconnect replay work?
 
@@ -26,7 +108,7 @@ Step 1 before step 2 is what removes the race between "replay finished" and "new
 
 **Slow or dead clients.** If a socket's send buffer passes 1 MB the server drops it. The client reconnects with its `since` and catches up, so a slow phone cannot hold server memory or slow anyone else. Heartbeats terminate half-open connections.
 
-**Client side.** Exponential backoff with jitter, offline banner ("Connection interrupted..."), and a "You're back!" banner on recovery. Replayed balls update the scoreboard but do not fire celebrations; instead a recap card summarises what was missed. A forced 8 s outage in the browser showed 4 missed balls recovered with no gap and no duplicate. The load script (`scripts/load.mjs`) checks the same thing at scale: 50 fans, some dropping and reconnecting, zero gaps and zero duplicates, p95 delivery under 300 ms on the live deployment.
+**Client side.** Exponential backoff with jitter, offline banner ("Connection interrupted..."), and a "You're back!" banner on recovery. Replayed balls update the scoreboard but do not fire celebrations; instead a recap card summarises what was missed. The app also saves the last ball that was actually on screen, so the same recap appears after visiting a screen without the score or reopening the app. A forced 8 s outage in the browser showed 4 missed balls recovered with no gap and no duplicate. The load script (`scripts/load.mjs`) checks the same thing at scale: 50 fans, some dropping and reconnecting, zero gaps and zero duplicates, p95 delivery under 300 ms on the live deployment.
 
 **Tested:** `hub.test.ts` (fan-out to 25 sockets, replay from ring and from DB, `since` validation), `balls.test.ts` (gapless seq under concurrent appends), `match.test.ts` (client merge of replay and live balls).
 
@@ -38,7 +120,7 @@ The model is never asked to know cricket. It is given a tiny, closed job and its
 1. **Route, don't answer.** The model only picks one of nine fixed tools (`current_score`, `top_scorer`, `wickets_by`, `runs_in_over`, `strike_rate`, `economy`, `partnership`, `last_n_balls`, `boundary_count`) or `none`. Its arguments are whitelisted (player string, over number, innings 1 or 2, n). Anything else is rejected.
 2. **Compute in code.** The tool is plain TypeScript over this match's balls, using the same scoreboard/scorecard functions the UI uses. It returns the facts, a template sentence, and the ball `seq`s it used (the "receipts" shown in the app).
 3. **Optional rewording, then a post-check.** The model may reword the template using only the facts. Every number in its sentence must appear in the facts, and every person's name must be in the facts (a real player who is not in the facts, or an unknown capitalised name, is rejected). If either check fails, the template sentence is shown instead.
-4. **Out of scope is refused.** General cricket knowledge, other competitions, forecasts, chit-chat and prompt injection all route to `none` and get a fixed refusal. There is deliberately no win-probability tool, so "who will win" is refused rather than guessed.
+4. **Out of scope is refused.** General cricket knowledge, other competitions, forecasts, chit-chat and prompt injection all route to `none` and get a fixed refusal. There is deliberately no win-probability tool, so "who will win" is refused rather than guessed. (The estimate on the Live tab is a plain formula in the web app, labelled as an estimate, and is never given to the AI.)
 5. **Fails safe.** If the AI is off, slow (2 s timeout) or returns junk, a keyword router and the template answers produce the same kind of response. Question text is passed as JSON data with an explicit "untrusted" instruction, and it cannot widen the tool list.
 
 **Commentary.** Each ball gets a template line in English, Hindi and Hinglish inside the same transaction, so the feed never waits for AI. An async upgrade sends the model only that one ball's facts; its output must pass a validator (numbers come from the ball, names belong to the ball, no claimed wicket/six/four that did not happen, no hidden wicket). The templates pass the same validator in tests.

@@ -22,6 +22,36 @@ An always-live demo match (simulated play, real player names) bowls a ball every
 - **Voice Ask:** mic button in Ask (English or Hindi), plus an innings summary card with three highlights.
 - **Profile, notifications, settings:** stats, achievements, history, live notification feed, Lite mode, admin simulator panel.
 
+## Feature status
+
+| Brief item | Status | Where / how it is checked |
+|---|---|---|
+| M1 Auth and roles | Done | `routes/auth.ts`, `auth/guard.ts`. Signup always creates a `fan`; `auth.test.ts` covers self-promotion, 401 and 403 |
+| M2 Live feed | Done | `services/balls.ts` (gapless `seq`), `shared/` scoreboard. Overs count legal balls only |
+| M3 Realtime and replay | Done | `realtime/hub.ts`. `scripts/load.mjs` checks 50 clients and reconnects on the live link |
+| M4 Predictions | Done | `services/predictions.ts`. One per fan per over (unique constraint, 409), 423 once the over starts, 10 / 3 / 0 points |
+| M5 Fan chat | Done | `services/chat.ts`, `moderation.ts`. 5 messages per 10 s (429), abuse blocked with 422 by local rules plus the LLM |
+| M6a Commentary | Done, AI wording depends on quota | Every ball gets a line built from that ball at once. The LLM rewrites big moments and about one routine ball in three while someone is watching, within free-tier limits; otherwise the template line stays |
+| M6b Ask the match | Done | `services/ask.ts`, `askTools.ts`. Numbers are computed in code; the LLM only routes and rewords. Works without the LLM |
+| M7 Product quality | Done | Mobile-first UI, loading / empty / error states, keyboard focus, screen-reader announcer |
+| G1 Two instances with Redis | Done, not used in production | `docker compose up`, `redisBus.test.ts` (runs in CI). The live link is one instance |
+| G2 Innings summary | Done | `services/summary.ts`: headline and 3 highlights, each citing its balls. Template wording when the LLM is unavailable |
+| Bonus: wicket push | Done in the PWA | Not available in the Android WebView app |
+| Bonus: offline scorecard | Done | Service worker plus a saved snapshot |
+| Bonus: voice Ask | Done where the browser supports speech recognition | `web/src/lib/speech.ts` |
+
+**Is the LLM answering right now?** `GET /api/ai/status` shows calls, failures and the last error kind (for example `http 429` when the free quota is used up). Nothing breaks when it is down: wording falls back to templates.
+
+**Known limits:** the demo match is simulated, player profile stats come only from matches played in this app, and the win estimate on the Live tab is a simple heuristic, not a trained model.
+
+## Test logins
+
+| Role | Email | Password |
+|---|---|---|
+| Fan | `demo@krikbuzz.live` | `demo-fan-2026` |
+
+The fan login is public on purpose (it is also offered on the sign-in screen), or sign up with any email. The admin login is not published because this repo is public and an admin can pause or reset the live match. To try admin locally, set `ADMIN_EMAIL` and `ADMIN_PASSWORD` in `.env`; the account is created on boot.
+
 ## Run locally
 
 Requirements: Node 20+ and Postgres 14+.
@@ -97,6 +127,26 @@ Both serve the same live match. The instance holding the Redis lock runs the sim
 2. Set `DATABASE_URL` (reference the Postgres plugin), `JWT_SECRET`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`. Optionally `AI_PROVIDER` and a key.
 3. Build is `npm run build`, start is `npm start`. Migrations and seeding run on boot.
 4. Every push to `main` redeploys. Check `/api/health`, then run the smoke script.
+
+## AI usage log
+
+I used Claude Code (Claude Sonnet 5.5, then Claude Opus 5.6) throughout the build. Commits it helped write carry a `Co-Authored-By: Claude` line, so the git history shows exactly where.
+
+| Area | What AI did | How it was checked |
+|---|---|---|
+| Planning | Turned the brief into `SPEC.md` and the `CHECKLIST.md` build order | Compared with the brief's contract |
+| Server | Wrote most of the API, hub, simulator and prediction code | Unit and contract tests, `scripts/smoke.mjs` and `scripts/load.mjs` on the live link |
+| Web and Android | Wrote most of the UI from my design direction and feedback | Browser checks at phone width, and my own use of the app |
+| Tests and docs | Wrote the test suites and drafted these documents | CI on every push |
+
+**Mistakes that were caught and fixed**
+
+- The default Groq model had been retired, so every AI call failed silently behind the fallback. Fixed the model and logged failures.
+- Player photo lookups cached API errors as "no photo". Errors are no longer cached, and there is a test for it.
+- The ball gap was changed to 5 s, which breaks the brief's 3 s rule. Found by re-reading the brief, and set back to 2.5 s.
+- A timing test read the ball count while a ball was still being written, so CI failed now and then. The test now waits for it.
+
+**Where AI is not trusted.** Inside the product, the LLM never calculates a score or statistic, never awards points and can never allow a message that the local rules blocked. See [ARCHITECTURE.md](ARCHITECTURE.md), section 2.
 
 ## Repo layout
 
