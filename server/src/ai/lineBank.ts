@@ -65,7 +65,7 @@ export function fill(t: Lines, b: BallFacts): Lines | null {
 }
 
 /** Details a ball record does not contain. A line that mentions one is inventing it. */
-const INVENTED = /\b(covers?|mid[- ]?(on|off|wicket)|point|third man|fine leg|long[- ]?(on|off)|slips?|leg side|off side|off stump|leg stump|middle stump|yorker|bouncer|googly|doosra|full toss|half volley|short ball|swing(ing)?|seam|spin(ning)?|pace|kmph|pull(ed|s)?|hook(ed|s)?|sweeps?|swept|driv(e|es|en)|drove|cuts?|flick(ed|s)?|glanc(e|es|ed)|edg(e|ed|es)|crowd|stadium|fans|appeal|review|umpire|diving|century|fifty|hat-?trick|record|first|last|another|again)\b|कवर|यॉर्कर|बाउंसर|दर्शक|स्टेडियम|अंपायर/i;
+const INVENTED = /\b(covers?|mid[- ]?(on|off|wicket)|point|third man|fine leg|long[- ]?(on|off)|slips?|leg side|off side|off stump|leg stump|middle stump|yorker|bouncer|googly|doosra|full toss|half volley|short ball|swing(ing)?|seam|spin(ning)?|pace|kmph|pull(ed|s)?|hook(ed|s)?|sweeps?|swept|driv(e|es|en)|drove|cuts?|flick(ed|s)?|glanc(e|es|ed)|edg(e|ed|es)|crowd|stadium|fans|appeal|review|umpire|diving|century|fifty|hat-?trick|record|first|last|another|again|low|high|line|lengths?)\b|नीच[ाे]|ऊँच[ाे]|लाइन|लेंथ|कवर|यॉर्कर|बाउंसर|दर्शक|स्टेडियम|अंपायर/i;
 const RUNS_CLAIM = /\b(singles?|doubles?|couple|brace|one|two|three|runs? (taken|added|scored))\b/i;
 
 const probe = (k: Kind): BallFacts => {

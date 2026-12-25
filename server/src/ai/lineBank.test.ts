@@ -30,6 +30,8 @@ describe('line bank', () => {
     const bad = (k: (typeof KINDS)[number], base: typeof FOUR, en: string) => expect(acceptLine(k, { ...base, en })).toBeNull();
     bad('four', FOUR, '{bowler} to {batter}, FOUR through the covers!');
     bad('four', FOUR, '{bowler} to {batter}, SIX!');
+    bad('dot', ABOUT.dot.example, '{bowler} to {batter}, no run, solid length.');
+    bad('caught', ABOUT.caught.example, '{bowler} to {batter}, OUT, caught low!');
     bad('four', FOUR, '{bowler} to {batter}, FOUR! Now on 50.');
     bad('four', FOUR, '{bowler} to {batter}, FOUR! Just like Tendulkar.');
     bad('four', FOUR, '{bowler} is hit for FOUR!');
