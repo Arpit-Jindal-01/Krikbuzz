@@ -89,7 +89,7 @@ export async function buildApp(opts: AppOptions = {}): Promise<FastifyInstance> 
     await app.register(askRoutes);
     await app.register(simulateRoutes);
     // Is the LLM really answering, or are we on templates? Counts and error kind only.
-    app.get('/api/ai/status', async () => ({ ...app.ai.status(), lineBank: { kinds: `${lineBank.covered()}/${KINDS.length}`, lines: lineBank.size() } }));
+    app.get('/api/ai/status', async () => ({ ...app.ai.status(), lineBank: { kinds: `${lineBank.covered()}/${KINDS.length}`, lines: lineBank.size(), missing: lineBank.missing(), rejected: lineBank.rejected } }));
   } else {
     // No database configured: keep the process (and /api/health) up, fail API calls clearly.
     app.addHook('onRequest', async (req) => {

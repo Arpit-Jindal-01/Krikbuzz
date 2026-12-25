@@ -1,6 +1,6 @@
 import type { Db } from '../db/index.js';
 import type { AiClient } from './client.js';
-import { validateCommentary, type BallFacts, type Lines } from './commentary.js';
+import { validateCommentary, validateLine, type BallFacts, type Lines } from './commentary.js';
 
 /**
  * AI commentary for every ball on a free tier.
@@ -16,22 +16,25 @@ const PER_CALL = 10;
 export const TARGET = 20;
 const KEY = 'linebank2';
 
-const ABOUT: Record<Kind, string> = {
-  dot: 'no run is scored. Say "no run" or "dot ball"',
-  one: 'the batter scores {runs}. Use {runs}',
-  two: 'the batter scores {runs}. Use {runs}',
-  three: 'the batter scores {runs}. Use {runs}',
-  four: 'the batter hits a FOUR. The word FOUR (en, hinglish) and चौका (hi) must appear',
-  six: 'the batter hits a SIX. The word SIX (en, hinglish) and छक्का (hi) must appear',
-  wide: 'a wide, {runs} added. Use the word wide and {runs}',
-  noball: 'a no ball. Use the words "no ball"',
-  bye: 'byes, {runs} added. Use the word byes and {runs}',
-  legbye: 'leg byes, {runs} added. Use the words "leg byes" and {runs}',
-  bowled: '{batter} is OUT, bowled. Hindi must contain विकेट or आउट',
-  caught: '{batter} is OUT, caught by {fielder}. Hindi must contain विकेट or आउट',
-  lbw: '{batter} is OUT, lbw. Hindi must contain विकेट or आउट',
-  stumped: '{batter} is OUT, stumped by {fielder}. Hindi must contain विकेट or आउट',
-  runout: '{batter} is OUT, run out. Hindi must contain विकेट or आउट',
+const B = '{bowler} to {batter}, ';
+const H = '{bowler} की गेंद, {batter} ';
+/** What the model is told about each kind, with one model answer in the exact format. */
+export const ABOUT: Record<Kind, { ball: string; words: string; example: Lines }> = {
+  dot: { ball: 'No run is scored.', words: 'en must say "no run" or "dot ball"; hinglish must say "dot ball" or "no run"; hi must say कोई रन नहीं', example: { en: `${B}no run, tight from the bowler.`, hi: `${H}कोई रन नहीं बना पाए।`, hinglish: `${B}dot ball, bowler ne baandh ke rakha.` } },
+  one: { ball: 'The batter takes a single.', words: 'use {runs}', example: { en: `${B}{runs}, easily taken.`, hi: `${H}ने आराम से {runs} लिया।`, hinglish: `${B}{runs}, aaram se le liya.` } },
+  two: { ball: 'The batters run two.', words: 'use {runs}', example: { en: `${B}{runs}, well judged.`, hi: `${H}ने तेज़ी से {runs} लिए।`, hinglish: `${B}{runs}, badhiya bhaage dono.` } },
+  three: { ball: 'The batters run three.', words: 'use {runs}', example: { en: `${B}{runs}, brilliant hustle.`, hi: `${H}ने भागकर {runs} लिए।`, hinglish: `${B}{runs}, kya bhaage hain dono!` } },
+  four: { ball: 'The batter hits a four.', words: 'en and hinglish must say FOUR; hi must say चौका', example: { en: `${B}FOUR! That was struck beautifully.`, hi: `${H}का शानदार चौका!`, hinglish: `${B}FOUR! Kya baat hai, seedha rope ke paar.` } },
+  six: { ball: 'The batter hits a six.', words: 'en and hinglish must say SIX; hi must say छक्का', example: { en: `${B}SIX! That is a monster hit.`, hi: `${H}का ज़बरदस्त छक्का!`, hinglish: `${B}SIX! Kya maara hai bhai.` } },
+  wide: { ball: 'The bowler bowls a wide.', words: 'use {runs} and the word wide (hi: वाइड)', example: { en: `${B}wide, {runs} to the total.`, hi: `${H}के लिए वाइड, {runs} जुड़ गए।`, hinglish: `${B}wide, {runs} muft mein.` } },
+  noball: { ball: 'The bowler bowls a no ball.', words: 'en and hinglish must say "no ball"; hi must say नो बॉल', example: { en: `${B}no ball! The bowler has overstepped.`, hi: `${H}के सामने नो बॉल!`, hinglish: `${B}no ball! Bowler se galti ho gayi.` } },
+  bye: { ball: 'The batters run byes.', words: 'use {runs} and the word byes (hi: बाई)', example: { en: `${B}byes, {runs} added.`, hi: `${H}को बाई के {runs} मिले।`, hinglish: `${B}byes, {runs} mil gaye.` } },
+  legbye: { ball: 'The batters run leg byes.', words: 'use {runs} and the words "leg byes" (hi: लेग बाई)', example: { en: `${B}leg byes, {runs} added.`, hi: `${H}को लेग बाई के {runs} मिले।`, hinglish: `${B}leg byes, {runs} mil gaye.` } },
+  bowled: { ball: 'The batter is OUT, bowled.', words: 'en and hinglish must say bowled; hi must say बोल्ड', example: { en: `${B}OUT! Bowled him, what a moment.`, hi: `${H}बोल्ड! बड़ा विकेट गिरा।`, hinglish: `${B}OUT! Bowled, danda ukhaad diya.` } },
+  caught: { ball: 'The batter is OUT, caught by {fielder}.', words: 'use {fielder}; en must say caught; hinglish must say caught or catch; hi must say विकेट or आउट', example: { en: `${B}OUT! Caught by {fielder}.`, hi: `${H}आउट! {fielder} ने कैच लपका।`, hinglish: `${B}OUT! {fielder} ne catch pakad liya.` } },
+  lbw: { ball: 'The batter is OUT, lbw.', words: 'en and hinglish must say lbw; hi must say आउट', example: { en: `${B}OUT! Trapped lbw.`, hi: `${H}एलबीडब्ल्यू आउट!`, hinglish: `${B}OUT! Lbw, seedha saamne.` } },
+  stumped: { ball: 'The batter is OUT, stumped by {fielder}.', words: 'use {fielder}; en and hinglish must say stumped; hi must say आउट', example: { en: `${B}OUT! Stumped by {fielder}, sharp work.`, hi: `${H}स्टंप आउट! {fielder} ने मौका नहीं छोड़ा।`, hinglish: `${B}OUT! Stumped, {fielder} ne mauka nahi chhoda.` } },
+  runout: { ball: 'The batter is OUT, run out.', words: 'en and hinglish must say "run out"; hi must say रन आउट', example: { en: `${B}OUT! Run out, disaster for the batting side.`, hi: `${H}रन आउट! बड़ा झटका।`, hinglish: `${B}OUT! Run out, taalmel bigad gaya.` } },
 };
 
 export function kindOf(b: BallFacts): Kind | null {
@@ -80,24 +83,43 @@ const MUST: Partial<Record<Kind, RegExp>> = {
   bowled: /\bbowled\b/i, caught: /\b(caught|catch)\b/i, lbw: /\blbw\b/i, stumped: /\bstump(ed|ing)\b/i, runout: /\brun[- ]?out\b/i,
 };
 
-/** A line enters the bank only if it is grounded for every ball of its kind. */
-export function acceptLine(k: Kind, v: unknown): Lines | null {
+const NEEDS_RUNS: Kind[] = ['one', 'two', 'three', 'wide', 'bye', 'legbye'];
+
+/** Why a line may not enter the bank, or null if it is grounded for every ball of its kind. */
+export function rejectReason(k: Kind, v: unknown): string | null {
   const o = v as Partial<Lines> | null;
-  if (!o || LANGS.some((l) => typeof o[l] !== 'string')) return null;
-  const t: Lines = { en: o.en!.trim(), hi: o.hi!.trim(), hinglish: o.hinglish!.trim() };
-  const needsRuns = ['one', 'two', 'three', 'wide', 'bye', 'legbye'].includes(k);
-  if (!t.en.startsWith('{bowler} to {batter}, ') || !t.hinglish.startsWith('{bowler} to {batter}, ') || !t.hi.startsWith('{bowler} की गेंद')) return null;
+  if (!o || LANGS.some((l) => typeof o[l] !== 'string')) return 'missing language';
+  const needsRuns = NEEDS_RUNS.includes(k);
   for (const l of LANGS) {
-    if (!t[l].includes('{batter}') || !t[l].includes('{bowler}')) return null;
-    if (needsRuns !== t[l].includes('{runs}')) return null;
-    if (/\d/.test(t[l]) || INVENTED.test(t[l]) || (/\{fielder\}/.test(t[l]) && k !== 'caught' && k !== 'stumped')) return null;
-    if (l !== 'hi' && MUST[k] && !MUST[k]!.test(t[l])) return null;
-    // Naming another way of getting out, or a run count in words, would contradict the ball.
-    if (l !== 'hi' && MUST[k]) for (const other of ['bowled', 'caught', 'lbw', 'stumped', 'runout', 'wide', 'noball'] as Kind[]) if (other !== k && MUST[other]!.test(t[l].replace(/\{\w+\}/g, ''))) return null;
-    if (l !== 'hi' && (needsRuns || k === 'dot') && RUNS_CLAIM.test(t[l].replace(/\{\w+\}/g, ''))) return null;
+    const t = o[l]!.trim();
+    const words = t.replace(/\{\w+\}/g, '');
+    if (!(l === 'hi' ? t.startsWith('{bowler} की गेंद') : t.startsWith(B)) || !t.includes('{batter}')) return `${l}: format`;
+    if (needsRuns !== t.includes('{runs}')) return `${l}: {runs} ${needsRuns ? 'missing' : 'not allowed'}`;
+    if (/\d/.test(t)) return `${l}: digit`;
+    const invented = t.match(INVENTED);
+    if (invented) return `${l}: invented "${invented[0]}"`;
+    if (t.includes('{fielder}') && k !== 'caught' && k !== 'stumped') return `${l}: {fielder} not allowed`;
+    if (l === 'hi') {
+      if (/\{runs\}\s*(अतिरिक्त\s*)?रन/.test(t)) return 'hi: run repeated';
+      continue;
+    }
+    if (MUST[k] && !MUST[k]!.test(t)) return `${l}: event not named`;
+    // {runs} already says "run": "1 run extra runs", "1 run, simple run".
+    if (needsRuns && /\bruns?\b/i.test(words)) return `${l}: run repeated`;
+    if (needsRuns && /\{runs\} (leg )?byes?\b/i.test(t)) return `${l}: word order`;
+    // Naming another event, or a run count in words, would contradict the ball.
+    for (const other of ['bowled', 'caught', 'lbw', 'stumped', 'runout', 'wide', 'noball'] as Kind[]) if (other !== k && MUST[other]!.test(words)) return `${l}: names ${other}`;
+    if ((needsRuns || k === 'dot') && RUNS_CLAIM.test(words)) return `${l}: run count in words`;
   }
-  const filled = fill(t, probe(k));
-  return filled && validateCommentary(filled, probe(k)) ? t : null;
+  const filled = fill(o as Lines, probe(k));
+  for (const l of LANGS) if (!filled || !validateLine(filled[l], probe(k), { latin: l !== 'hi' })) return `${l}: facts check`;
+  return null;
+}
+
+export function acceptLine(k: Kind, v: unknown): Lines | null {
+  if (rejectReason(k, v)) return null;
+  const o = v as Lines;
+  return { en: o.en.trim(), hi: o.hi.trim(), hinglish: o.hinglish.trim() };
 }
 
 const SYSTEM = `You are an experienced Indian cricket commentator writing ball-by-ball text for a live score app. You are told ONE kind of ball. Write ${PER_CALL} different lines for it.
@@ -106,12 +128,10 @@ Return JSON: {"lines":[{"en":"...","hi":"...","hinglish":"..."}, ...]}.
 Format, always:
 - en and hinglish start exactly with "{bowler} to {batter}, " and then a short comment of 3 to 10 words.
 - hi (Devanagari) starts exactly with "{bowler} की गेंद, {batter} " and then a short comment.
-- {bowler} and {batter} appear once each. {runs} already includes the word for runs ("2 runs"), so never write run or runs after it.
+- {bowler} and {batter} appear once each. Use another placeholder only if "words" tells you to. {runs} is already the full phrase "1 run" or "2 runs", so never write run or runs yourself.
+- Every line must obey "words", in every language. "example" shows the exact format: write new lines, do not copy it.
 
 Style: how commentators really talk. Short, natural, idiomatic. Vary the energy. hinglish is everyday spoken Hindi in Latin letters, not a translation.
-Good (dot): en "{bowler} to {batter}, no run, tight from the bowler." hi "{bowler} की गेंद, {batter} कोई रन नहीं बना पाए।" hinglish "{bowler} to {batter}, dot ball, bowler ne baandh ke rakha."
-Good (four): en "{bowler} to {batter}, FOUR! That was struck beautifully." hi "{bowler} की गेंद, {batter} का शानदार चौका!" hinglish "{bowler} to {batter}, FOUR! Kya baat hai, gend seedha rope ke paar."
-Good (runs): en "{bowler} to {batter}, {runs}, easily taken." hi "{bowler} की गेंद, {batter} ने आराम से {runs} लिए।" hinglish "{bowler} to {batter}, {runs}, aaram se le liye."
 Bad: "{batter} meets {bowler}, the dot holds." Nobody says this.
 
 You know nothing else about the ball. Never mention shot type, direction, field position, delivery type, speed, crowd, umpire, records, the score or earlier balls. Never write a digit, a real name or an emoji.`;
@@ -120,9 +140,14 @@ export class LineBank {
   private lines: Partial<Record<Kind, Lines[]>> = {};
   private timer: NodeJS.Timeout | null = null;
   private next = 0;
+  /** Latest reason a line was refused, per kind. */
+  readonly rejected: Partial<Record<Kind, string>> = {};
 
   size(): number {
     return KINDS.reduce((n, k) => n + (this.lines[k]?.length ?? 0), 0);
+  }
+  missing(): Kind[] {
+    return KINDS.filter((k) => !this.lines[k]?.length);
   }
   covered(): number {
     return KINDS.filter((k) => this.lines[k]?.length).length;
@@ -146,7 +171,9 @@ export class LineBank {
     const have = (this.lines[k] ??= []);
     let added = 0;
     for (const v of list) {
-      const t = acceptLine(k, v);
+      const why = rejectReason(k, v);
+      if (why) this.rejected[k] = why;
+      const t = why ? null : acceptLine(k, v);
       if (!t || have.length >= TARGET || have.some((h) => h.en === t.en)) continue;
       have.push(t);
       added++;
@@ -168,7 +195,7 @@ export class LineBank {
     const pool = short.filter((k) => (this.lines[k]?.length ?? 0) === min);
     const k = pool[this.next++ % pool.length]; // move on if one kind keeps failing
     const got = await ai.json<unknown[]>(
-      { system: SYSTEM, user: JSON.stringify({ ball: ABOUT[k] }), maxTokens: 2200, temperature: 0.9 },
+      { system: SYSTEM, user: JSON.stringify(ABOUT[k]), maxTokens: 2200, temperature: 0.9 },
       (v) => (Array.isArray((v as { lines?: unknown })?.lines) ? (v as { lines: unknown[] }).lines : null),
       { priority: 'low', timeoutMs: 25_000, budget: 'lines' },
     );

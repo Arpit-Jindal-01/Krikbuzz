@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { AiClient, TokenBucket } from './client.js';
 import type { BallFacts } from './commentary.js';
 import { fakeProvider } from './fake.js';
-import { acceptLine, fill, kindOf, KINDS, LineBank } from './lineBank.js';
+import { ABOUT, acceptLine, fill, rejectReason, kindOf, KINDS, LineBank } from './lineBank.js';
 
 const ball = (o: Partial<BallFacts> = {}): BallFacts => ({
   seq: 5, over: 3, ballInOver: 2, legal: true, batter: 'Virat Kohli', nonStriker: 'Rohit Sharma', bowler: 'Pat Cummins',
@@ -37,6 +37,16 @@ describe('line bank', () => {
     bad('one', ONE, '{bowler} to {batter}, a couple taken.');
     bad('one', ONE, '{bowler} to {batter}, OUT! {runs}.');
     expect(acceptLine('four', null)).toBeNull();
+  });
+
+  it('every example given to the model passes our own rules', () => {
+    for (const k of KINDS) expect([k, rejectReason(k, ABOUT[k].example)]).toEqual([k, null]);
+  });
+
+  it('refuses clumsy run wording and says why', () => {
+    expect(rejectReason('wide', { ...ABOUT.wide.example, en: '{bowler} to {batter}, wide, {runs} extra runs' })).toBe('en: run repeated');
+    expect(rejectReason('bye', { ...ABOUT.bye.example, en: '{bowler} to {batter}, {runs} byes, cleanly taken.' })).toBe('en: word order');
+    expect(rejectReason('four', { ...FOUR, en: '{bowler} to {batter}, FOUR! {runs}.' })).toBe('en: {runs} not allowed');
   });
 
   it('fills from the ball only: the player who is out, correct singular and plural', () => {
