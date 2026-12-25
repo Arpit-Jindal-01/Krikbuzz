@@ -8,8 +8,8 @@ const ball = (o: Partial<BallFacts> = {}): BallFacts => ({
   seq: 5, over: 3, ballInOver: 2, legal: true, batter: 'Virat Kohli', nonStriker: 'Rohit Sharma', bowler: 'Pat Cummins',
   runsBat: 0, extras: 0, extraType: null, wicket: null, score: { runs: 40, wkts: 1 }, ...o,
 });
-const FOUR = { en: '{bowler} to {batter}, FOUR! What a strike.', hi: '{bowler} की गेंद पर {batter} का चौका!', hinglish: '{bowler} ki ball par {batter} ka FOUR!' };
-const ONE = { en: '{batter} takes {runs} off {bowler}.', hi: '{bowler} की गेंद पर {batter} ने {runs} लिया।', hinglish: '{bowler} ki ball par {batter} ne {runs} liya.' };
+const FOUR = { en: '{bowler} to {batter}, FOUR! What a strike.', hi: '{bowler} की गेंद, {batter} का शानदार चौका!', hinglish: '{bowler} to {batter}, FOUR! Kya baat hai.' };
+const ONE = { en: '{bowler} to {batter}, {runs}, easily taken.', hi: '{bowler} की गेंद, {batter} ने आराम से {runs} लिए।', hinglish: '{bowler} to {batter}, {runs}, aaram se.' };
 
 describe('line bank', () => {
   it('sorts balls into kinds, and leaves mixed ones to the template', () => {
@@ -33,14 +33,15 @@ describe('line bank', () => {
     bad('four', FOUR, '{bowler} to {batter}, FOUR! Now on 50.');
     bad('four', FOUR, '{bowler} to {batter}, FOUR! Just like Tendulkar.');
     bad('four', FOUR, '{bowler} is hit for FOUR!');
-    bad('one', ONE, '{batter} takes a couple off {bowler}.');
-    bad('one', ONE, '{batter} is OUT, {bowler} strikes for {runs}!');
+    bad('four', FOUR, '{batter} meets {bowler}, FOUR!');
+    bad('one', ONE, '{bowler} to {batter}, a couple taken.');
+    bad('one', ONE, '{bowler} to {batter}, OUT! {runs}.');
     expect(acceptLine('four', null)).toBeNull();
   });
 
   it('fills from the ball only: the player who is out, correct singular and plural', () => {
-    expect(fill(ONE, ball({ runsBat: 1 }))!.en).toBe('Virat Kohli takes 1 run off Pat Cummins.');
-    expect(fill(ONE, ball({ runsBat: 2 }))!.en).toBe('Virat Kohli takes 2 runs off Pat Cummins.');
+    expect(fill(ONE, ball({ runsBat: 1 }))!.en).toBe('Pat Cummins to Virat Kohli, 1 run, easily taken.');
+    expect(fill(ONE, ball({ runsBat: 2 }))!.en).toBe('Pat Cummins to Virat Kohli, 2 runs, easily taken.');
     const t = { en: '{batter} OUT, caught by {fielder} off {bowler}.', hi: 'x', hinglish: 'x' };
     expect(fill(t, ball({ wicket: { kind: 'caught', playerOut: 'Rohit Sharma', fielder: 'Travis Head' } }))!.en).toBe('Rohit Sharma OUT, caught by Travis Head off Pat Cummins.');
     expect(fill(t, ball({ wicket: { kind: 'caught', playerOut: 'Rohit Sharma' } }))).toBeNull();

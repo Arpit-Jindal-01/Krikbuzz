@@ -31,7 +31,7 @@ An always-live demo match (simulated play, real player names) bowls a ball every
 | M3 Realtime and replay | Done | `realtime/hub.ts`. `scripts/load.mjs` checks 50 clients and reconnects on the live link |
 | M4 Predictions | Done | `services/predictions.ts`. One per fan per over (unique constraint, 409), 423 once the over starts, 10 / 3 / 0 points |
 | M5 Fan chat | Done | `services/chat.ts`, `moderation.ts`. 5 messages per 10 s (429), abuse blocked with 422 by local rules plus the LLM |
-| M6a Commentary | Done, AI wording depends on quota | Every ball gets a line built from that ball at once. The LLM rewrites big moments and about one routine ball in three while someone is watching, within free-tier limits; otherwise the template line stays |
+| M6a Commentary | Done | `ai/lineBank.ts`. The LLM writes sets of lines per kind of ball ahead of time; each ball fills one in with its own facts, instantly. Rare mixed balls (for example runs off a no-ball) use our own template |
 | M6b Ask the match | Done | `services/ask.ts`, `askTools.ts`. Numbers are computed in code; the LLM only routes and rewords. Works without the LLM |
 | M7 Product quality | Done | Mobile-first UI, loading / empty / error states, keyboard focus, screen-reader announcer |
 | G1 Two instances with Redis | Done, not used in production | `docker compose up`, `redisBus.test.ts` (runs in CI). The live link is one instance |
@@ -40,7 +40,7 @@ An always-live demo match (simulated play, real player names) bowls a ball every
 | Bonus: offline scorecard | Done | Service worker plus a saved snapshot |
 | Bonus: voice Ask | Done where the browser supports speech recognition | `web/src/lib/speech.ts` |
 
-**Is the LLM answering right now?** `GET /api/ai/status` shows calls, failures and the last error kind (for example `http 429` when the free quota is used up). Nothing breaks when it is down: wording falls back to templates.
+**Is the LLM answering right now?** `GET /api/ai/status` shows calls, failures and the last error kind (for example `http 429` when a daily limit is reached), the requests left today and the size of the line bank. Nothing breaks when it is down: wording falls back to templates.
 
 **Known limits:** the demo match is simulated, player profile stats come only from matches played in this app, and the win estimate on the Live tab is a simple heuristic, not a trained model.
 
@@ -76,6 +76,7 @@ Without `DATABASE_URL` only `/api/health` works (the process stays up and says s
 | `AI_PROVIDER` | `groq`, `gemini` or `none` (default). The app is fully functional with `none` |
 | `GROQ_API_KEY`, `GEMINI_API_KEY` | Free-tier keys. If both are set, the non-primary one is the fallback |
 | `GROQ_MODEL`, `GEMINI_MODEL` | Optional model overrides. Groq default is `openai/gpt-oss-20b` (`llama-3.1-8b-instant` was retired on 2026-08-16) |
+| `GROQ_BACKUP_MODEL` | Used when the main Groq model is out of requests (Groq counts each model separately). Default `openai/gpt-oss-120b` |
 | `REDIS_URL` | Optional. Enables multi-instance mode: Redis pub/sub bus and a leader lock for the simulator |
 | `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` | Optional. Enables wicket push notifications. Generate with `npx web-push generate-vapid-keys` |
 | `CRICKET_API_KEY` | Optional. Free key from cricketdata.org. Adds a "Real matches" row on Home with live scores of real games (score only, scores every 30 minutes, fixtures every 2 hours to stay inside the free 100 calls a day, shared through Postgres). Predictions, chat and Ask stay on the demo match |
@@ -143,6 +144,7 @@ I used Claude Code (Claude Sonnet 5.5, then Claude Opus 5.6) throughout the buil
 
 - The default Groq model had been retired, so every AI call failed silently behind the fallback. Fixed the model and logged failures.
 - Player photo lookups cached API errors as "no photo". Errors are no longer cached, and there is a test for it.
+- One LLM call per ball used up the free daily limit, after which every line silently fell back to templates. Replaced with the line bank, daily budgets and a public status endpoint.
 - The ball gap was changed to 5 s, which breaks the brief's 3 s rule. Found by re-reading the brief, and set back to 2.5 s.
 - A timing test read the ball count while a ball was still being written, so CI failed now and then. The test now waits for it.
 

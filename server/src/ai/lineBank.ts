@@ -14,7 +14,7 @@ export type Kind = (typeof KINDS)[number];
 
 const PER_CALL = 10;
 export const TARGET = 20;
-const KEY = 'linebank1';
+const KEY = 'linebank2';
 
 const ABOUT: Record<Kind, string> = {
   dot: 'no run is scored. Say "no run" or "dot ball"',
@@ -86,6 +86,7 @@ export function acceptLine(k: Kind, v: unknown): Lines | null {
   if (!o || LANGS.some((l) => typeof o[l] !== 'string')) return null;
   const t: Lines = { en: o.en!.trim(), hi: o.hi!.trim(), hinglish: o.hinglish!.trim() };
   const needsRuns = ['one', 'two', 'three', 'wide', 'bye', 'legbye'].includes(k);
+  if (!t.en.startsWith('{bowler} to {batter}, ') || !t.hinglish.startsWith('{bowler} to {batter}, ') || !t.hi.startsWith('{bowler} की गेंद')) return null;
   for (const l of LANGS) {
     if (!t[l].includes('{batter}') || !t[l].includes('{bowler}')) return null;
     if (needsRuns !== t[l].includes('{runs}')) return null;
@@ -99,12 +100,21 @@ export function acceptLine(k: Kind, v: unknown): Lines | null {
   return filled && validateCommentary(filled, probe(k)) ? t : null;
 }
 
-const SYSTEM = `You write live cricket commentary templates for an app. You are told ONE kind of ball. Write ${PER_CALL} different one-sentence lines for it.
+const SYSTEM = `You are an experienced Indian cricket commentator writing ball-by-ball text for a live score app. You are told ONE kind of ball. Write ${PER_CALL} different lines for it.
 Return JSON: {"lines":[{"en":"...","hi":"...","hinglish":"..."}, ...]}.
-en = lively English, hi = Hindi in Devanagari, hinglish = Hindi in Latin letters. At most 16 words each.
-Every line in every language must contain the placeholders {batter} and {bowler} exactly as written, plus any other placeholder you are told to use.
-{runs} already includes the word for runs (for example "2 runs"), so never write "run" or "runs" after it.
-You know nothing else about the ball. Never mention shot type, direction, field position, delivery type, speed, crowd, umpire, records or earlier balls. Never write a digit, a real name or an emoji.`;
+
+Format, always:
+- en and hinglish start exactly with "{bowler} to {batter}, " and then a short comment of 3 to 10 words.
+- hi (Devanagari) starts exactly with "{bowler} की गेंद, {batter} " and then a short comment.
+- {bowler} and {batter} appear once each. {runs} already includes the word for runs ("2 runs"), so never write run or runs after it.
+
+Style: how commentators really talk. Short, natural, idiomatic. Vary the energy. hinglish is everyday spoken Hindi in Latin letters, not a translation.
+Good (dot): en "{bowler} to {batter}, no run, tight from the bowler." hi "{bowler} की गेंद, {batter} कोई रन नहीं बना पाए।" hinglish "{bowler} to {batter}, dot ball, bowler ne baandh ke rakha."
+Good (four): en "{bowler} to {batter}, FOUR! That was struck beautifully." hi "{bowler} की गेंद, {batter} का शानदार चौका!" hinglish "{bowler} to {batter}, FOUR! Kya baat hai, gend seedha rope ke paar."
+Good (runs): en "{bowler} to {batter}, {runs}, easily taken." hi "{bowler} की गेंद, {batter} ने आराम से {runs} लिए।" hinglish "{bowler} to {batter}, {runs}, aaram se le liye."
+Bad: "{batter} meets {bowler}, the dot holds." Nobody says this.
+
+You know nothing else about the ball. Never mention shot type, direction, field position, delivery type, speed, crowd, umpire, records, the score or earlier balls. Never write a digit, a real name or an emoji.`;
 
 export class LineBank {
   private lines: Partial<Record<Kind, Lines[]>> = {};
