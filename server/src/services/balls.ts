@@ -4,6 +4,7 @@ import { rowToBall, type BallRow } from '../db/mappers.js';
 import type { Bus } from '../realtime/bus.js';
 import { matchChannel } from '../realtime/bus.js';
 import { notFound } from '../errors.js';
+import { lineBank } from '../ai/lineBank.js';
 import { templateCommentary, type CommentaryValue } from '../ai/commentary.js';
 
 export type NewBall = Omit<BallRecord, 'seq'>;
@@ -97,11 +98,10 @@ export async function appendBall(
       target,
     });
     const tsMs = Date.now();
-    // Every ball gets an instant template line in all three languages; an AI upgrade may replace it later.
-    const commentary: CommentaryValue = commentaryOverride ?? {
-      ...templateCommentary({ ...ball, seq, score: { runs: score.runs, wkts: score.wkts } }),
-      source: 'template',
-    };
+    // Instant line in all three languages: AI-written from the bank, or our template if the bank has none.
+    const facts = { ...ball, seq, score: { runs: score.runs, wkts: score.wkts } };
+    const banked = lineBank.lineFor(facts);
+    const commentary: CommentaryValue = commentaryOverride ?? (banked ? { ...banked, source: 'ai' } : { ...templateCommentary(facts), source: 'template' });
     await client.query(
       `INSERT INTO balls (match_id,seq,cycle,innings,over,ball_in_over,legal,batter,non_striker,bowler,
          runs_bat,extras,extra_type,wicket_kind,player_out,wicket_fielder,commentary,score,ts)

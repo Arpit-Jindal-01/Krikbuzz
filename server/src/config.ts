@@ -10,6 +10,7 @@ export interface Config {
   aiProvider: 'groq' | 'gemini' | 'none';
   groqApiKey?: string;
   groqModel: string;
+  groqBackupModel: string;
   geminiApiKey?: string;
   geminiModel: string;
   redisUrl?: string;
@@ -37,6 +38,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     aiProvider: ai === 'groq' || ai === 'gemini' ? ai : 'none',
     groqApiKey: env.GROQ_API_KEY?.trim() || undefined,
     groqModel: env.GROQ_MODEL?.trim() || 'openai/gpt-oss-20b',
+    groqBackupModel: env.GROQ_BACKUP_MODEL?.trim() || 'openai/gpt-oss-120b',
     geminiApiKey: env.GEMINI_API_KEY?.trim() || undefined,
     geminiModel: env.GEMINI_MODEL?.trim() || 'gemini-2.0-flash',
     redisUrl: env.REDIS_URL?.trim() || undefined,

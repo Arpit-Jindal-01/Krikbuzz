@@ -1,6 +1,8 @@
 import { buildApp } from './app.js';
 import { loadConfig } from './config.js';
 import { createPool, migrate, type Db } from './db/index.js';
+import { AiClient } from './ai/client.js';
+import { lineBank } from './ai/lineBank.js';
 import { createAi } from './ai/providers.js';
 import { makeUpgrader } from './services/commentaryUpgrade.js';
 import { Hub } from './realtime/hub.js';
@@ -52,13 +54,15 @@ if (config.databaseUrl) {
 
   const push = (pushSvc = new PushService(db, config.vapid));
   console.log(`[push] ${push.enabled ? 'web push enabled' : 'disabled (set VAPID_PUBLIC_KEY / VAPID_PRIVATE_KEY)'}`);
-  const upgrade = makeUpgrader({ db, bus: mem, ai, viewers: (id) => hub!.viewers(id) });
+  const upgrade = makeUpgrader({ db, bus: mem, ai, viewers: (id) => hub!.recentViewers(id) });
+  await lineBank.load(db);
+  lineBank.start(db, ai);
   const demo = new MatchEngine({ db, bus: mem, matchId: 'demo',
     ballMs: Number(process.env.SIM_BALL_MS ?? 2500),
     onBall: (b) => {
       upgrade(b);
       void push.notifyWicket(b);
-      if (b.score.complete) void generateSummary(db!, ai, mem, 'demo', b.cycle, b.innings).catch((e) => console.error('[summary]', e.message));
+      if (b.score.complete) void generateSummary(db!, hub!.recentViewers('demo') ? ai : new AiClient([]), mem, 'demo', b.cycle, b.innings).catch((e) => console.error('[summary]', e.message));
       return scoreFinished(db!, mem, 'demo', b.cycle).then(() => undefined);
     },
   });
@@ -89,6 +93,7 @@ void db?.query<{ name: string }>('SELECT DISTINCT name FROM players').then((r) =
 
 const shutdown = async () => {
   realSvc.stop();
+  lineBank.stop();
   for (const e of engines.values()) e.stop();
   await leader?.stop();
   await hub?.close();

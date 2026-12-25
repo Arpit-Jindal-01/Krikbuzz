@@ -113,7 +113,7 @@ export async function phraseHighlights(ai: AiClient, hs: Highlight[], known: str
   const lines = await ai.json<Record<string, unknown>>(
     { system: SYSTEM, user: JSON.stringify({ highlights: input }), maxTokens: 300, temperature: 0.4 },
     (v) => (v && typeof v === 'object' && (v as { lines?: unknown }).lines && typeof (v as { lines: unknown }).lines === 'object' ? ((v as { lines: Record<string, unknown> }).lines) : null),
-    { priority: 'low', timeoutMs: 4000 },
+    { priority: 'low', timeoutMs: 4000, budget: 'summary' },
   );
   return hs.map((h, i) => {
     const t = lines?.[`h${i}`];

@@ -14,6 +14,7 @@ interface Client {
   ready: boolean;
   queue: { raw: string; seq: number | null }[];
   alive: boolean;
+  since: number;
 }
 
 interface Room {
@@ -92,6 +93,14 @@ export class Hub {
     return this.rooms.get(matchId)?.clients.size ?? 0;
   }
 
+  /** Fans who joined recently. A tab left open for hours must not keep spending the AI budget. */
+  recentViewers(matchId: string, withinMs = 10 * 60_000): number {
+    const from = Date.now() - withinMs;
+    let n = 0;
+    for (const c of this.rooms.get(matchId)?.clients ?? []) if (c.since >= from) n++;
+    return n;
+  }
+
   handleUpgrade(req: IncomingMessage, socket: Duplex, head: Buffer): void {
     const url = new URL(req.url ?? '/', 'http://localhost');
     if (url.pathname !== '/ws') {
@@ -112,7 +121,7 @@ export class Hub {
   private async onConnect(ws: WebSocket, matchId: string, sinceParam: string | null) {
     // Attach every socket listener synchronously, BEFORE any await: a client may send (e.g. ping)
     // the instant the socket opens, and events with no listener are dropped.
-    const client: Client = { ws, lastSeq: 0, ready: false, queue: [], alive: true };
+    const client: Client = { ws, lastSeq: 0, ready: false, queue: [], alive: true, since: Date.now() };
     let room: Room | null = null;
     let gone = false;
     ws.on('pong', () => (client.alive = true));

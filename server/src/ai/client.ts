@@ -3,6 +3,18 @@
  * deterministic fallback, so the product works identically with AI_PROVIDER=none.
  */
 export type Priority = 'high' | 'low';
+/** Background jobs with their own daily cap, so none of them can starve Ask and moderation. */
+export type Budget = 'lines' | 'wickets' | 'summary';
+const DAILY_CAP: Record<Budget, number> = { lines: 30, wickets: 10, summary: 10 };
+/** Share of the provider's daily requests that only Ask and moderation may use. */
+const DAILY_RESERVE = 0.5;
+
+/** The provider said to stop (HTTP 429). */
+export class RateLimited extends Error {
+  constructor(message: string, readonly retryMs: number) {
+    super(message);
+  }
+}
 
 export interface LlmRequest {
   system: string;
@@ -15,6 +27,8 @@ export interface LlmRequest {
 
 export interface LlmProvider {
   readonly name: string;
+  /** Requests left today as last reported by the provider. */
+  quota?: { limit: number; remaining: number } | null;
   /** Throws on HTTP/network errors. Must honour `signal`. */
   complete(req: LlmRequest, signal: AbortSignal): Promise<string>;
 }
@@ -56,14 +70,34 @@ export class AiClient {
     private readonly slots: Slot[],
     private readonly lowPriorityReserve = 0.4,
     private readonly capacityHint = 30,
+    private readonly now: () => number = Date.now,
   ) {}
+
+  private pausedUntil = new Map<LlmProvider, number>();
+  private day = '';
+  private used: Partial<Record<Budget, number>> = {};
+
+  /** Counts one background request against its daily cap. False when today's share is spent. */
+  private spend(b: Budget): boolean {
+    const today = new Date(this.now()).toISOString().slice(0, 10);
+    if (today !== this.day) { this.day = today; this.used = {}; }
+    if ((this.used[b] ?? 0) >= DAILY_CAP[b]) return false;
+    this.used[b] = (this.used[b] ?? 0) + 1;
+    return true;
+  }
+
+  /** Can this provider be asked now, given its cooldown and what is left of its day? */
+  private available(p: LlmProvider, priority: Priority): boolean {
+    if ((this.pausedUntil.get(p) ?? 0) > this.now()) return false;
+    return priority === 'high' || !p.quota || p.quota.remaining > p.quota.limit * DAILY_RESERVE;
+  }
 
   /** Error kind only (HTTP status, quota window or timeout), never the provider's message: safe to show publicly. */
   lastError: { provider: string; kind: string; at: string } | null = null;
   lastOkAt: string | null = null;
 
   status() {
-    return { enabled: this.enabled, providers: this.providers, ...this.stats, lastOkAt: this.lastOkAt, lastError: this.lastError };
+    return { enabled: this.enabled, providers: this.providers, ...this.stats, today: this.slots.map(({ provider: p }) => ({ provider: p.name, quota: p.quota ?? null, pausedUntil: (this.pausedUntil.get(p) ?? 0) > this.now() ? new Date(this.pausedUntil.get(p)!).toISOString() : null })), lastOkAt: this.lastOkAt, lastError: this.lastError };
   }
 
   private lastWarn = new Map<string, number>();
@@ -75,10 +109,18 @@ export class AiClient {
     return this.slots.map((s) => s.provider.name);
   }
 
-  async text(req: LlmRequest, opts: { priority?: Priority; timeoutMs?: number } = {}): Promise<string | null> {
+  async text(req: LlmRequest, opts: { priority?: Priority; timeoutMs?: number; budget?: Budget } = {}): Promise<string | null> {
     const priority = opts.priority ?? 'high';
     const timeoutMs = opts.timeoutMs ?? 2000;
+    if (opts.budget && (!this.slots.some((s) => this.available(s.provider, priority)) || !this.spend(opts.budget))) {
+      this.stats.skippedBudget++;
+      return null;
+    }
     for (const { provider, bucket } of this.slots) {
+      if (!this.available(provider, priority)) {
+        this.stats.skippedBudget++;
+        continue;
+      }
       const reserve = priority === 'low' ? this.capacityHint * this.lowPriorityReserve : 0;
       if (!bucket.take(1, reserve)) {
         this.stats.skippedBudget++;
@@ -94,6 +136,8 @@ export class AiClient {
         return out;
       } catch (e) {
         this.stats.failed++;
+        // Asking again before the provider allows it only wastes the user's time.
+        if (e instanceof RateLimited) this.pausedUntil.set(provider, this.now() + e.retryMs);
         this.lastError = { provider: provider.name, kind: ac.signal.aborted ? 'timeout' : errorKind((e as Error).message), at: new Date().toISOString() };
         // Visible in the deploy log (at most once a minute per provider): a silent fallback hides a dead key or a retired model.
         const t = Date.now();
@@ -112,7 +156,7 @@ export class AiClient {
   async json<T>(
     req: LlmRequest,
     validate: (v: unknown) => T | null,
-    opts: { priority?: Priority; timeoutMs?: number } = {},
+    opts: { priority?: Priority; timeoutMs?: number; budget?: Budget } = {},
   ): Promise<T | null> {
     const raw = await this.text({ ...req, json: true }, opts);
     if (raw == null) return null;

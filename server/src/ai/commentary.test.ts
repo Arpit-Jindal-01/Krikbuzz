@@ -95,16 +95,16 @@ describe('upgradeCommentary', () => {
 });
 
 describe('budget and upgrader', () => {
-  it('upgrades big moments always and routine balls sparingly', () => {
-    expect(worthUpgrading(ball({ runsBat: 6, seq: 1 }))).toBe(true);
+  it('spends one-off rewrites on wickets only', () => {
+    expect(worthUpgrading(ball({ runsBat: 6, seq: 1 }))).toBe(false);
     expect(worthUpgrading(ball({ runsBat: 0, seq: 1, wicket: { kind: 'bowled', playerOut: 'x' } }))).toBe(true);
     expect(worthUpgrading(ball({ runsBat: 1, seq: 1 }))).toBe(false);
-    expect(worthUpgrading(ball({ runsBat: 1, seq: 3 }))).toBe(true);
+    expect(worthUpgrading(ball({ runsBat: 1, seq: 3 }))).toBe(false);
   });
 
   const wire = (): WireBall => ({
     type: 'ball', seq: 9, matchId: 'demo', cycle: 1, innings: 1, over: 2, ballInOver: 3, legal: true, batter: 'Dhruv Iyer',
-    nonStriker: 'Karthik Subramani', bowler: 'Vihaan Joshi', runsBat: 4, extras: 0, extraType: null, wicket: null,
+    nonStriker: 'Karthik Subramani', bowler: 'Vihaan Joshi', runsBat: 0, extras: 0, extraType: null, wicket: { kind: 'bowled', playerOut: 'Dhruv Iyer' },
     score: { runs: 43, wkts: 1 } as never, commentary: null, ts: 0,
   });
 
@@ -120,7 +120,7 @@ describe('budget and upgrader', () => {
   });
 
   it('with viewers: updates the row and publishes a commentary message', async () => {
-    const good = JSON.stringify({ en: 'Vihaan Joshi to Dhruv Iyer, FOUR! Crisp drive.', hi: 'ध्रुव अय्यर का चौका!', hinglish: 'Dhruv Iyer ka FOUR!' });
+    const good = JSON.stringify({ en: 'Vihaan Joshi to Dhruv Iyer, OUT! Bowled.', hi: 'ध्रुव अय्यर बोल्ड!', hinglish: 'Dhruv Iyer OUT, bowled!' });
     const client = ai(() => good);
     const queries: unknown[][] = [];
     const bus = new MemoryBus();

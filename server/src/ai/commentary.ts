@@ -166,11 +166,12 @@ export async function upgradeCommentary(ai: AiClient, b: BallFacts): Promise<Lin
   };
   return ai.json({ system: SYSTEM, user: JSON.stringify(facts), maxTokens: 220, temperature: 0.7 }, (v) => validateCommentary(v, b), {
     priority: 'low',
-    timeoutMs: 2000,
+    timeoutMs: 4000,
+    budget: 'wickets',
   });
 }
 
-/** Spend the free-tier budget where it matters: every big moment, plus roughly one routine ball in three. */
+/** Every ball already has a line from the bank; a one-off rewrite is spent on wickets only. */
 export function worthUpgrading(b: BallFacts): boolean {
-  return !!b.wicket || b.runsBat >= 4 || b.extraType !== null || b.seq % 3 === 0;
+  return !!b.wicket;
 }
