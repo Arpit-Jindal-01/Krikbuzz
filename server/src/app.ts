@@ -87,6 +87,8 @@ export async function buildApp(opts: AppOptions = {}): Promise<FastifyInstance> 
     await app.register(playerRoutes);
     await app.register(askRoutes);
     await app.register(simulateRoutes);
+    // Is the LLM really answering, or are we on templates? Counts and error kind only.
+    app.get('/api/ai/status', async () => app.ai.status());
   } else {
     // No database configured: keep the process (and /api/health) up, fail API calls clearly.
     app.addHook('onRequest', async (req) => {

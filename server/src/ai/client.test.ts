@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { AiClient, TokenBucket, extractJson } from './client.js';
+import { AiClient, TokenBucket, errorKind, extractJson } from './client.js';
 import { fakeProvider } from './fake.js';
 import { createAi } from './providers.js';
 import { loadConfig } from '../config.js';
@@ -65,6 +65,14 @@ describe('AiClient', () => {
     expect(await ai.json({ system: '', user: '' }, (v) => ((v as { a?: number }).a === 1 ? { a: 1 } : null))).toEqual({ a: 1 });
     expect(await ai.json({ system: '', user: '' }, () => null)).toBeNull();
     expect(extractJson('xx {"k":2} yy')).toBe('{"k":2}');
+  });
+
+  it('status reports the error kind without leaking the provider message', async () => {
+    expect(errorKind('groq 429 {"error":"Rate limit reached for org_secret on tokens per day (TPD)"}')).toBe('http 429 (tokens per day)');
+    const ai = new AiClient([{ provider: fakeProvider(() => { throw new Error('groq 401 key gsk_secret'); }), bucket: bucket() }]);
+    expect(await ai.text({ system: '', user: '' })).toBeNull();
+    expect(JSON.stringify(ai.status())).not.toContain('secret');
+    expect(ai.status()).toMatchObject({ failed: 1, lastError: { kind: 'http 401' } });
   });
 
   it('createAi: none => disabled; keys decide the chain', () => {

@@ -73,7 +73,7 @@ export class MatchEngine {
   private maxWickets = 10;
 
   constructor(private readonly d: EngineDeps) {
-    this.ballMs = d.ballMs ?? 5000;
+    this.ballMs = d.ballMs ?? 2500;
     this.rng = d.rng ?? mulberry32(Date.now() & 0xffffffff);
   }
 

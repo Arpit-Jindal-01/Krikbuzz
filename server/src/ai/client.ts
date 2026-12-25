@@ -58,6 +58,14 @@ export class AiClient {
     private readonly capacityHint = 30,
   ) {}
 
+  /** Error kind only (HTTP status, quota window or timeout), never the provider's message: safe to show publicly. */
+  lastError: { provider: string; kind: string; at: string } | null = null;
+  lastOkAt: string | null = null;
+
+  status() {
+    return { enabled: this.enabled, providers: this.providers, ...this.stats, lastOkAt: this.lastOkAt, lastError: this.lastError };
+  }
+
   private lastWarn = new Map<string, number>();
 
   get enabled(): boolean {
@@ -82,9 +90,11 @@ export class AiClient {
       try {
         const out = await provider.complete(req, ac.signal);
         this.stats.ok++;
+        this.lastOkAt = new Date().toISOString();
         return out;
       } catch (e) {
         this.stats.failed++;
+        this.lastError = { provider: provider.name, kind: ac.signal.aborted ? 'timeout' : errorKind((e as Error).message), at: new Date().toISOString() };
         // Visible in the deploy log (at most once a minute per provider): a silent fallback hides a dead key or a retired model.
         const t = Date.now();
         if (t - (this.lastWarn.get(provider.name) ?? 0) > 60_000) {
@@ -124,4 +134,10 @@ export function extractJson(s: string): string {
   const a = s.indexOf('{');
   const b = s.lastIndexOf('}');
   return a >= 0 && b > a ? s.slice(a, b + 1) : s;
+}
+
+export function errorKind(message: string): string {
+  const code = message.match(/^\w+ (\d{3})\b/)?.[1];
+  const window = message.match(/(tokens|requests) per (day|minute)/i)?.[0].toLowerCase();
+  return code ? `http ${code}${window ? ` (${window})` : ''}` : 'network or empty reply';
 }

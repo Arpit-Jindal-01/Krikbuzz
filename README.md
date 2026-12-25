@@ -4,7 +4,7 @@ A mobile-first, real-time cricket match centre. Every ball reaches every fan wit
 
 **Live:** https://krikbuzz-production.up.railway.app
 
-An always-live demo match (simulated play, real player names) bowls a ball every 5 s and loops forever, so there is always something to watch.
+An always-live demo match (simulated play, real player names) bowls a ball every 2.5 s and loops forever, so there is always something to watch.
 
 | Where to read | What is there |
 |---|---|
@@ -49,7 +49,7 @@ Without `DATABASE_URL` only `/api/health` works (the process stays up and says s
 | `REDIS_URL` | Optional. Enables multi-instance mode: Redis pub/sub bus and a leader lock for the simulator |
 | `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` | Optional. Enables wicket push notifications. Generate with `npx web-push generate-vapid-keys` |
 | `CRICKET_API_KEY` | Optional. Free key from cricketdata.org. Adds a "Real matches" row on Home with live scores of real games (score only, scores every 30 minutes, fixtures every 2 hours to stay inside the free 100 calls a day, shared through Postgres). Predictions, chat and Ask stay on the demo match |
-| `SIM_BALL_MS` | Demo ball interval in ms, default 5000 |
+| `SIM_BALL_MS` | Demo ball interval in ms, default 2500. The brief requires at most 3000 |
 | `PORT` | Defaults to 3000 (Railway sets it) |
 
 **Admin:** sign in with `ADMIN_EMAIL` / `ADMIN_PASSWORD`. Settings then shows the simulator panel (start, pause, reset, skip 10 balls, force a wicket), which calls `POST /api/matches/:id/simulate`. Never commit real credentials; `.env` is git-ignored.

@@ -77,6 +77,7 @@ describe('MatchEngine', () => {
     await engine.start();
     await new Promise((r) => setTimeout(r, 450));
     engine.stop();
+    await engine.skip(0); // a ball already being written when stop() is called still completes: wait for it
     const after = (await db.query("SELECT last_seq FROM matches WHERE id='kpl-9'")).rows[0].last_seq;
     const emitted = after - before;
     expect(emitted).toBeGreaterThanOrEqual(7);
